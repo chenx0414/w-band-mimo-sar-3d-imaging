@@ -1,58 +1,145 @@
-# README.md
+# W 波段机载稀疏 MIMO-SAR 三维成像仿真
 
-## 项目简介
+本项目为"W 波段机载毫米波测绘雷达"的三维成像仿真与报告工程，体制为
+**下视稀疏 MIMO-SAR 三维成像**。
 
-本文件夹存放"W 频段机载毫米波测绘雷达"项目的相关资料与仿真程序。体制为
-**下视稀疏 MIMO-SAR 三维成像**，采用"三维分维处理、再合成"思路：距离压缩
-（拍频维）→ 跨航迹压缩（576 虚拟通道）→ 方位压缩（SAR 快照维）。
+雷达直接测得的是回波时延与相位，而成像需同时确定目标在 **方位向（沿航迹）$x$、
+跨航迹向（距离向）$y$、高度向 $h$** 上的坐标。仿真采用"**三维分维处理、再合成**"
+思路：
+
+```
+距离压缩（拍频维） → 跨航迹压缩（576 虚拟通道） → 方位压缩（SAR 快照维）
+```
+
+---
 
 ## 目录结构
 
 ```
-w波段\
-├─ README.md                      本说明
-├─ docs\                          项目文档与原始资料
-├─ imaging_simulation_matlab.m    三维成像仿真主脚本（MATLAB）
-├─ sim2_mimo_20and15mm_test.m     方案 §7.1.3 布阵设计的阵列仿真
-├─ w三维成像_仿真报告.md          仿真报告正文（Markdown，含公式逐行推导）
-└─ simulation_report\             仿真报告成品（HTML）与出图脚本
+w波段/
+├─ README.md                        本说明
+├─ .gitignore / .gitattributes      版本管理约定（大文件排除、行尾策略）
+├─ src/                             MATLAB 仿真源码
+│  ├─ imaging_simulation_matlab.m   三维成像仿真主脚本
+│  └─ sim2_mimo_20and15mm_test.m    布阵设计阵列仿真（16 发 16 收）
+├─ docs/                            项目文档与原始资料
+├─ 文献/                            参考文献
+└─ output/                          仿真输出与报告成品
+   ├─ simulation_output_matlab/     仿真数值结果与图件
+   └─ 仿真报告/                      报告正文、成品与构建工程
 ```
 
-### docs\ — 文档与资料
+### `src/` — 仿真源码
+
+| 文件 | 说明 |
+|------|------|
+| `imaging_simulation_matlab.m` | 三维成像仿真主脚本。按 `%%` 分节：参数设置 → 观测几何 → MIMO 跨航迹压缩 → SAR 方位压缩 → 三维合成 → 剖面与点扩展函数 → 保存结果 |
+| `sim2_mimo_20and15mm_test.m` | 方案 §7.1.3 布阵设计的阵列仿真（16 发 16 收），验证子阵波束宽度、阵元数与栅瓣抑制 |
+
+两个脚本均为 **UTF-8 编码、LF 行尾**，代码逻辑与注释一致可读。
+
+### `docs/` — 文档与资料
 
 ```
-docs\毫米波线阵三维成像雷达详细方案设计（公开）.docx   项目总体设计方案
-docs\毫米波线阵三维成像雷达详细方案设计（公开）.pdf    同上，PDF 版
-docs\MinerU_markdown_毫米波线阵三维成像雷达详细方案设计（公开）_*.md
+docs/毫米波线阵三维成像雷达详细方案设计（公开）.docx   项目总体设计方案
+docs/毫米波线阵三维成像雷达详细方案设计（公开）.pdf    同上，PDF 版
+docs/MinerU_markdown_毫米波线阵三维成像雷达详细方案设计（公开）_*.md
                                                      方案设计的 MinerU 提取稿
-docs\W波段_作用距离20260107（公开）.xlsx             项目设计参数
-docs\MinerU_markdown_W波段_作用距离20260107（公开）_*.md
+docs/W波段_作用距离20260107（公开）.xlsx             项目设计参数表
+docs/MinerU_markdown_W波段_作用距离20260107（公开）_*.md
                                                      设计参数的 MinerU 提取稿
-docs\三维成像仿真说明.md                             仿真的运行方法、模型说明与工程化取舍
+docs/三维成像仿真说明.md                             仿真的运行方法、模型说明与工程化取舍
 ```
 
-### simulation_report\ — 仿真报告
+### `文献/` — 参考文献
 
 ```
-simulation_report\仿真报告.html      仿真报告（单文件、图件内嵌），含参数分类、
-                                     算法选择依据、结果分析、保真度评估与已知局限
-simulation_report\公式逐行详解.html  分维处理版仿真公式的逐行详解（ELI5）
-simulation_report\make_report_figs.m 报告出图与数值汇总脚本（不修改主脚本）
-simulation_report\figs\              报告用图件（运行 make_report_figs.m 生成）
-simulation_report\report_numbers.txt 报告引用的数值汇总（运行后生成）
+文献/文献推荐.md                              位姿补偿方向文献推荐（含元数据核对）
+文献/W-band_MIMO_3D_imaging_TGRS2022.pdf      首选文献原文（TGRS 2022）
 ```
+
+### `output/simulation_output_matlab/` — 仿真数值结果
+
+| 文件 | 说明 |
+|------|------|
+| `三维分维处理结果.mat` | 三维体数据 `cube`、各维坐标轴、目标真值与定位误差等（v7.3，**体积大，未纳入版本管理**） |
+| `仿真参数摘要.txt` | 波形、去斜、时序、分辨率与定位误差等参数摘要 |
+| `01_*.png` ~ `10_*.png` | 早期版本（MIMO / SAR 分步成像）遗留图件，可忽略或删除 |
+| `MIMO成像结果.mat`、`SAR成像结果.mat`、`三维成像结果.mat`、`汽车三维成像结果.mat` | 早期版本遗留数据，当前脚本不再生成 |
+
+> **注意**：`.gitignore` 已排除 `simulation_output_matlab/*.mat`（合计约 386 MB，
+> 其中 `三维分维处理结果.mat` 单个约 324 MB）。克隆仓库后运行一次主仿真即可重新生成，
+> 无需人工获取；`仿真参数摘要.txt` 与 PNG 图件仍正常入库。
+
+### `output/仿真报告/` — 报告正文、成品与构建工程
+
+```
+W 波段机载稀疏 MIMO-SAR 三维成像仿真报告.md   正式报告正文（Markdown 源，含公式逐行推导）
+W波段机载稀疏MIMO-SAR三维成像仿真报告.docx     正式报告成品（Word，北航毕设格式）
+w三维成像_仿真报告.md                          早期报告正文（分维处理版）
+格式规定.md                                    北航毕业设计（论文）格式规定
+毕设论文模板.doc                               北航毕设论文模板（排版参照）
+├─ simulation_report/   仿真报告成品（HTML）与出图脚本
+└─ report_build/        Markdown → docx 的自动排版工程
+```
+
+#### `output/仿真报告/simulation_report/`
+
+| 文件 | 说明 |
+|------|------|
+| `仿真报告.html` | 仿真报告（单文件、图件内嵌），含参数分类、算法选择依据、结果分析、保真度评估与已知局限 |
+| `公式逐行详解.html` | 分维处理版仿真公式的逐行详解（ELI5） |
+| `make_report_figs.m` | 报告出图与数值汇总脚本（MATLAB，调用主仿真后导出图件） |
+| `make_report_figs_array.py` | 阵列方向图与阵因子校验图（图 07~11，对应 `sim2` 脚本） |
+| `make_report_figs_extra.py` | 补充分析图（图 04b、05、06），直接读取 `.mat` 体数据 |
+| `figs/` | 报告用图件（`00_*` ~ `11_*`），由上述脚本生成 |
+| `report_numbers.txt` | 报告正文引用的数值汇总（运行 `make_report_figs.m` 后生成） |
+
+#### `output/仿真报告/report_build/`
+
+Markdown → docx 的自动排版流水线，使报告符合《北航毕业设计（论文）格式规定》：
+
+```
+preprocess_v2.py  →  pandoc  →  postprocess_v2.py  →  validate_order.py
+   清理/规范化        md→docx      版式重排             元素顺序校验
+   frontmatter_v2.py  生成封面 / 书脊 / 任务书 / 声明 / 中英文摘要
+   make_flowchart.py  生成三维分维处理仿真流程图
+```
+
+| 文件 | 说明 |
+|------|------|
+| `build_v2.py` | **当前使用**：一键构建正式报告 docx |
+| `preprocess_v2.py` / `postprocess_v2.py` / `frontmatter_v2.py` / `validate_order.py` | 上述流水线各环节 |
+| `make_flowchart.py` | 生成仿真流程图（`00_仿真流程图.png`） |
+| `assets/` | 封面用校徽、校名图片 |
+| `preprocess.py` / `postprocess.py` / `build_docx.py` | 早期报告的构建脚本，**已遗留**（源文件 `w三维成像_仿真报告_正式版.md` 已不存在） |
+
+---
+
+## 环境依赖
+
+| 类别 | 依赖 | 用途 |
+|------|------|------|
+| 仿真 | MATLAB（实测 **R2022b**；用到 `exportgraphics`，需 R2020a+） | 主仿真、出图 |
+| 出图 | Python 3 + `numpy`、`matplotlib`、`scipy` | 阵列/补充分析图（`make_report_figs_*.py`） |
+| 出图 | Python 3 + `h5py` | 读取 v7.3 格式的 `.mat` 体数据 |
+| 报告 | `pandoc`（实测 3.9.0.2） | Markdown → docx |
+| 报告 | Python 3 + `python-docx`、`lxml` | docx 版式重排与校验 |
+| 字体 | 宋体、黑体、Times New Roman（Linux/macOS 需有中文字体） | 图表与报告版式 |
+
+---
 
 ## 运行仿真
 
-主脚本 `imaging_simulation_matlab.m` 坐标约定：`x` 为方位向（沿航迹，SAR 孔径）、
+主脚本 `src/imaging_simulation_matlab.m` 的坐标约定：`x` 为方位向（沿航迹，SAR 孔径）、
 `y` 为距离向（跨航迹，MIMO 阵元方向）、`h` 为高度向。
 
 ```matlab
-cd('D:\workspace\00-LearnDFT\w波段');
+cd('<项目根目录>/src');
 imaging_simulation_matlab;
 ```
 
-脚本直接打开 5 组 Figure 窗口，不导出 PNG：
+脚本直接打开 5 组 Figure 窗口，不主动导出 PNG：
 
 1. 三维观测几何；
 2. MIMO 阵列布阵与 TDMA 时序；
@@ -60,27 +147,42 @@ imaging_simulation_matlab;
 4. 三个维度分别的剖面；
 5. 三维点扩展函数。
 
-数值结果写入 `simulation_output_matlab`：
+数值结果写入 **脚本所在目录**下的 `simulation_output_matlab/`：
 
 - `三维分维处理结果.mat`：三维体数据 `cube`、各维坐标轴、目标真值与定位误差等；
 - `仿真参数摘要.txt`：波形、去斜、时序、分辨率与定位误差等参数摘要。
 
-> 目录中若存在 `01_*.png`~`10_*.png` 等图件与 `MIMO成像结果.mat` 等文件，为早期
-> 版本遗留产物，当前脚本不再生成，可忽略或删除。早期的 Python 版仿真脚本
-> （`imaging_simulation.py`）及其依赖文件 `requirements-imaging.txt` 已不再维护，
-> 现以 MATLAB 版为准。
-
 ### 生成报告图件与数值
 
 ```matlab
-cd('D:\workspace\00-LearnDFT\w波段\simulation_report');
+cd('<项目根目录>/output/仿真报告/simulation_report');
 make_report_figs;
 ```
 
-该脚本调用一次主仿真，将 5 张图件导出到 `simulation_report\figs`，并把报告正文
-引用的数值写入 `simulation_report\report_numbers.txt`。
+该脚本调用一次主仿真（约 20 s），将 5 张图件导出到 `figs/`，并把报告正文引用的
+数值写入 `report_numbers.txt`。
 
-## 关键参数（详见 `simulation_output_matlab\仿真参数摘要.txt`）
+补充图件由 Python 脚本生成（需先有 `.mat` 结果）：
+
+```bash
+python output/仿真报告/simulation_report/make_report_figs_array.py
+python output/仿真报告/simulation_report/make_report_figs_extra.py
+```
+
+### 构建正式报告 docx
+
+```bash
+python output/仿真报告/report_build/build_v2.py
+```
+
+输出 `output/仿真报告/W波段机载稀疏MIMO-SAR三维成像仿真报告.docx`
+（流程：`preprocess_v2.py` → pandoc → `postprocess_v2.py` → `validate_order.py`）。
+
+---
+
+## 关键参数
+
+源头数据见 `output/simulation_output_matlab/仿真参数摘要.txt`。
 
 | 项目 | 取值 |
 |------|------|
@@ -93,3 +195,29 @@ make_report_figs;
 | 数据立方体 | 576 通道 × 769 快照 × 1001 拍频采样 |
 | 名义分辨率（方位/距离/高度） | 0.6673 m / 5.3471 m / 0.1874 m |
 | 实测 -3 dB 宽度 | 0.95 m / 7.60 m / 0.267 m（Hann 加权，展宽 ≈1.42） |
+| 方案给出 0° 波束距离向分辨率 | 6.6672 m |
+
+---
+
+## 版本管理约定
+
+- **大文件不入库**：`simulation_output_matlab/*.mat`（约 386 MB）与
+  `report_build/` 的构建产物（`out*.docx`、`report*.md`、`tags*.json`、`compare/`、
+  `__pycache__/`）均已忽略，可由脚本重新生成。
+- **行尾统一 LF**：见 `.gitattributes`。文本文件统一 LF，Office/PDF/图片/`.mat`
+  等标记为二进制，避免 macOS 与 Windows(MATLAB) 之间反复改动行尾。
+- **编码统一 UTF-8**：所有文本文件（含 MATLAB 源码与中文注释）均为 UTF-8。
+
+---
+
+## 已知问题（目录整理后待同步）
+
+以下位置在目录重组（源码移入 `src/`、产物移入 `output/`）后仍按旧路径寻找文件，
+直接运行会报错；修复前请按上一节的手工 `cd` 方式运行：
+
+| 位置 | 问题 |
+|------|------|
+| `src/imaging_simulation_matlab.m` | 结果写入自身所在目录（现为 `src/simulation_output_matlab/`），而现有结果在 `output/simulation_output_matlab/` |
+| `output/仿真报告/simulation_report/make_report_figs.m` | `cd` 到的是 `output/仿真报告/`（旧的项目根目录），找不到 `src/` 下的主脚本 |
+| `output/仿真报告/simulation_report/make_report_figs_extra.py` | 从 `output/仿真报告/` 而非 `output/` 下查找 `.mat` |
+| `docs/三维成像仿真说明.md` | 仍引用旧目录与 Windows 路径 |
