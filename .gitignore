@@ -45,8 +45,8 @@ dist/
 slprj/
 codegen/
 # 大体量仿真数据（可重新生成，单文件最大 ~324MB）
-# 用 **/ 前缀，目录以后移动位置也不受影响
-**/simulation_output_matlab/*.mat
+# 用 **/ 前缀，目录以后移动位置也不受影响；simulation_output_matlab* 同时覆盖 v2
+**/simulation_output_matlab*/*.mat
 
 # ---------- LaTeX ----------
 *.aux
