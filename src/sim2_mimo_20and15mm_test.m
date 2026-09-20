@@ -1,25 +1,25 @@
-% % 16·¢16ÊÕÕóÁĞ²¼Õó·ÂÕæ£¬´¹Ö±º½¼£·½Ïò£¬²¼Õó·ÂÕæ
-% % ¸ù¾İ²â»æ´ø¿íÖ¸±êÒªÇóÈ·¶¨×ÓÕó²¨Êø¿í¶È£¬È·¶¨ÕóÔªÊı
-%%ÖĞ¼äÊÇ½ÓÊÕ£¬Á½±ßÊÇ·¢Éä
+% % 16å‘16æ”¶é˜µåˆ—å¸ƒé˜µä»¿çœŸï¼Œå‚ç›´èˆªè¿¹æ–¹å‘ï¼Œå¸ƒé˜µä»¿çœŸ
+% % æ ¹æ®æµ‹ç»˜å¸¦å®½æŒ‡æ ‡è¦æ±‚ç¡®å®šå­é˜µæ³¢æŸå®½åº¦ï¼Œç¡®å®šé˜µå…ƒæ•°
+%%ä¸­é—´æ˜¯æ¥æ”¶ï¼Œä¸¤è¾¹æ˜¯å‘å°„
 clc
 close all;
 clear;
-%% ²ÎÊıÉèÖÃ
-% ÏµÍ³²ÎÊı
+%% å‚æ•°è®¾ç½®
+% ç³»ç»Ÿå‚æ•°
 c = 3e8;
 fc = 93.6e9;
 B = 800e6;
-nf = 256;               % ¾àÀëÏò²ÉÑùµãÊı
+nf = 256;               % è·ç¦»å‘é‡‡æ ·ç‚¹æ•°
 fr = [-nf/2:nf/2-1]/nf*B;
 kc = 2*pi*fc/c;
 k = 2*pi*fr/c+kc;
 PRF = 1000*50;
 
 v = 41.7;               %150km/h
-H = 5000;               % ·ÉĞĞ¸ß¶È (m)
+H = 5000;               % é£è¡Œé«˜åº¦ (m)
 
-% ¼¸ºÎ²ÎÊı
-nt_ant = 24;            % ÊÕ·¢ÕóÔªÊı
+% å‡ ä½•å‚æ•°
+nt_ant = 24;            % æ”¶å‘é˜µå…ƒæ•°
 nr_ant = 24;
 d_xt = 60e-3;
 d_xr = 60e-3/(nr_ant/2);
@@ -33,13 +33,13 @@ xt_ant=xt_ant-mean(xt_ant);%
 yt_ant = xt_ant*0-0.025;
 
 xr_ant = [-nt_ant/2*d_xt-d_xt+[0:nr_ant/2-1]*d_xr (nt_ant/2-1)*d_xt+[0:nr_ant/2-1]*d_xr];
-%³é·¨1
+%æŠ½æ³•1
 xr_ant(2:2:end) = xr_ant(2:2:end)+d_xt;
 xr_ant = sort(xr_ant);
 xr_ant(2:2:end) = xr_ant(2:2:end)+d_xt*2;
 xr_ant = xr_ant - min(xt_ant)-0.05;
 xt_ant = xt_ant - min(xt_ant);
-%³é·¨2
+%æŠ½æ³•2
 % xr_ant(2:3:end) = xr_ant(2:3:end)+d_xt;
 % % xr_ant = sort(xr_ant);
 % xr_ant(3:3:end) = xr_ant(3:3:end)+d_xt*2;
@@ -58,16 +58,16 @@ plot(xr_ant,yr_ant,'o');
 
 
 [xt xr] = meshgrid(xt_ant,xr_ant);
-x_eq = (xt+xr)/2;                   % x_eq(ri,ti),riÇ°°Ë¶ÔÓ¦×ó²àÕóÔª£¬ºó°ËÎ»¶ÔÓ¦ÓÒ²àÕóÔª
-% figure(102),plot(x_eq(:),'.')       %»Ø²¨°´µÈĞ§Î»ÖÃÅÅÁĞ
-figure(103),plot(diff(sort(x_eq(:))),'.');title('µÈĞ§ÕóÔª¼ä¾à') % d_eq = 3.47mm
+x_eq = (xt+xr)/2;                   % x_eq(ri,ti),riå‰å…«å¯¹åº”å·¦ä¾§é˜µå…ƒï¼Œåå…«ä½å¯¹åº”å³ä¾§é˜µå…ƒ
+% figure(102),plot(x_eq(:),'.')       %å›æ³¢æŒ‰ç­‰æ•ˆä½ç½®æ’åˆ—
+figure(103),plot(diff(sort(x_eq(:))),'.');title('ç­‰æ•ˆé˜µå…ƒé—´è·') % d_eq = 3.47mm
 figure(101),plot(x_eq(:),x_eq(:)*0,'.');
 hold off
 grid on;ylim([-0.4,0.4])
-% %% ×ÓÕóÄÚµ¥ÔªÌìÏß·½ÏòÍ¼
-% az = [-60:0.01:60];   %É¨Ãè·¶Î§
-% % ÌìÏß·½ÏòÍ¼
-% xopos = [-7.5:0.1:7.5]*1e-3;  % ²â»æ´ø¿íÒªÇó²¨Êø¿í¶È13.7¡ãÈ·¶¨
+% %% å­é˜µå†…å•å…ƒå¤©çº¿æ–¹å‘å›¾
+% az = [-60:0.01:60];   %æ‰«æèŒƒå›´
+% % å¤©çº¿æ–¹å‘å›¾
+% xopos = [-7.5:0.1:7.5]*1e-3;  % æµ‹ç»˜å¸¦å®½è¦æ±‚æ³¢æŸå®½åº¦13.7Â°ç¡®å®š
 % yopos = xopos*0;
 % I0 = taylorwin(length(yopos),4,-30);
 % I2 = hanning(length(yopos));
@@ -75,9 +75,9 @@ grid on;ylim([-0.4,0.4])
 %     far_az(ii) = sum((I0.').*exp(-1j*kc*xopos*sind(az(ii))));
 % end
 % figure(104);plot(az,20*log10(abs(far_az)));
-% title('ÌìÏßµ¥Ôª·½ÏòÍ¼')
+% title('å¤©çº¿å•å…ƒæ–¹å‘å›¾')
 % 
-% %% »Ø²¨Ä£Äâ  
+% %% å›æ³¢æ¨¡æ‹Ÿ  
 % xpos = sort(x_eq(:));
 % ypos = xpos*0;
 % k = kc;
@@ -87,16 +87,16 @@ grid on;ylim([-0.4,0.4])
 % Error_t =exp(-j*phi);
 % A = 5+rand(length(xpos),1);
 % figure,plot(20*log10(A))
-% % Ä¿±ê
+% % ç›®æ ‡
 % for az0 =[-10 -5 0 3 8]%-10:2:0
 %     st = exp(1j*2*k*(xpos*sind(az0)));
 %     for ii=1:length(az)
 %         Ht =exp(-j*2*kc*(xpos*sind(az(ii)))).*win.^1;
-%         sdata1(ii)=sum(A.*st.*Ht.*Error_t);% ·ùÏàÎó²î
+%         sdata1(ii)=sum(A.*st.*Ht.*Error_t);% å¹…ç›¸è¯¯å·®
 %         sdata0(ii)=sum(st.*Ht);
 %     end
 %     figure(201),%hold on;
-%     plot(az,20*log10(abs(sdata0))); % ÕóÒò×Ó
+%     plot(az,20*log10(abs(sdata0))); % é˜µå› å­
 %     figure(202),hold on ;
 %     plot(az,20*log10(abs(sdata0.*far_az.*far_az)));
 %     grid on,
@@ -114,20 +114,20 @@ grid on;ylim([-0.4,0.4])
 % 
 % 
 % 
-%Ö¸Ïò
-f=93e9;%¹¤×÷ÆµÂÊ
-fc=93e9;%ÉèÖÃÏàÎ»Ê±£¬²Î¿¼µÄÖĞĞÄÆµÂÊ
+%æŒ‡å‘
+f=93e9;%å·¥ä½œé¢‘ç‡
+fc=93e9;%è®¾ç½®ç›¸ä½æ—¶ï¼Œå‚è€ƒçš„ä¸­å¿ƒé¢‘ç‡
 %%
-%·½ÏòÍ¼·¶Î§
+%æ–¹å‘å›¾èŒƒå›´
 az=[-60:0.001:60];
 delta_el=0.01;
 el=[-30:delta_el:30];
-%% ·ÂÕæ²ÎÊı¼ÆËã
+%% ä»¿çœŸå‚æ•°è®¡ç®—
 kc=2*pi*fc/3e8;
 lambd=3e8/f;
 k=2*pi*f/3e8;
 %%
-%ÏàÎ»
+%ç›¸ä½
 % xpos=dengxiaoweizhi_a(:);
 %ypos=dengxiaoweizhi_b(:).*0;
 
@@ -137,28 +137,28 @@ xpos0=[-4.5:0.1:4.5]*1e-3;
 xpos00=xpos0(:);
 ypos0=zeros(size(xpos00));
 ypos00=ypos0(:);
-% I0=taylorwin(length(xpos0),8,-50);%Ëï¸Ä
-I0=taylorwin(length(xpos0),4,-30);%Ëï¸Ä
-%I0=1£»
+% I0=taylorwin(length(xpos0),8,-50);%å­™æ”¹
+I0=taylorwin(length(xpos0),4,-30);%å­™æ”¹
+%I0=1ï¼›
 for ii=1:length(az)
     far_az(ii)=sum(sum(sum(I0.*exp(-1j*k*xpos00*sind(az(ii))))));
 end
 figure(5)
 plot(az,20*log10(abs(far_az)))
 % load('far_az.mat','far_az')
-title('µ¥Ôª·½ÏòÍ¼')
+title('å•å…ƒæ–¹å‘å›¾')
 for az0=0:11:11 
-    %% ĞŞ¸Ä½Ç¶È
+    %% ä¿®æ”¹è§’åº¦
     %az0=5;
     el0=0;
-    %% ÉèÖÃ·ù¶ÈÏàÎ»
-    %ÏàÎ»
+    %% è®¾ç½®å¹…åº¦ç›¸ä½
+    %ç›¸ä½
     xpos=sort(x_eq(:));%
     ypos=x_eq(:).*0;
     u0=sin(az0/180*pi);
     v0=sin(el0/180*pi);
     ps=2*kc*xpos*u0+2*kc*ypos*v0;
-    %% Ô¶³¡·½ÏòÍ¼¼ÆËã
+    %% è¿œåœºæ–¹å‘å›¾è®¡ç®—
     I=exp(1j*ps).*hanning(length(xpos)).^0.5;%%
     far_az00=az*0;
     for ii=1:length(az)
@@ -166,8 +166,8 @@ for az0=0:11:11
     end
 figure(4)
 plot(az,20*log10(abs(far_az00)))%
-title('ÕóÒò×Ó')
-xlabel('¸©Ñö½Ç¶È£¨¡ã£©')
+title('é˜µå› å­')
+xlabel('ä¿¯ä»°è§’åº¦ï¼ˆÂ°ï¼‰')
 ylabel('dB')
 figure(6)
 %plot(az,20*log10(abs(far_az00)))%
@@ -176,8 +176,8 @@ plot(az,20*log10(abs(far_az00.*far_az.*far_az)));
 hold on
 % hold off
 grid on
-title('ÕóÁĞ¸©Ñö·½ÏòÍ¼')
-xlabel('¸©Ñö½Ç¶È£¨¡ã£©')
+title('é˜µåˆ—ä¿¯ä»°æ–¹å‘å›¾')
+xlabel('ä¿¯ä»°è§’åº¦ï¼ˆÂ°ï¼‰')
 ylabel('dB')
 pause(0.1)
 end
