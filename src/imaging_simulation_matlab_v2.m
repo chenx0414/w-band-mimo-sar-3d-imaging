@@ -15,10 +15,9 @@
 %     ② 真实球面波斜距 R(x_p) = sqrt((x_p-x_t)^2 + y_t^2 + (H_p-h_t)^2)：
 %        长驻留下目标斜距迁移达数米（本例 ~7 m），平面波近似失效，必须做迁移补偿；
 %        因此方位处理由 FFT 改为 BP（后向投影，逐点精确相位累加）。
-%     ③ 子孔径提取（两种算法 + 全长参考）：
-%        算法 1：以目标零多普勒（正侧视）为中心，取 12 m（769 点），加 Hann 窗；
-%        算法 2：把整段 L_illum 等间隔抽成 769 点（不截断、不加窗）；
-%        参考   ：全长驻留全用（仅受波束包络加权）。
+%     ③ 子孔径提取（中心 12 m + Hann 窗，另加全长参考）：
+%        算法  ：以目标零多普勒（正侧视）为中心，取 12 m（769 点），加 Hann 窗；
+%        参考  ：全长驻留全用（仅受波束包络加权）。
 %
 % 坐标约定与第 1 版一致：x 方位向（沿航迹）、y 距离向（跨航迹 MIMO）、h 高度向。
 % 距离压缩与跨航迹压缩与第 1 版一致；方位维由 FFT 改为 BP。
@@ -33,7 +32,7 @@ set(groot, 'defaultAxesFontSize', 11);
 %% 1. 参数、真实方位波束与长驻留网格
 c_0      = 299792458;                          % 真空光速 (m/s)
 f_c      = 93.6e9;                             % 载波中心频率 (Hz)
-B_h      = 800e6;                              % LFM 调频带宽 (Hz)，决定高度分辨率 c_0/(2*B_h)
+B_h      = 150e6;                              % LFM 调频带宽 (Hz)，决定高度分辨率 c_0/(2*B_h)
 H_p      = 5000;                               % 平台高度 (m)
 T_p      = 5e-6;                               % 发射脉宽 (s)
 K_r      = B_h/T_p;                            % 调频斜率 (Hz/s)
@@ -185,24 +184,19 @@ grid on; xlabel('平台方位位置 x_p (m)'); ylabel('相对斜距变化 (m)');
 title(sprintf('目标斜距迁移：全长 %.2f m（%.0f 个距离门）', ...
     max(dR_t)-min(dR_t), (max(dR_t)-min(dR_t))/dR_bin));
 
-%% 3. 长驻留 → 12 m 子孔径提取：两种算法 + 全长参考，并用方位 BP 成像
+%% 3. 长驻留 → 12 m 子孔径提取：中心窗口 + 全长参考，并用方位 BP 成像
 % 提取窗 w_extract（N_illum x1）：
-%   方案 1：w1 在中心 L_sar 段为 Hann 窗，其余为 0（先中心截断、再加 Hann）；
-%   方案 2：w2 在等间隔抽取的 769 个位置为 1，其余为 0（矩形，不做截断/加窗）；
+%   方案：w1 在中心 L_sar 段为 Hann 窗，其余为 0（先中心截断、再加 Hann）；
 %   参考：w_full 全为 1（仅受波束包络加权）。
 ci = (N_illum+1)/2;                            % 目标零多普勒对应的中心索引
 half = floor(N_s/2);                           % 384（N_s=769 为奇数，中心两侧各 384 点）
 idx1 = (ci-half):(ci+half);                    % 中心 L_sar 内 769 个采样索引
 assert(numel(idx1) == N_s, '中心截取点数应为 769。');
 w1 = zeros(N_illum, 1); w1(idx1) = hann_local(N_s);
-idx2 = unique(round(linspace(1, N_illum, N_s))).';    % 全长等间隔抽取到 769 点
-w2 = zeros(N_illum, 1); w2(idx2) = 1;
 w_full = ones(N_illum, 1);
 fprintf('\n[子孔径提取]\n');
 fprintf('  方案 1：中心 12 m + Hann 窗，取 %d 点，方位跨度 %.3f m\n', numel(idx1), ...
     x_ill(idx1(end))-x_ill(idx1(1)));
-fprintf('  方案 2：全长等间隔抽取 %d 点，方位跨度 %.3f m，平均间隔 %.4f m\n', numel(idx2), ...
-    x_ill(idx2(end))-x_ill(idx2(1)), mean(diff(x_ill(idx2))));
 fprintf('  参考  ：全长 %d 点，方位跨度 %.3f m\n', N_illum, x_ill(end)-x_ill(1));
 
 % 方位 BP（后向投影）：对每个方位栅格 x、每个距离门 g，沿驻留相干累加
@@ -213,8 +207,7 @@ x_3 = x_3(:);
 I_full = bp_image(x_3, (1:N_illum).', w_full, S_data, x_ill, dR_gate, dR_bin, H_p, R_ref, y_t, k_c, G);
 I_a1   = bp_image(x_3, idx1.',       w1,     S_data, x_ill, dR_gate, dR_bin, H_p, R_ref, y_t, k_c, G);
 I_a1r  = bp_image(x_3, idx1.', double(w1 > 0), S_data, x_ill, dR_gate, dR_bin, H_p, R_ref, y_t, k_c, G);
-I_a2   = bp_image(x_3, idx2,         w2,     S_data, x_ill, dR_gate, dR_bin, H_p, R_ref, y_t, k_c, G);
-fprintf('  BP 完成：全长参考 / 方案 1(Hann) / 方案 1(矩形) / 方案 2(抽取)\n');
+fprintf('  BP 完成：全长参考 / 方案 1(Hann) / 方案 1(矩形)\n');
 
 %% 4. 跨航迹压缩与三维合成
 % 跨航迹（MIMO 虚拟阵）与方位、距离可分离，故用 A_y(y) 与 I_BP(x,g) 的外积得三维像。
@@ -237,7 +230,6 @@ w3_y = y_3(iy3(end)) - y_3(iy3(1));
 % 三维像（复数），并把高度轴翻转为递增
 cube_full = build_cube(I_full, A_y);
 cube_a1   = build_cube(I_a1,   A_y);
-cube_a2   = build_cube(I_a2,   A_y);
 h_gate = flip(h_gate);                         % 高度轴递增
 [~, ih_t] = min(abs(h_gate - h_t));            % 递增高度轴下的目标索引（三维像用）
 
@@ -255,49 +247,40 @@ assert(all(err_a1 <= 2*max([x_3(2)-x_3(1), y_3(2)-y_3(1), dR_bin])), '方案 1 �
 fprintf('\n[三维合成] 方案 1 定位误差：x %.3f m，y %.3f m，h %.4f m（目标 %.1f/%.1f/%.1f）\n', ...
     err_a1(1), err_a1(2), err_a1(3), x_t, y_t, h_t);
 
-%% 5. 方位点扩展函数：分辨率、旁瓣与栅瓣对比
+%% 5. 方位点扩展函数：分辨率与旁瓣对比
 % 在目标所在距离门处，沿方位做精细 BP 剖面（不同尺度）
 ig = igt;
 xg_full = x_t + linspace(-0.30, 0.30, 601).';  % 全长参考主瓣 ~2 cm，细网格
 xg_a1   = x_t + linspace(-2.0, 2.0, 801).';    % 方案 1 主瓣 ~1 m
-xg_a2   = x_t + linspace(-30, 30, 1201).';     % 方案 2 栅瓣 ~±11.6 m，宽网格
 
 p_full = bp_profile(xg_full, (1:N_illum).', w_full, S_data, x_ill, dR_gate, dR_bin, H_p, R_ref, y_t, k_c, G, ig);
 p_a1   = bp_profile(xg_a1,   idx1.',       w1,     S_data, x_ill, dR_gate, dR_bin, H_p, R_ref, y_t, k_c, G, ig);
 p_a1r  = bp_profile(xg_a1,   idx1.',       double(w1 > 0), S_data, x_ill, dR_gate, dR_bin, H_p, R_ref, y_t, k_c, G, ig);
-p_a2   = bp_profile(xg_a2,   idx2,         w2,     S_data, x_ill, dR_gate, dR_bin, H_p, R_ref, y_t, k_c, G, ig);
 
 db_full = db_norm(p_full, -60); db_a1 = db_norm(p_a1, -60);
-db_a1r  = db_norm(p_a1r,  -60); db_a2 = db_norm(p_a2, -60);
+db_a1r  = db_norm(p_a1r,  -60);
 
 [w3_full, pslr_full, islr_full] = psf_metrics(db_full, xg_full);
 [w3_a1,   pslr_a1,   islr_a1]   = psf_metrics(db_a1,   xg_a1);
 [w3_a1r,  pslr_a1r,  islr_a1r]  = psf_metrics(db_a1r,  xg_a1);
-[w3_a2,   pslr_a2,   islr_a2]   = psf_metrics(db_a2,   xg_a2);
 rho_x_nom = lambda_c*H_p/(2*L_sar);            % 12 m 孔径名义方位分辨率 (m)
 rho_x_full = lambda_c*H_p/(2*L_illum);         % 全长孔径名义方位分辨率 (m)
-
-% 方案 2 的栅瓣位置理论值：均匀抽取间隔 d 对应栅瓣在 x = ± lambda_c*H_p/(2*d)*k
-gl_spacing = lambda_c*H_p/(2*mean(diff(x_ill(idx2))));
 fprintf('\n[方位 PSF 对比]\n');
 fprintf('  名义分辨率：12 m 孔径 %.4f m；全长 %.4f m\n', rho_x_nom, rho_x_full);
 fprintf('  全长参考  ：-3 dB 宽 %.4f m，PSLR %.1f dB，ISLR %.1f dB\n', w3_full, pslr_full, islr_full);
 fprintf('  方案 1(Hann)：-3 dB 宽 %.4f m，PSLR %.1f dB，ISLR %.1f dB（Hann 展宽 %.2f）\n', ...
     w3_a1, pslr_a1, islr_a1, w3_a1/rho_x_nom);
 fprintf('  方案 1(矩形)：-3 dB 宽 %.4f m，PSLR %.1f dB，ISLR %.1f dB\n', w3_a1r, pslr_a1r, islr_a1r);
-fprintf('  方案 2(抽取)：-3 dB 主瓣 %.4f m，PSLR %.1f dB，ISLR %.1f dB；栅瓣间距理论值 %.2f m\n', ...
-    w3_a2, pslr_a2, islr_a2, gl_spacing);
 
 % 断言：关键结论
 assert(w3_full < 0.10, '全长孔径方位主瓣应远小于 0.1 m。');
 assert(w3_a1 > 0.75 && w3_a1 < 1.20, '方案 1 的 -3 dB 方位宽度应在 0.75~1.20 m 内。');
 assert(pslr_a1 < -25, '方案 1 加 Hann 后 PSLR 应低于 -25 dB。');
 assert(pslr_a1r > -20, '方案 1 矩形窗 PSLR 应明显高于 Hann。');
-assert(gl_spacing > 10 && gl_spacing < 13, '栅瓣间距理论值应在 10~13 m 内。');
 
 % 图 2：方位 PSF 对比
-figure('Name', '方位点扩展函数对比', 'Color', 'w', 'Position', [60 60 1450 430]);
-tiledlayout(1, 3, 'TileSpacing', 'compact', 'Padding', 'compact');
+figure('Name', '方位点扩展函数对比', 'Color', 'w', 'Position', [60 60 1000 430]);
+tiledlayout(1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
 nexttile;
 plot(xg_full-x_t, max(db_full, -60), 'Color', [0.55 0.55 0.55], 'LineWidth', 1.4); hold on;
 plot(xg_a1-x_t, max(db_a1, -60), 'b-', 'LineWidth', 1.3);
@@ -312,15 +295,6 @@ yline(-3, 'r--', '-3 dB', 'LineWidth', 1.0); grid on;
 xlabel('方位偏移 (m)'); ylabel('归一化幅度 (dB)'); ylim([-60 2]);
 title(sprintf('方案 1 加窗对比：Hann PSLR %.0f dB / 矩形 %.0f dB', pslr_a1, pslr_a1r));
 legend('矩形窗', 'Hann 窗', 'Location', 'best');
-nexttile;
-plot(xg_a2-x_t, max(db_a2, -60), 'm-', 'LineWidth', 1.2); hold on;
-yline(-3, 'r--', '-3 dB', 'LineWidth', 1.0); grid on;
-for k = 1:floor(30/gl_spacing)
-    xline(k*gl_spacing, 'k:', 'LineWidth', 0.7, 'HandleVisibility', 'off');
-    xline(-k*gl_spacing, 'k:', 'LineWidth', 0.7, 'HandleVisibility', 'off');
-end
-xlabel('方位偏移 (m)'); ylabel('归一化幅度 (dB)'); ylim([-60 2]);
-title(sprintf('方案 2（全长抽取 769 点）：栅瓣间距 %.2f m', gl_spacing));
 
 % 图 3：三维点云（方案 1，设计孔径）
 plot_pointcloud(cube_a1, x_3, y_3, h_gate, tgt, '方案 1：中心 12 m + Hann 窗', ...
@@ -344,22 +318,15 @@ nexttile; plot(h_gate, max(ph,-40), 'Color', [0.10 0.60 0.25], 'LineWidth', 1.3)
 yline(-3, 'r--', '-3 dB'); grid on; xlabel('高度 h (m)'); ylabel('归一化幅度 (dB)');
 title(sprintf('高度维（理论 %.3f m）', rho_h));
 
-% 图 5：方案 1 vs 方案 2 的 x-y 像（宽方位范围，显示方案 2 的栅瓣/虚假目标）
-% 三维体在 x 方向只取 [-6,6] m，栅瓣（2.5±11.6 m）落在网格外，故这里用宽方位剖面合成 x-y 像。
+% 图 5：方案 1 的宽方位 x-y 像（三维体在 x 方向只取 [-6,6] m，这里用宽方位剖面合成）
 xg_wide = x_t + linspace(-30, 30, 1201).';
 p_a1w = bp_profile(xg_wide, idx1.', w1, S_data, x_ill, dR_gate, dR_bin, H_p, R_ref, y_t, k_c, G, ig);
 I_xy_a1 = abs(p_a1w) * abs(A_y).';
-I_xy_a2 = abs(p_a2)  * abs(A_y).';
 I_xy_a1 = 20*log10(I_xy_a1/max(I_xy_a1(:)) + 1e-9);
-I_xy_a2 = 20*log10(I_xy_a2/max(I_xy_a2(:)) + 1e-9);
-figure('Name', '子孔径提取方式对比（x-y 像）', 'Color', 'w', 'Position', [60 60 1150 480]);
-tiledlayout(1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
-nexttile; imagesc(xg_wide, y_3, I_xy_a1.', [-40 0]); axis xy; colorbar;
-xlabel('方位向 x (m)'); ylabel('距离向 y (m)'); title('方案 1：中心 12 m + Hann（单峰）');
-nexttile; imagesc(xg_wide, y_3, I_xy_a2.', [-40 0]); axis xy; colorbar;
+figure('Name', '方案 1 的宽方位 x-y 像', 'Color', 'w', 'Position', [60 60 620 480]);
+imagesc(xg_wide, y_3, I_xy_a1.', [-40 0]); axis xy; colorbar;
 xlabel('方位向 x (m)'); ylabel('距离向 y (m)');
-title(sprintf('方案 2：全长抽取（栅瓣 %.1f m 间距）', gl_spacing));
-colormap(turbo);
+title('方案 1：中心 12 m + Hann（单峰）'); colormap(turbo);
 
 %% 6. 保存数值结果与参数摘要
 script_dir = fileparts(mfilename('fullpath'));
@@ -368,10 +335,10 @@ out_dir = fullfile(script_dir, '..', 'output', 'simulation_output_matlab_v2');
 if ~exist(out_dir, 'dir'); mkdir(out_dir); end
 
 save(fullfile(out_dir, '第二版_长驻留子孔径提取结果.mat'), ...
-    'cube_full', 'cube_a1', 'cube_a2', 'x_3', 'y_3', 'h_gate', 'tgt', ...
-    'p_full', 'p_a1', 'p_a1r', 'p_a2', 'xg_full', 'xg_a1', 'xg_a2', ...
-    'w3_full', 'w3_a1', 'w3_a1r', 'w3_a2', 'pslr_full', 'pslr_a1', 'pslr_a1r', 'pslr_a2', ...
-    'islr_full', 'islr_a1', 'islr_a1r', 'islr_a2', 'gl_spacing', 'w3_y', ...
+    'cube_full', 'cube_a1', 'x_3', 'y_3', 'h_gate', 'tgt', ...
+    'p_full', 'p_a1', 'p_a1r', 'xg_full', 'xg_a1', ...
+    'w3_full', 'w3_a1', 'w3_a1r', 'pslr_full', 'pslr_a1', 'pslr_a1r', ...
+    'islr_full', 'islr_a1', 'islr_a1r', 'w3_y', ...
     'theta_az', 'L_illum', 'L_sar', 'N_illum', 'N_s', 'env_ill', 'dR_t', 'x_ill', '-v7.3');
 
 fid = fopen(fullfile(out_dir, '第二版_参数与结论摘要.txt'), 'w', 'n', 'UTF-8');
@@ -385,17 +352,15 @@ fprintf(fid, '全驻留方位采样 %d 点（间隔 %.4f mm）；处理孔径 %d
 fprintf(fid, '目标真值：[x=%.2f, y=%.2f, h=%.2f] m，散射幅度 %.2f\n', x_t, y_t, h_t, A_t);
 fprintf(fid, '方案 1 定位误差：[x=%.3f, y=%.3f, h=%.4f] m\n', err_a1);
 fprintf(fid, '名义方位分辨率：12 m 孔径 %.4f m，全长 %.4f m\n', rho_x_nom, rho_x_full);
-fprintf(fid, '实测方位 -3 dB 宽度：全长 %.4f m，方案 1(Hann) %.4f m，方案 1(矩形) %.4f m，方案 2(抽取) %.4f m\n', ...
-    w3_full, w3_a1, w3_a1r, w3_a2);
+fprintf(fid, '实测方位 -3 dB 宽度：全长 %.4f m，方案 1(Hann) %.4f m，方案 1(矩形) %.4f m\n', ...
+    w3_full, w3_a1, w3_a1r);
 fprintf(fid, '实测跨航迹 -3 dB 宽度：%.3f m\n', w3_y);
-fprintf(fid, '方位 PSLR：全长 %.1f dB，方案 1(Hann) %.1f dB，方案 1(矩形) %.1f dB，方案 2(抽取) %.1f dB\n', ...
-    pslr_full, pslr_a1, pslr_a1r, pslr_a2);
-fprintf(fid, '方位 ISLR：全长 %.1f dB，方案 1(Hann) %.1f dB，方案 1(矩形) %.1f dB，方案 2(抽取) %.1f dB\n', ...
-    islr_full, islr_a1, islr_a1r, islr_a2);
-fprintf(fid, '方案 2 栅瓣间距理论值 = lambda_c*H_p/(2*d) = %.3f m（d = %.4f m）\n', gl_spacing, mean(diff(x_ill(idx2))));
+fprintf(fid, '方位 PSLR：全长 %.1f dB，方案 1(Hann) %.1f dB，方案 1(矩形) %.1f dB\n', ...
+    pslr_full, pslr_a1, pslr_a1r);
+fprintf(fid, '方位 ISLR：全长 %.1f dB，方案 1(Hann) %.1f dB，方案 1(矩形) %.1f dB\n', ...
+    islr_full, islr_a1, islr_a1r);
 fprintf(fid, '结论：从 %.0f m 长驻留中取出 12 m 处理孔径后，方位分辨率 %.2f m、PSLR %.0f dB，满足指标；\n', L_illum, w3_a1, pslr_a1);
-fprintf(fid, '      若用全长驻留，方位主瓣可细到 %.3f m，但旁瓣/信噪比与数据量代价大；\n', w3_full);
-fprintf(fid, '      若用全长等间隔抽取 769 点，会因欠采样产生 %.2f m 间隔的栅瓣（虚假目标）。\n', gl_spacing);
+fprintf(fid, '      若用全长驻留，方位主瓣可细到 %.3f m，但旁瓣/信噪比与数据量代价大。\n', w3_full);
 fclose(fid);
 
 fprintf('\n仿真完成，结果写入：%s\n', out_dir);
@@ -454,11 +419,11 @@ function Im = bp_image(x_grid, idx, w_ext, S_data, x_ill, dR_gate, dR_bin, H_p, 
 %BP_IMAGE 方位 BP：对每个方位栅格与距离门，沿驻留相干累加。
 %   Im(x,g) = sum_m w_ext(m)*S(m,g(x,g,m))*exp(1i*2*k_c*(R_vox-R_ref))
     x_grid = x_grid(:); idx = idx(:);
-    Nm = numel(idx); xm = x_ill(idx); Sm = S_data(idx, :); we = w_ext(idx);
+    Nm = numel(idx); xm = x_ill(idx).'; Sm = S_data(idx, :); we = w_ext(idx);   % xm 取行向量，x_grid 为列向量
     Im = zeros(numel(x_grid), G);
     for ig = 1:G
         hh = -dR_gate(ig);
-        dR_vox = sqrt((x_grid.' - xm).^2 + y_t^2 + (H_p - hh)^2) - R_ref;   % Nx x Nm
+        dR_vox = sqrt((x_grid - xm).^2 + y_t^2 + (H_p - hh)^2) - R_ref;   % Nx x Nm
         gi = round((dR_vox - dR_gate(1))/dR_bin) + 1;
         valid = (gi >= 1) & (gi <= G);
         gic = min(max(gi, 1), G);
@@ -472,11 +437,11 @@ end
 function p = bp_profile(x_grid, idx, w_ext, S_data, x_ill, dR_gate, dR_bin, H_p, R_ref, y_t, k_c, G, ig)
 %BP_PROFILE 只对一个距离门做方位 BP 剖面（分块以控制内存）。
     x_grid = x_grid(:); Nx = numel(x_grid); idx = idx(:);
-    Nm = numel(idx); xm = x_ill(idx); Sm = S_data(idx, :); we = w_ext(idx);
+    Nm = numel(idx); xm = x_ill(idx).'; Sm = S_data(idx, :); we = w_ext(idx);   % xm 取行向量，x_grid 为列向量
     hh = -dR_gate(ig); p = zeros(Nx, 1); CH = 64;
     for s = 1:CH:Nx
         e = min(s+CH-1, Nx);
-        dR_vox = sqrt((x_grid(s:e).' - xm).^2 + y_t^2 + (H_p - hh)^2) - R_ref;
+        dR_vox = sqrt((x_grid(s:e) - xm).^2 + y_t^2 + (H_p - hh)^2) - R_ref;
         gi = round((dR_vox - dR_gate(1))/dR_bin) + 1;
         valid = (gi >= 1) & (gi <= G);
         gic = min(max(gi, 1), G);
