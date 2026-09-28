@@ -16,7 +16,7 @@ desktop.ini
 *.swp
 *~
 .commandcode/
-.agents/
+# 注：.agents/（Agent Skills）纳入版本管理，不在此忽略
 
 # ---------- Obsidian 本地状态（保留 app/core-plugins 等配置） ----------
 .obsidian/

@@ -19,13 +19,20 @@
 w波段/
 ├─ README.md                        本说明
 ├─ .gitignore / .gitattributes      版本管理约定（大文件排除、行尾策略）
+├─ .agents/                         Agent Skills（grilling / matlab-patterns / show-me …）
 ├─ src/                             MATLAB 仿真源码
-│  ├─ imaging_simulation_matlab.m   三维成像仿真主脚本
-│  └─ sim2_mimo_20and15mm_test.m    布阵设计阵列仿真（16 发 16 收）
+│  ├─ imaging_simulation_matlab.m   三维成像仿真主脚本（第 1 版，理想模型）
+│  ├─ imaging_simulation_matlab_v2.m 第 2 版（真实方位波束 + BP + 子孔径提取）
+│  ├─ imaging_simulation_matlab_v3.m 第 3 版（按文献 AMCS 统一坐标约定）
+│  └─ sim2_mimo_20and15mm_test.m    布阵设计阵列仿真（24 发 24 收）
+├─ tools/                           工程脚本（show-me 产物生成等）
 ├─ docs/                            项目文档与原始资料
 ├─ 文献/                            参考文献
 └─ output/                          仿真输出与报告成品
-   ├─ simulation_output_matlab/     仿真数值结果与图件
+   ├─ simulation_output_matlab/     第 1 版数值结果与图件
+   ├─ simulation_output_matlab_v2/  第 2 版数值结果与图件
+   ├─ simulation_output_matlab_v3/  第 3 版数值结果与图件
+   ├─ show-me/                       /show-me 可视化产物
    └─ 仿真报告/                      报告正文、成品与构建工程
 ```
 
@@ -35,9 +42,21 @@ w波段/
 |------|------|
 | `imaging_simulation_matlab.m` | 三维成像仿真主脚本（第 1 版，理想模型）。按 `%%` 分节：参数设置 → 观测几何 → MIMO 跨航迹压缩 → SAR 方位压缩 → 三维合成 → 剖面与点扩展函数 → 保存结果 |
 | `imaging_simulation_matlab_v2.m` | 三维成像仿真第 2 版：在理想模型上引入**真实方位波束**（照射区约 529 m ≫ 12 m 处理孔径）、双程 sinc² 方向图包络与球面波斜距，方位处理由 FFT 改为 BP，并对比"中心 12 m + Hann"与"全长等间隔抽取 769 点"两种子孔径提取方式 |
-| `sim2_mimo_20and15mm_test.m` | 方案 §7.1.3 布阵设计的阵列仿真（16 发 16 收），验证子阵波束宽度、阵元数与栅瓣抑制 |
+| `imaging_simulation_matlab_v3.m` | 三维成像仿真第 3 版：坐标约定改为文献 *LA-MIMO SAR Tomography*（TGRS 2022, §II-A）的 **AMCS**——**x 跨航迹/MIMO 阵列、y 方位向/SAR/沿航迹、z 距离向/斜距**；物理与处理链同第 2 版，数值结果一致 |
+| `sim2_mimo_20and15mm_test.m` | 方案 §7.1.3 / §10.1.2 布阵设计的阵列仿真（24 发 24 收），验证子阵波束宽度、阵元数与栅瓣抑制；含抽法1（现役，方案方法1）与抽法2（注释，方案方法2）两套布阵 |
 
-三个脚本均为 **UTF-8 编码、LF 行尾**，代码逻辑与注释一致可读。
+四个脚本均为 **UTF-8 编码、LF 行尾**，代码逻辑与注释一致可读。
+
+### `output/show-me/` — 版本演进可视化
+
+`output/show-me/sim2_mimo_版本演进.html` 由 `.agents/skills/show-me` 技能产出（可视化规范：
+时间线 / diff / 聚焦 HTML），展示 `sim2_mimo_20and15mm_test.m` 的版本演进：git 历史、
+文件内部"现役/注释"阶段，以及抽法1/抽法2 两套布阵对比。需要复核或重新生成时，可运行
+`tools/show_me_sim2_mimo.py`（现场重算并校验抽法1 == 方案表 6-2、抽法2 == 方案表 6-4）：
+
+```bash
+python tools/show_me_sim2_mimo.py
+```
 
 ### `docs/` — 文档与资料
 

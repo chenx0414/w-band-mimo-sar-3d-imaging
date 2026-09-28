@@ -1,0 +1,3 @@
+interface:
+  display_name: "MATLAB 编写规范"
+  short_description: "规范 MATLAB 短符号命名、变量注释、系统建模图与分模块验证"
