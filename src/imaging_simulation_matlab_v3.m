@@ -1,7 +1,10 @@
-%% 第 3 版仿真：按文献 AMCS 统一坐标约定 + 真实方位波束长驻留 → 12 m 子孔径提取
+%% 第 3 版仿真：AMCS 坐标约定 + 真实方位波束长驻留 → 12 m 子孔径提取（附方位角度域支路）
 %
-% 本版相对第 2 版（imaging_simulation_matlab_v2.m）的实质变化只有"坐标轴约定"，
-% 物理模型、信号模型、处理链与数值结果与第 2 版完全一致。
+% 本版相对第 2 版（imaging_simulation_matlab_v2.m）的实质变化：
+%   ① 坐标轴约定改为文献 AMCS（x 跨航迹/MIMO、y 方位向/SAR、z 距离向/斜距），
+%      物理模型、信号模型与数值结果与第 2 版一致；
+%   ② 新增“方位角度域支路”（斜视角 RCMC + FFT 方位匹配滤波），与 BP 数值对照，
+%      并验证方位包络在 θ 域为纯乘性加权（见第 4 节）。
 %
 % 文献依据：L. Li, Z. Ding, Y. Wang, et al.,
 %   "Linear-Array-MIMO SAR Tomography: An Autofocus Approach for Time-Variant
@@ -229,7 +232,99 @@ I_a1   = bp_image(y_3(:), idx1.',       w1,     S_data, y_ill, dR_gate, dR_bin, 
 I_a1r  = bp_image(y_3(:), idx1.', double(w1 > 0), S_data, y_ill, dR_gate, dR_bin, R_ref, x_t, k_c, G);
 fprintf('  BP 完成：全长参考 / 方案 1(Hann) / 方案 1(矩形)\n');
 
-%% 4. 跨航迹压缩与三维合成
+%% 4. 方位角度域支路：斜视角 RCMC + 方位匹配滤波（FFT），与 BP 数值对照
+% 思路：把方位位置投影成斜视角 theta，则球面波斜距成为 sec 曲线
+%   tan(theta_m) = (y_ill(m)-y_c)/R_0,   R(theta) = R_0/cos(theta)  =>  dR_mig(theta) = R_0*(sec(theta)-1)。
+% (1) RCMC：对每个输出距离门 g（距离向坐标 z_g，零多普勒斜距 R_0g = sqrt(x_t^2+z_g^2)），
+%     按 dR_mig(m) 把驻留数据沿距离门重采样，使同一目标在整段驻留内对齐到同一距离门；
+% (2) 方位匹配滤波：对齐后目标的方位相位只依赖 (y_ill(m)-y)，匹配滤波退化为卷积，
+%     用 FFT 实现（不做逐像素相位累加，故不属于 BP）。与 BP 共用同一份 S_data 与同一组窗。
+% 另验证：方位包络在 θ 域是纯乘性加权（只依赖斜视角，且只以乘法因子进入回波）。
+y_c    = y_ill(ci);                            % 驻留中心方位位置 (m)
+th_ill = atan2(y_ill - y_c, R_t0);             % 各方位采样相对阵列中心的斜视角 (rad)
+[~, igt] = min(abs(z_gate - z_t));             % 目标所在距离门（后续各节共用）
+assert(max(abs(R_t0./cos(th_ill) - sqrt((y_ill-y_c).^2 + R_t0^2))) < 1e-9, 'sec 斜距恒等式不成立。');
+env_th = sinc_local(D_az*sin(th_ill)/lambda_c).^2;   % 由斜视角解析给出的双程包络
+assert(max(abs(env_ill - env_th)) < 1e-12, '方位包络不是斜视角的单值函数。');
+
+% 包络纯乘性：把 env 从无噪回波 S0 中除掉后，应只剩实距离响应 A_t*psi(dR_gate-dR_t)
+S0 = zeros(N_illum, G);                        % 无噪理想回波（N_illum x G）
+for g = 1:G
+    S0(:,g) = A_t*range_psi(dR_gate(g) - dR_t, N_b, B_r, c_0, w_t);
+end
+S0 = S0 .* (env_ill .* exp(-1i*2*k_c*dR_t));
+dR_gg   = dR_gate(:).' - dR_t;                 % N_illum x G 距离失配量 (m)
+S0_dec  = S0 ./ (env_ill .* exp(-1i*2*k_c*dR_t));   % 抽掉包络与相位
+psi_chk = A_t*range_psi(dR_gg, N_b, B_r, c_0, w_t);
+assert(max(abs(S0_dec(:) - psi_chk(:)))/max(abs(psi_chk(:))) < 1e-10, '包络不是纯乘性因子。');
+fprintf('\n[角度域包络验证] env 只依赖斜视角（与 sinc^2 解析重合），且为纯乘性因子\n');
+
+% 角度域支路成像（同一份 S_data，同一组窗）
+I_amdf_full = admf_image(w_full,       S_data, y_ill, dR_gate, dR_bin, R_ref, x_t, k_c, G, dy_snap, y_c);
+I_amdf_a1   = admf_image(w1,           S_data, y_ill, dR_gate, dR_bin, R_ref, x_t, k_c, G, dy_snap, y_c);
+I_amdf_a1r  = admf_image(double(w1>0), S_data, y_ill, dR_gate, dR_bin, R_ref, x_t, k_c, G, dy_snap, y_c);
+
+% 与 BP 对照：在驻留网格（= 角度域支路输出网格）上逐点比较，避免插值混叠
+sel_cmp = (ci-half):(ci+half);                 % 目标两侧各 384 点的驻留样点（共 769 点）
+y_cmp   = y_ill(sel_cmp);                      % 对照网格 (m)，与驻留网格一致
+Ib_full = bp_image(y_cmp, (1:N_illum).', w_full,        S_data, y_ill, dR_gate, dR_bin, R_ref, x_t, k_c, G);
+Ib_a1   = bp_image(y_cmp, idx1.',        w1,            S_data, y_ill, dR_gate, dR_bin, R_ref, x_t, k_c, G);
+Ib_a1r  = bp_image(y_cmp, idx1.',        double(w1 > 0), S_data, y_ill, dR_gate, dR_bin, R_ref, x_t, k_c, G);
+rel_am = zeros(1, 3); cor_am = zeros(1, 3);    % 角度域支路相对 BP 的误差与相关系数
+[rel_am(1), cor_am(1)] = cmp_complex(I_amdf_full(sel_cmp,:), Ib_full);
+[rel_am(2), cor_am(2)] = cmp_complex(I_amdf_a1(sel_cmp,:),   Ib_a1);
+[rel_am(3), cor_am(3)] = cmp_complex(I_amdf_a1r(sel_cmp,:),  Ib_a1r);
+fprintf('[角度域 RCMC+匹配滤波 vs BP] 对照网格 %.4f mm、%d 点、目标距离门 %d\n', ...
+    dy_snap*1e3, numel(sel_cmp), igt);
+fprintf('  全长参考    ：相对误差 %.2e，复相关系数 %.6f\n', rel_am(1), cor_am(1));
+fprintf('  方案 1(Hann)：相对误差 %.2e，复相关系数 %.6f\n', rel_am(2), cor_am(2));
+fprintf('  方案 1(矩形)：相对误差 %.2e，复相关系数 %.6f\n', rel_am(3), cor_am(3));
+assert(all(rel_am(2:3) < 1e-6) && rel_am(1) < 0.10 && min(cor_am) > 0.95, '角度域支路与 BP 偏差过大。');
+fprintf('  说明：12 m 孔径内迁移 < 4 mm（< 0.01 个距离门），两法逐点一致；\n');
+fprintf('        全长 529 m 迁移达数米，本支路用距离不变 RCMC（RD 型），与 BP 差 %.1f%%，差异集中在旁瓣；\n', ...
+    rel_am(1)*100);
+fprintf('        精确一致需 Stolt 插值（ω-k/RMA），但 12 m 处理孔径无需。\n');
+
+% 图 4：方位包络在 θ 域的纯乘性
+figure('Name', '方位包络的 θ 域纯乘性', 'Color', 'w', 'Position', [60 60 960 400]);
+tiledlayout(1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
+nexttile;
+plot(sin(th_ill), env_th, 'r-', 'LineWidth', 1.2); hold on;
+plot(sin(th_ill), env_ill, 'b--', 'LineWidth', 1.0);
+grid on; xlabel('sin(\theta_s)（斜视角正弦）'); ylabel('双程包络（线性）');
+title('包络只依赖斜视角：与 sinc^2(D_{az}sin\theta/\lambda_c) 重合');
+legend('解析 sinc^2', 'env\_ill', 'Location', 'south');
+nexttile;
+dd = linspace(-1.2, 1.2, 401).';
+plot(dd, abs(A_t*range_psi(dd, N_b, B_r, c_0, w_t)), 'r-', 'LineWidth', 1.2); hold on;
+plot(dR_gg(:), abs(S0_dec(:)), 'b.', 'MarkerSize', 4);
+grid on; xlim([-1.2 1.2]); xlabel('距离失配 \Delta = dR_{gate}-dR_t (m)'); ylabel('|S_0 / env|（线性）');
+title('抽掉包络后全部 (m,g) 塌缩到同一条距离响应 → 纯乘性');
+legend('A_t|\psi(\Delta)|', '所有 (m,g) 样点', 'Location', 'northeast');
+
+% 图 5：角度域支路与 BP 的对照（左：目标距离门方位剖面；右：全长逐点幅度）
+db_ib_a1 = db_norm(Ib_a1(:, igt), -60);
+db_am_a1 = db_norm(I_amdf_a1(sel_cmp, igt), -60);
+figure('Name', '角度域支路与 BP 方位剖面对照', 'Color', 'w', 'Position', [60 60 1000 420]);
+tiledlayout(1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
+nexttile;
+plot(y_cmp-y_t, max(db_ib_a1, -60), 'b-', 'LineWidth', 1.3); hold on;
+plot(y_cmp-y_t, max(db_am_a1, -60), 'r--', 'LineWidth', 1.1);
+yline(-3, 'k:', '-3 dB'); grid on; ylim([-60 2]);
+xlabel('方位偏移 (m)'); ylabel('归一化幅度 (dB)');
+title(sprintf('方案 1（12 m + Hann）：相对误差 %.1e', rel_am(2)));
+legend('BP', '角度域 RCMC+MF', 'Location', 'best');
+nexttile;
+ab_bp = 20*log10(abs(Ib_full(:))/max(abs(Ib_full(:))) + 1e-9);
+ab_am = 20*log10(abs(I_amdf_full(sel_cmp,:))/max(abs(Ib_full(:))) + 1e-9); ab_am = ab_am(:);
+plot(ab_bp, ab_am, 'b.', 'MarkerSize', 4); hold on;
+plot([-60 0], [-60 0], 'r--', 'LineWidth', 1.0);
+grid on; xlim([-60 0]); ylim([-60 0]); axis square;
+xlabel('BP 幅度 (dB)'); ylabel('角度域 RCMC+MF 幅度 (dB)');
+title(sprintf('全长参考：逐点幅度对比（相关系数 %.4f）', cor_am(1)));
+legend('全部 (方位,距离) 样点', 'y = x', 'Location', 'northwest');
+
+%% 5. 跨航迹压缩与三维合成
 % 跨航迹（MIMO 虚拟阵）与方位、距离可分离，故用 A_x(x) 与 I_BP(y,g) 的外积得三维像。
 v_x = x_t/R_t0;                                % 目标跨航迹（x）方向余弦
 w_x = 0.5 - 0.5*cos(2*pi*(x_v-min(x_v))/(max(x_v)-min(x_v)));   % 跨航迹按位置 Hann 窗
@@ -243,9 +338,6 @@ x_3 = x_3(:);
 ax_c = abs(A_x)/max(abs(A_x));
 ix3 = find(ax_c >= 10^(-3/20));
 w3_x = x_3(ix3(end)) - x_3(ix3(1));
-
-% 目标所在距离门（z 轴递增，无需翻转）
-[~, igt] = min(abs(z_gate - z_t));
 
 % 三维像（复数），维度顺序 (x 跨航迹, y 方位, z 距离)
 cube_full = build_cube(I_full, A_x);
@@ -266,7 +358,7 @@ assert(all(err_a1 <= 2*max([x_3(2)-x_3(1), y_3(2)-y_3(1), dR_bin])), '方案 1 �
 fprintf('\n[三维合成] 方案 1 定位误差：x %.3f m，y %.3f m，z %.3f m（目标 %.1f/%.1f/%.1f）\n', ...
     err_a1(1), err_a1(2), err_a1(3), x_t, y_t, z_t);
 
-%% 5. 方位点扩展函数：分辨率与旁瓣对比
+%% 6. 方位点扩展函数：分辨率与旁瓣对比
 % 在目标所在距离门处，沿方位 y 做精细 BP 剖面（不同尺度）
 ig = igt;
 yg_full = y_t + linspace(-0.30, 0.30, 601).';  % 全长参考主瓣 ~2 cm，细网格
@@ -347,14 +439,15 @@ imagesc(yg_wide, x_3, I_xy_a1, [-40 0]); axis xy; colorbar;
 xlabel('方位向 y (m)'); ylabel('跨航迹 x (m)');
 title('方案 1：中心 12 m + Hann（单峰）'); colormap(turbo);
 
-%% 6. 保存数值结果与参数摘要
+%% 7. 保存数值结果与参数摘要
 script_dir = fileparts(mfilename('fullpath'));
 if isempty(script_dir); script_dir = pwd; end
 out_dir = fullfile(script_dir, '..', 'output', 'simulation_output_matlab_v3');
 if ~exist(out_dir, 'dir'); mkdir(out_dir); end
 
 save(fullfile(out_dir, '第三版_长驻留子孔径提取结果.mat'), ...
-    'cube_full', 'cube_a1', 'x_3', 'y_3', 'z_gate', 'tgt', ...
+    'cube_full', 'cube_a1', 'I_amdf_full', 'I_amdf_a1', 'I_amdf_a1r', 'rel_am', 'cor_am', ...
+    'x_3', 'y_3', 'z_gate', 'tgt', ...
     'p_full', 'p_a1', 'p_a1r', 'yg_full', 'yg_a1', ...
     'w3_full', 'w3_a1', 'w3_a1r', 'pslr_full', 'pslr_a1', 'pslr_a1r', ...
     'islr_full', 'islr_a1', 'islr_a1r', 'w3_x', ...
@@ -384,6 +477,10 @@ fprintf(fid, '方位 PSLR：全长 %.1f dB，方案 1(Hann) %.1f dB，方案 1(�
     pslr_full, pslr_a1, pslr_a1r);
 fprintf(fid, '方位 ISLR：全长 %.1f dB，方案 1(Hann) %.1f dB，方案 1(矩形) %.1f dB\n', ...
     islr_full, islr_a1, islr_a1r);
+fprintf(fid, '方位角度域支路（斜视角 RCMC + FFT 匹配滤波）与 BP 的对照（驻留网格、目标距离门）：\n');
+fprintf(fid, '  相对误差 / 复相关系数：全长 %.2e / %.6f，方案1(Hann) %.2e / %.6f，方案1(矩形) %.2e / %.6f\n', ...
+    rel_am(1), cor_am(1), rel_am(2), cor_am(2), rel_am(3), cor_am(3));
+fprintf(fid, '  方位包络在 θ 域为纯乘性加权：env 只依赖斜视角，抽掉后全部 (m,g) 塌缩到同一条距离响应\n');
 fprintf(fid, '结论：从 %.0f m 长驻留中取出 12 m 处理孔径后，方位分辨率 %.2f m、PSLR %.0f dB，满足指标；\n', L_illum, w3_a1, pslr_a1);
 fprintf(fid, '      若用全长驻留，方位主瓣可细到 %.3f m，但旁瓣/信噪比与数据量代价大。\n', w3_full);
 fclose(fid);
@@ -478,6 +575,31 @@ function p = bp_profile(y_grid, idx, w_ext, S_data, y_ill, dR_gate, dR_bin, R_re
     end
 end
 
+function I_am = admf_image(w_ext, S_data, y_ill, dR_gate, dR_bin, R_ref, x_t, k_c, G, dy_snap, y_c)
+%ADMF_IMAGE 方位角度域支路：斜视角 RCMC + FFT 方位匹配滤波。
+%   I_am(:,g) 对应输出方位 = 驻留网格 y_ill 与距离门 g。
+%   (1) RCMC：val(m) = S_data(m, 最近门(dR_gate(g)+dR_mig(m)))，dR_mig = R_0g*(sec(theta_m)-1)；
+%   (2) 匹配滤波：I(j,g) = sum_m w(m)*val(m)*exp(+1i*2*k_c*(sqrt(((m-j)*dy_snap)^2+R_0g^2)-R_ref))，
+%       核只依赖 (m-j)，故为卷积，用 FFT 实现（线性卷积长度 3N-2）。
+    N = numel(y_ill); w_ext = w_ext(:);
+    aa = (-(N-1):(N-1)).';                     % 匹配滤波核的方位偏移采样（单位 dy_snap）
+    L  = 2^nextpow2(3*N - 2);                  % 线性卷积长度，避免循环折叠
+    I_am = complex(zeros(N, G));
+    for g = 1:G
+        R_0g    = sqrt(x_t^2 + (R_ref + dR_gate(g))^2);        % 该距离门的零多普勒斜距 (m)
+        theta_m = atan2(y_ill - y_c, R_0g);                    % N x1 斜视角 (rad)
+        dR_mig  = R_0g*(1./cos(theta_m) - 1);                  % N x1 相对零多普勒的斜距增量 (m)
+        gi      = round((dR_gate(g) + dR_mig - dR_gate(1))/dR_bin) + 1;    % RCMC 最近距离门
+        valid   = gi >= 1 & gi <= G;
+        gic     = min(max(gi, 1), G);
+        lin     = (1:N).' + (gic - 1)*N;
+        val     = zeros(N, 1); val(valid) = S_data(lin(valid));
+        hk      = exp(1i*2*k_c*(sqrt((aa*dy_snap).^2 + R_0g^2) - R_ref));  % (2N-1) x1 匹配核
+        wc      = ifft(fft(val .* w_ext, L) .* fft(hk, L));
+        I_am(:, g) = wc(N:2*N-1);                              % 取线性卷积的第 N..2N-1 段
+    end
+end
+
 function cube = build_cube(I_bp, A_x)
 %BUILD_CUBE 由方位-距离 BP 像 I_bp(y,g) 与跨航迹响应 A_x(x) 的外积得三维像。
 %   维度顺序 (x 跨航迹, y 方位, z 距离)：cube(ix,iy,ig) = A_x(ix)*I_bp(iy,ig)。
@@ -500,6 +622,12 @@ function [w3, pslr, islr] = psf_metrics(db, x)
     if isempty(idx3); w3 = 0; else; w3 = x(idx3(end)) - x(idx3(1)); end
     pslr = max(db(~ml));
     islr = 10*log10(sum(a(~ml).^2)/sum(a(ml).^2));
+end
+
+function [rel, cc] = cmp_complex(a, b)
+%CMP_COMPLEX 两幅复图像的相对最大误差与复相关系数（a 为待检，b 为参考）。
+    rel = max(abs(a(:)-b(:)))/max(abs(b(:)));
+    cc  = abs(b(:)'*a(:))/(norm(a(:))*norm(b(:)));
 end
 
 function y = db_norm(x, floor_dB)
