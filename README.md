@@ -25,7 +25,9 @@ w波段/
 │  ├─ imaging_simulation_matlab_v2.m 第 2 版（真实方位波束 + BP + 子孔径提取）
 │  ├─ imaging_simulation_matlab_v3.m 第 3 版（按文献 AMCS 统一坐标约定）
 │  └─ sim2_mimo_20and15mm_test.m    布阵设计阵列仿真（24 发 24 收）
-├─ tools/                           工程脚本（show-me 产物生成等）
+├─ tools/                           工程脚本
+│  ├─ show_me_sim2_mimo.py          show-me 产物生成
+│  └─ protocol/                     通信协议对接（接口校核 + 独立编码适配器）
 ├─ docs/                            项目文档与原始资料
 │  └─ 通信协议/                     地面站↔机载计算盒子↔载荷 通信协议 ICD（本项目规定的通信格式）
 ├─ 文献/                            参考文献
@@ -100,8 +102,32 @@ RADAR / CAMERA / EDGER）的接口控制文件与配套设计说明书（ZRZH �
   补偿/运动补偿支路的数据来源；其**上送率与量化精度**决定了该支路可达的补偿效果。
 
 因此当前阶段**不把协议逻辑并入成像仿真主链**（会把物理模型与链路实现耦合，且本项目
-尚无实测数据可对照）；协议以「**只读接口契约 + 一致性校核**」的方式配合仿真，
-具体做法见 `docs/三维成像仿真说明.md`。
+尚无实测数据可对照）；协议以「**只读接口契约 + 接口校核 + 独立编码适配器**」的方式
+配合仿真，工具见 `tools/protocol/`。
+
+### `tools/protocol/` — 通信协议对接（接口校核 + 独立编码适配器）
+
+把 `docs/通信协议/` 的 ICD 与仿真结果接起来，**不改动仿真主脚本**：
+
+| 脚本 | 作用 |
+|------|------|
+| `l3_icd.py` | ICD 编解码库。按字节复现 L3 快数据 / 慢数据 / ZRZH 心跳 / 地面站帧；自检 18 个结构体字节数与头文件 `static_assert`，并做 L3 点位 22/22/20 bit 的往返与越界检查 |
+| `protocol_conformance_check.py` | 接口校核：仿真结果 × ICD 逐条对照，输出 PASS / WARN / FAIL 表 |
+| `l3_pointcloud_encoder.py` | 独立编码适配器：点云 → `L3_PointPack_S` 字节流，并回读校验解码 == 编码 |
+
+```bash
+python tools/protocol/l3_icd.py                       # 结构体自检
+python tools/protocol/protocol_conformance_check.py   # 接口校核（有 FAIL 时返回码非 0）
+python tools/protocol/l3_pointcloud_encoder.py        # 编码 → output/protocol/*.bin + manifest
+```
+
+输入 `output/simulation_output_matlab_v3/第三版_长驻留子孔径提取结果.mat`；产物在
+`output/protocol/`（由 `.mat` 重新生成，不入版本管理）。当前结果（1048 点 → 9 包 = 11952 B，
+回读一致）为 **PASS 17 / WARN 7 / FAIL 0**，其中 7 项 WARN 是需联合体确认的接口项：
+L3 的 z 必须用相对原点（绝对斜距超出 20 bit 位域约 9.5 倍）、`echo_tag`/`reflect` 语义未定义、
+L3 头部 `chnl_num`/`unit_num` 等是 LiDAR 口径、L3 `msg_id` 无取值表、`msg_no` 16 bit 约 23.8 s
+回绕、慢数据来源缺失、以及运动补偿所需的 < λ/16 = 0.200 mm 斜距精度必须由慢数据提供。
+详见 `tools/protocol/README.md`。
 
 ### `文献/` — 参考文献
 

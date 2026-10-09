@@ -49,6 +49,9 @@ codegen/
 # 用 **/ 前缀，目录以后移动位置也不受影响；simulation_output_matlab* 同时覆盖 v2
 **/simulation_output_matlab*/*.mat
 
+# ---------- 通信协议对接产物（由 .mat 生成，可重新生成） ----------
+output/protocol/
+
 # ---------- LaTeX ----------
 *.aux
 *.bbl
