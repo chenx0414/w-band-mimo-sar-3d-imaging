@@ -26,6 +26,7 @@ w波段/
 │  ├─ imaging_simulation_matlab.m   三维成像仿真主脚本（第 1 版，理想模型）
 │  ├─ imaging_simulation_matlab_v2.m 第 2 版（真实方位波束 + BP + 子孔径提取）
 │  ├─ imaging_simulation_matlab_v3.m 第 3 版（按文献 AMCS 统一坐标约定）
+│  ├─ imaging_simulation_matlab_v4.m 第 4 版（位姿补偿误差注入干净基线）
 │  └─ sim2_mimo_20and15mm_test.m    布阵设计阵列仿真（24 发 24 收）
 ├─ tools/                           工程脚本
 │  ├─ show_me_sim2_mimo.py          show-me 产物生成
@@ -37,6 +38,7 @@ w波段/
    ├─ simulation_output_matlab/     第 1 版数值结果与图件
    ├─ simulation_output_matlab_v2/  第 2 版数值结果与图件
    ├─ simulation_output_matlab_v3/  第 3 版数值结果与图件
+   ├─ simulation_output_matlab_v4/  第 4 版数值结果与图件（注入基线）
    ├─ show-me/                       /show-me 可视化产物
    └─ 仿真报告/                      报告正文、成品与构建工程
 ```
@@ -48,9 +50,10 @@ w波段/
 | `imaging_simulation_matlab.m` | 三维成像仿真主脚本（第 1 版，理想模型）。按 `%%` 分节：参数设置 → 观测几何 → MIMO 跨航迹压缩 → SAR 方位压缩 → 三维合成 → 剖面与点扩展函数 → 保存结果 |
 | `imaging_simulation_matlab_v2.m` | 三维成像仿真第 2 版：在理想模型上引入**真实方位波束**（照射区约 529 m ≫ 12 m 处理孔径）、双程 sinc² 方向图包络与球面波斜距，方位处理由 FFT 改为 BP，并对比"中心 12 m + Hann"与"全长等间隔抽取 769 点"两种子孔径提取方式 |
 | `imaging_simulation_matlab_v3.m` | 三维成像仿真第 3 版：坐标约定改为文献 *LA-MIMO SAR Tomography*（TGRS 2022, §II-A）的 **AMCS**——**x 跨航迹/MIMO 阵列、y 方位向/SAR/沿航迹、z 距离向/斜距**；物理模型与数值结果同第 2 版。另新增**方位角度域支路**（斜视角 sec 迁移 RCMC + FFT 方位匹配滤波），与 BP 逐点对照：12 m 处理孔径内一致到 1e-9，全长 529 m 驻留差 5.5%（RD 型近似），并验证双程 sinc² 包络在 θ 域为纯乘性加权 |
+| `imaging_simulation_matlab_v4.m` | 三维成像仿真第 4 版：**位姿补偿误差注入的干净基线**。物理模型、信号模型与数值结果与第 3 版一致，仅去掉版本演进叙述、统一为自洽的模型描述并把输出改到 v4 目录；§1 标出「平台几何真值（误差注入基线入口）」，误差注入模块待 wayfinder ticket 定层级后接入 |
 | `sim2_mimo_20and15mm_test.m` | 方案 §7.1.3 / §10.1.2 布阵设计的阵列仿真（24 发 24 收），验证子阵波束宽度、阵元数与栅瓣抑制；含抽法1（现役，方案方法1）与抽法2（注释，方案方法2）两套布阵 |
 
-四个脚本均为 **UTF-8 编码、LF 行尾**，代码逻辑与注释一致可读。
+五个脚本均为 **UTF-8 编码、LF 行尾**，代码逻辑与注释一致可读。
 
 ### `output/show-me/` — 版本演进可视化
 
@@ -214,7 +217,7 @@ preprocess_v2.py  →  pandoc  →  postprocess_v2.py  →  validate_order.py
 **坐标约定（注意版本差异）**：主脚本 `src/imaging_simulation_matlab.m`（第 1 版）与第 2 版
 仍用**旧约定**——`x` 为方位向（沿航迹，SAR 孔径）、`y` 为距离向（跨航迹，MIMO 阵元方向）、
 `h` 为高度向；其中 `x`/`y` 与 AMCS 的 `y`/`x` **互换**，`h` 轴即 AMCS 的 `z`（斜距轴）。
-第 3 版起统一为 **AMCS**，全项目术语以 `GLOSSARY.md` 为准。
+第 3 版起统一为 **AMCS**（第 4 版沿用），全项目术语以 `GLOSSARY.md` 为准。
 
 ```matlab
 cd('<项目根目录>/src');
@@ -233,6 +236,18 @@ imaging_simulation_matlab;
 
 - `三维分维处理结果.mat`：三维体数据 `cube`、各维坐标轴、目标真值与定位误差等；
 - `仿真参数摘要.txt`：波形、去斜、时序、分辨率与定位误差等参数摘要。
+
+### 运行 v3 / v4（AMCS 版）
+
+```matlab
+cd('<项目根目录>/src');
+imaging_simulation_matlab_v3;   % 第 3 版：AMCS + 方位角度域支路
+imaging_simulation_matlab_v4;   % 第 4 版：位姿补偿误差注入干净基线（数值同 v3）
+```
+
+两者用 `fileparts(mfilename('fullpath'))` 定位脚本目录，结果写入
+`output/simulation_output_matlab_v3/`、`output/simulation_output_matlab_v4/`
+（对应 `第三版_*` / `第四版_*` 的 `.mat` 与参数结论摘要），无需手工 `cd` 到项目根。
 
 ### 生成报告图件与数值
 
