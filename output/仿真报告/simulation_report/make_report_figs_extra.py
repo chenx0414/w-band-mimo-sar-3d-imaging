@@ -19,8 +19,9 @@ plt.rcParams["axes.unicode_minus"] = False
 plt.rcParams["font.size"] = 10.5
 plt.rcParams["figure.dpi"] = 130
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+HERE = os.path.dirname(os.path.abspath(__file__))    # output/仿真报告/simulation_report
+REPORT_DIR = os.path.dirname(HERE)                   # output/仿真报告
+ROOT = os.path.dirname(REPORT_DIR)                   # output（.mat 与图件的公共父目录）
 FIGDIR = os.path.join(HERE, "figs")
 os.makedirs(FIGDIR, exist_ok=True)
 

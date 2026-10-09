@@ -1,7 +1,16 @@
 %% 生成仿真报告用图件（分维处理版）
-% 运行方式：matlab -batch "cd('<项目>\simulation_report'); make_report_figs"
+% 运行方式：matlab -batch "cd('<项目根>/output/仿真报告/simulation_report'); make_report_figs"
 close all;
-cd(fileparts(fileparts(mfilename('fullpath'))));   % 切到项目根目录
+
+% 从本脚本位置向上找到含 src/ 的项目根，再把 src/ 加入路径。
+% 不写死向上层数，目录再调整也不会失效（旧写法 cd 到固定层级在目录重组后已失效）。
+here = fileparts(mfilename('fullpath'));
+if isempty(here); here = pwd; end
+proj_root = here;
+while ~exist(fullfile(proj_root, 'src'), 'dir') && ~strcmp(proj_root, fileparts(proj_root))
+    proj_root = fileparts(proj_root);
+end
+addpath(fullfile(proj_root, 'src'));
 
 fprintf('运行 imaging_simulation_matlab ...\n');
 tic;                                               % tic/toc 不受被调脚本开头的 clear 影响

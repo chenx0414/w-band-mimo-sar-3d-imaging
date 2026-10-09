@@ -389,7 +389,7 @@ legend('Location', 'best');
 %% 7. 保存数值结果与参数摘要
 script_dir = fileparts(mfilename('fullpath'));                 % 脚本所在目录
 if isempty(script_dir); script_dir = pwd; end
-out_dir = fullfile(script_dir, 'simulation_output_matlab');    % 结果输出目录
+out_dir = fullfile(script_dir, '..', 'output', 'simulation_output_matlab');   % 结果输出目录（<项目根>/output，与 v2/v3 一致）
 if ~exist(out_dir, 'dir'); mkdir(out_dir); end
 
 save(fullfile(out_dir, '三维分维处理结果.mat'), 'cube', 'x_3', 'y_3', 'h_gate', 'tgt_3', ...
@@ -397,7 +397,7 @@ save(fullfile(out_dir, '三维分维处理结果.mat'), 'cube', 'x_3', 'y_3', 'h
 
 fid = fopen(fullfile(out_dir, '仿真参数摘要.txt'), 'w', 'n', 'UTF-8');
 fprintf(fid, 'W 波段机载稀疏 MIMO-SAR 三维成像仿真参数摘要（分维处理版）\n');
-fprintf(fid, '坐标约定：x 方位向（沿航迹，SAR 孔径）、y 距离向（跨航迹，MIMO 阵元方向）、h 高度向\n');
+fprintf(fid, '坐标约定（第 1 版旧约定，与 AMCS 的 x/y 互换）：x 方位向（沿航迹，SAR 孔径）、y 距离向（跨航迹，MIMO 阵元方向）、h 高度向\n');
 fprintf(fid, '波形：LFM + 去斜（stretch）；调频带宽 %.0f MHz，脉宽 %.1f us，调频斜率 %.4g Hz/s\n', B_h/1e6, T_p*1e6, K_r);
 fprintf(fid, '去斜参数：拍频采样 %.0f MS/s（%d 点），参考斜距 %.1f m，无模糊斜距窗 %.1f m，距离门 %.4f m\n', ...
     f_s/1e6, N_b, R_ref, dR_win, dR_bin);
