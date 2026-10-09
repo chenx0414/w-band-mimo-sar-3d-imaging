@@ -46,6 +46,12 @@
 *.m    text eol=lf
 *.py   text eol=lf
 *.md   text eol=lf
+# C/C++ 通信协议 ICD 头文件（docs/通信协议/）
+*.c    text eol=lf
+*.cc   text eol=lf
+*.cpp  text eol=lf
+*.h    text eol=lf
+*.hpp  text eol=lf
 *.txt  text eol=lf
 *.json text eol=lf
 *.html text eol=lf
@@ -87,3 +93,5 @@ output/simulation_output_matlab/*.png -merge
 output/仿真报告/simulation_report/*.html linguist-generated
 output/仿真报告/report_build/report.md      linguist-generated
 output/仿真报告/report_build/report_v2.md   linguist-generated
+# 通信协议 ICD 头文件是外部接口参考件，不计入项目语言占比
+docs/通信协议/* linguist-documentation
