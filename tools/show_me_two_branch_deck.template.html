@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两叉架构阶段进展汇报</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4f0;color:#233745;font:18px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif}
+button,a{touch-action:manipulation}
+button{font:inherit;cursor:pointer}
+a{color:#226f8b;text-underline-offset:3px}
+h1{font-size:32px;line-height:1.35;margin:8px 0 20px;color:#1e4557}
+h2{font-size:23px}
+h3{font-size:19px;margin:0 0 10px;color:#2b566b}
+p{margin:10px 0}
+.kicker{font-size:13px;color:#7c817b;letter-spacing:.09em}
+.slide{display:none;max-width:1390px;margin:auto;padding:30px 40px 110px;min-height:100vh}
+.slide.active{display:block}
+.deck-title{font-size:16px;color:#526f7f;border-left:3px solid #9db9c5;padding-left:12px;margin-bottom:18px}
+.deck-title span{font-size:14px;color:#7c8b93}
+.lead{font-size:22px;line-height:1.5;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.grid.wide{grid-template-columns:2.6fr 1fr}
+.grid.three{grid-template-columns:repeat(3,1fr);gap:14px}
+.grid.resolution{grid-template-columns:1fr 1.25fr;align-items:center}
+.grid.charts{grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.card{background:white;border:1px solid #dde4e6;border-radius:10px;padding:18px 21px;margin:0 0 14px}
+.card p{font-size:17px;margin:0}
+.card span{color:#67808c;font-size:16px}
+.card.caution{border-left:4px solid #b49764;background:#fffdf8}
+.card.good{border-left:4px solid #8a9e84;background:#fbfdf9}
+.takeaway{background:#e7f0f2;border-left:4px solid #5d8d9e;padding:14px 20px;font-size:19px;margin:20px 0}
+.takeaway.warning{background:#f7eddc;border-color:#c3975c}
+.metric-definition{padding:12px 18px;margin:12px 0 16px;background:#eef2ec;border-left:3px solid #8a9e84;border-radius:5px;font-size:16px;line-height:1.65}
+.metric-definition strong{color:#2b566b}
+.table-wrap{overflow:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;background:white;font-size:17px}
+th{text-align:left;background:#eaf0f1;color:#355564}
+td,th{padding:12px 16px;border-bottom:1px solid #dde5e8;vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15.5px}
+tr.hi td{background:#f2f7f8}
+tr.ref td{background:#faf8f4;color:#5b574f;border-top:2px solid #ded5c4}
+.tag{display:inline-block;font-family:ui-monospace,monospace;font-size:12.5px;padding:1px 8px;border-radius:999px;border:1px solid #cfd9dd;color:#526f7f;white-space:nowrap}
+.tag.ok{color:#43704a;border-color:#a7c3ab;background:#f1f7f1}
+.tag.warn{color:#8a6100;border-color:#d3b988;background:#fdf8ee}
+.tag.bad{color:#a8342b;border-color:#d9a9a3;background:#fdf3f2}
+figure{margin:12px 0 18px}
+figure svg,figure img{display:block;width:100%;height:auto;max-height:400px;background:white;border:1px solid #e0e7e9;border-radius:6px;cursor:zoom-in}
+/* 逐页收紧高度，使「标题 + 结论 + 图 + 表」尽量落在同一屏（参考模板的逐页 max-height 做法） */
+#slide-1 figure svg{max-height:250px}
+#slide-3 figure svg{max-height:330px}
+#slide-4 figure svg{max-height:300px}
+#slide-5 figure svg{max-height:330px}
+#slide-7 figure svg{max-height:320px}
+#slide-8 figure svg{max-height:360px}
+#slide-9 figure svg{max-height:260px}
+#slide-10 figure svg{max-height:200px}
+figcaption{font-size:13px;color:#607480;line-height:1.55;margin-top:8px}
+figcaption b{color:#355564;font-family:ui-monospace,monospace;font-size:12.5px;letter-spacing:.03em}
+.synthesis{display:flex;gap:15px;align-items:center;margin:26px 0}
+.synthesis .card{flex:1;margin:0}
+.plus{color:#899fab;font-size:30px}
+.roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:28px 0}
+.discussion{background:white;border:1px solid #dfe6e8;border-radius:10px;padding:14px 24px}
+.discussion li{padding:6px 0}
+.speaker{margin:14px 0;background:#f0f0e9;border-radius:6px;padding:10px 15px;font-size:15px}
+.speaker summary{cursor:pointer;color:#526f7f}
+.speaker p{margin:12px 0 3px}
+.source{font-size:13px;line-height:1.6;color:#6e8087;border-top:1px solid #d6dfe2;padding-top:12px;margin-top:22px}
+/* ---------- 公式 ---------- */
+math{font-size:1.06em;color:#1e4557}
+.deriv{background:white;border:1px solid #dde4e6;border-radius:10px;padding:16px 22px;overflow-x:auto;margin:14px 0}
+.deriv .row{display:grid;grid-template-columns:80px 1fr;gap:14px;align-items:baseline;padding:7px 0}
+.deriv .row + .row{border-top:1px dashed #e6ecee}
+.deriv .lbl{font-size:12.5px;letter-spacing:.05em;color:#7c817b;white-space:nowrap}
+.legend{font-size:13px;color:#7c817b;margin-top:10px;line-height:1.7}
+/* ---------- 翻页控件 ---------- */
+.toolbar{position:fixed;bottom:0;left:0;right:0;background:#fffef9f5;backdrop-filter:blur(10px);border-top:1px solid #d0dce0;display:flex;align-items:center;gap:12px;padding:12px 24px;z-index:10;box-shadow:0 -4px 18px #203c4510}
+.toolbar button{border:1px solid #bdcdd2;border-radius:7px;background:white;padding:7px 16px;font-size:15px;color:#315565}
+.toolbar button:disabled{opacity:.42;cursor:default}
+.toolbar .current{flex:1;text-align:center;font-size:14px;color:#607680}
+.bar{position:fixed;top:0;left:0;height:4px;background:#548397;z-index:11;transition:width .2s}
+.jump{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#213d4ca0;z-index:20}
+.jump.open{display:flex}
+.jump-box{width:760px;max-width:92vw;max-height:85vh;overflow:auto;background:#fffefb;padding:25px;border-radius:12px}
+.jump-box button{display:block;width:100%;text-align:left;background:#eef3f4;border:0;border-radius:7px;margin:8px 0;padding:10px 15px;font-size:16px;color:#315565}
+dialog{width:96vw;max-width:1500px;max-height:96vh;border:0;padding:14px;background:white;border-radius:8px}
+dialog svg,dialog img{width:100%;height:auto}
+dialog button{position:sticky;top:0;float:right;padding:8px 16px;font-size:15px}
+dialog::backdrop{background:#183442ba}
+.overview .slide{display:block;border-bottom:2px solid #cad9df;min-height:0}
+.overview .toolbar{position:sticky}
+body.overview .bar{display:none}
+@media(max-width:800px){
+  body{font-size:16px}
+  .slide{padding:25px 18px 130px}
+  h1{font-size:26px}.lead{font-size:19px}
+  .grid,.grid.wide,.grid.three,.grid.resolution,.grid.charts,.roadmap{grid-template-columns:1fr}
+  .synthesis{display:block}.synthesis .card{margin:12px 0}.plus{text-align:center}
+  td,th{font-size:14px;padding:9px}
+  .toolbar{gap:6px;padding:8px;flex-wrap:wrap}
+  .toolbar button{font-size:13px;padding:6px 9px}
+  .toolbar .current{order:-1;flex-basis:100%}
+  .card p{font-size:16px}.takeaway{font-size:17px}
+  .deriv .row{grid-template-columns:1fr;gap:2px}
+}
+@media print{
+  body{background:white;font-size:11pt}
+  .slide{display:block;min-height:0;padding:20px;break-after:page}
+  h1{font-size:23pt}.lead{font-size:15pt}
+  .toolbar,.bar,.jump,.speaker,dialog{display:none}
+  .slide[data-kind=supplement]{display:none}
+  .card p,table{font-size:11pt}
+  .source,figcaption{font-size:9pt}
+  .card,figure,.table-wrap,.deriv{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<main>
+
+<!-- ============================================================ 01 -->
+<section class="slide" id="slide-1" data-kind="main" aria-labelledby="title-1">
+<header>
+  <div class="kicker">阶段进展汇报 · {{date}} · 01 / 问题</div>
+  <h1 id="title-1">「机上少求和 + 分叉」能不能在降低下传数据量的同时不损失分辨率？</h1>
+</header>
+<p class="deck-title">W 波段机载稀疏 MIMO-SAR 三维成像：两叉架构的机理、三口径对标与代价核算<br>
+<span>单点目标解析回波仿真（含噪，SNR 30 dB），一次实跑</span></p>
+<p class="lead">长期问题：方位分辨率与下传数据率能否解耦？<br>
+<strong>本轮结论：两叉是一条不损失分辨率的下传压缩器；收益全部在数据量，代价在幅宽与旁瓣，而不在分辨率。</strong></p>
+<div class="metric-definition"><strong>坐标与指标口径：</strong>跨航迹 x／阵列方向、方位向 y／沿航迹、距离向 z／斜距（AMCS 约定）。本轮只讨论方位向 y。方案指标：方位 ≤ 1.000 m（对应合成孔径 8 m）、跨航迹 6.6672 m、距离 1.000 m（150 MHz）。跨航迹项与本轮主题正交，不在讨论范围。</div>
+<div class="grid wide">
+  <div>
+    <figure>
+      <!--C:chain-->
+      <figcaption><b>图 1</b>　处理链与两路输出。机上只做加窗滑动求和（每输出点 O(W)）与抽取；粗支路继续在机上累加，细支路留到地面。关键差别：存下的数据<b>铺满整个驻留</b>，而不是截取一段。</figcaption>
+    </figure>
+  </div>
+  <div>
+    <article class="card caution">
+      <h3>本轮问题</h3>
+      <p>细支路实际使用的等效孔径是多少？与普通子孔径方案相比，分辨率／数据量比谁更优？换来的代价有多大？</p>
+    </article>
+    <article class="card good">
+      <h3>本轮做了什么</h3>
+      <p>建立机上「加窗求和 + 抽取」到地面两路匹配滤波的解析模型；对四个工作点做单点解析回波仿真；构造 <b>等孔径 / 等数据 / 等驻留覆盖</b> 三个对照口径；核算幅宽、旁瓣、相位残差三项代价。</p>
+    </article>
+  </div>
+</div>
+<p class="source">数据来源：<code>src/imaging_simulation_matlab_v5.m</code>（<code>rng(0)</code> 固定，一次实跑）。参数：λ = {{lambda}} mm，R₀ = {{R0}} m，沿航迹驻留 {{Lillum}} m / {{Nillum}} 快照，原始采样间隔 15.625 mm<span class="sub">（该值继承自旧版 10 m/641 点设计，非方案给定；物理精确值 v<sub>a</sub>/f<sub>snap</sub> = 15.1515 mm，差 3.1%，不影响分辨率类结论）</span>。</p>
+</section>
+
+<!-- ============================================================ 02 -->
+<section class="slide" id="slide-2" data-kind="main" aria-labelledby="title-2">
+<header>
+  <div class="kicker">02 / 方法 · 解析模型与机理</div>
+  <h1 id="title-2">机上那次「求和」把孔径位置翻译成了多普勒频率</h1>
+</header>
+<p class="lead">加窗滑动求和不是孔径截断，而是一次多普勒滤波器组；<strong>细图的点扩展函数就是求和窗本身，宽度 = 0.3635·W，与抽取步长 Δ 无关。</strong></p>
+<div class="deriv">
+  <div class="row"><span class="lbl">机上</span>
+    <math display="block"><msub><mi>C</mi><mi>n</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mo stretchy="false">|</mo><mi>u</mi><mo stretchy="false">|</mo><mo>≤</mo><mi>W</mi><mo>/</mo><mn>2</mn></mrow></munder><mi>s</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mi>u</mi><mo stretchy="false">)</mo><mi>w</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></math>
+  </div>
+  <div class="row"><span class="lbl">代入展开</span>
+    <math display="block"><msub><mi>C</mi><mi>n</mi></msub><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mi>k</mi><msubsup><mi>y</mi><mi>n</mi><mn>2</mn></msubsup><mo>/</mo><msub><mi>R</mi><mn>0</mn></msub></mrow></msup><mo>·</mo><mover><mi>w</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mfrac><mrow><mn>2</mn><mi>k</mi><msub><mi>y</mi><mi>n</mi></msub></mrow><msub><mi>R</mi><mn>0</mn></msub></mfrac><mo stretchy="false">)</mo></math>
+  </div>
+  <div class="row"><span class="lbl">细支路</span>
+    <math display="block"><msub><mi>I</mi><mtext>细</mtext></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mi>n</mi></munder><msub><mi>C</mi><mi>n</mi></msub><msup><mi>e</mi><mrow><mo>+</mo><mi>i</mi><mi>k</mi><msup><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>n</mi></msub><mo>−</mo><msub><mi>y</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>/</mo><msub><mi>R</mi><mn>0</mn></msub></mrow></msup><mo>≈</mo><mo>∫</mo><mover><mi>w</mi><mo>^</mo></mover><mo stretchy="false">(</mo><msub><mi>k</mi><mi>x</mi></msub><mo stretchy="false">)</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><msub><mi>k</mi><mi>x</mi></msub><msub><mi>y</mi><mi>t</mi></msub></mrow></msup><mi>d</mi><msub><mi>k</mi><mi>x</mi></msub><mo>=</mo><mi>w</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo stretchy="false">)</mo></math>
+  </div>
+  <div class="row"><span class="lbl">所以</span>
+    <math display="block"><msub><mi>ρ</mi><mtext>细</mtext></msub><mo>=</mo><mn>0.3635</mn><mi>W</mi><mspace width="1.2em"/><mtext>，</mtext><mspace width="0.6em"/><msub><mi>L</mi><mtext>有效</mtext></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>λ</mi><mi>R</mi></mrow><mi>W</mi></mfrac></math>
+  </div>
+</div>
+<div class="metric-definition"><strong>系数从哪来：</strong>0.3635 是 Hann 窗的 −3 dB 全宽（半宽的 0.727 倍），独立解 <math><mn>0.5</mn><mo>+</mo><mn>0.5</mn><mi>cos</mi><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>u</mi><mo>/</mo><mi>W</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn><mo>/</mo><mn>20</mn></mrow></msup></math> 得到。第二把因子 2 来自 Hann 频谱的幅度裙带——它的有效带宽约为主瓣的两倍。</div>
+<div class="grid">
+  <article class="card">
+    <h3>三条物理含义</h3>
+    <p><b>① 压缩是改换基，不是丢信息。</b>滑动求和把「位置域」换到「多普勒域」，低通本身可逆，真正不可逆的只有后面的抽取。<br>
+    <b>② 细支路是逆变换。</b>匹配滤波把信号变回空间域，输出形状就是窗函数——所以小窗反而给出更窄的细图。<br>
+    <b>③ 等效孔径与分辨率是一体两面。</b><math><msub><mi>L</mi><mtext>有效</mtext></msub><mo>·</mo><msub><mi>ρ</mi><mtext>细</mtext></msub></math> 与 <math><mi>W</mi></math> 无关。</p>
+  </article>
+  <article class="card caution">
+    <h3>适用边界</h3>
+    <p>这个恒等式只说明<b>线性的、单点目标的</b>关系。它不能回答多目标折叠、运动误差累积、地形起伏下的表现——这些必须另行仿真。</p>
+  </article>
+</div>
+</section>
+
+<!-- ============================================================ 03 -->
+<section class="slide" id="slide-3" data-kind="main" aria-labelledby="title-3">
+<header>
+  <div class="kicker">03 / 结果 · 分辨率实测</div>
+  <h1 id="title-3">实测：细图宽度只由窗长 W 决定，与抽取步长无关</h1>
+</header>
+<p class="lead">四个工作点上，实测 −3 dB 宽度与解析式 0.3635·W 的偏差稳定在 −3.7%~−3.9%，<strong>偏差方向一致、量级相同，说明它是系统性因子而非噪声。</strong></p>
+<figure>
+  <!--C:psf-->
+  <figcaption><b>图 2</b>　细图方位点扩展函数（归一化 dB，地面统一用 ω-k）。四条两叉曲线形状相同、宽度正比于 W，因为输出就是同一个 Hann 窗被拉伸。灰虚线是方案口径的中心 12 m 子孔径基线，明显更宽，其 −31 dB 第一旁瓣即该口径的旁瓣水平。</figcaption>
+</figure>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>窗长 W</th><th class="num">抽取 Δ = W/4</th><th class="num">下传点数</th><th class="num">压缩比</th><th class="num">细图实测</th><th class="num">0.3635·W</th><th class="num">偏差</th><th class="num">相位残差</th></tr></thead>
+  <tbody>{{rows_psf}}</tbody>
+</table></div>
+<p class="legend">相位残差 = <math><mi>π</mi><msup><mi>W</mi><mn>2</mn></msup><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>R</mi><mi>λ</mi><mo stretchy="false">)</mo></math>，判据为 &lt; π/2；四个工作点全部远低于门限，即「窗内相位近似线性」成立。</p>
+<p class="takeaway">四个工作点上，细图宽度严格跟随窗长 W（≈ 0.3635·W），抽取步长 Δ 不改变分辨率。与方案口径 12 m 基线的差距（0.1747 m vs 0.9599 m）不是压缩带来的，而是等效孔径不同——见下页。</p>
+</section>
+
+<!-- ============================================================ 04 -->
+<section class="slide" id="slide-4" data-kind="main" aria-labelledby="title-4">
+<header>
+  <div class="kicker">04 / 结果 · 等效孔径</div>
+  <h1 id="title-4">细支路的等效孔径 = 2λR/W，而不是窗长 W</h1>
+</header>
+<p class="lead">细支路的匹配滤波对<b>铺满整个 {{Lillum}} m 驻留</b>的全部快照求和，而不是对窗内的点求和。窗只出现在频谱域。</p>
+<div class="deriv">
+  <div class="row"><span class="lbl">带宽限制</span>
+    <math display="block"><mo stretchy="false">|</mo><msub><mi>k</mi><mi>x</mi></msub><mo stretchy="false">|</mo><mo>&lt;</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>W</mi></mfrac><mspace width="1em"/><mo>⟹</mo><mspace width="1em"/><mo stretchy="false">|</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">|</mo><mo>&lt;</mo><mfrac><mrow><mi>λ</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><mrow><mn>2</mn><mi>W</mi></mrow></mfrac></math>
+  </div>
+  <div class="row"><span class="lbl">等效孔径</span>
+    <math display="block"><msub><mi>L</mi><mtext>有效</mtext></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>λ</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><mi>W</mi></mfrac><mspace width="1.4em"/><mtext>，</mtext><mspace width="0.8em"/><mi>W</mi><mo>=</mo><mn>1</mn><mtext>&#160;m</mtext><mspace width="0.6em"/><mo>⟹</mo><mspace width="0.6em"/><mn>32</mn><mtext>&#160;m</mtext></math>
+  </div>
+</div>
+<figure>
+  <!--C:aperture-->
+  <figcaption><b>图 3</b>　窗长 W 与两叉实际使用的等效合成孔径（<span style="color:#1f5fb0">2λR₀/W</span>）以及方案口径 12 m 子孔径（红虚线）的对照。W = 0.5 m 时等效孔径达 64 m，是基线的 5.3 倍；只有 W = 4 m 时才退化到 8 m，低于基线。</figcaption>
+</figure>
+<div class="grid">
+  <article class="card">
+    <h3>等效孔径的物理含义</h3>
+    <p>两叉不是在 W 这么大的孔径上成像，而是在 <b>2λR/W</b> 这么大的孔径上成像。窗长 W 是多普勒带宽的旋钮，它通过 Δ = W/4 与数据量互绑，因此「数据量小」与「等效孔径大」总是同时出现。</p>
+  </article>
+  <article class="card caution">
+    <h3>对比较的含义</h3>
+    <p>0.1747 m vs 0.9599 m 不是「压缩算法带来的收益」，而是 <b>64 m 孔径 vs 12 m 孔径</b>的衍射极限差异。方案口径的 12 m 子孔径只有两叉等效孔径的 1/5~1/3，不是等信息的参考。</p>
+  </article>
+</div>
+<p class="takeaway warning"><b>等效孔径与窗长互为反比：W 是带宽旋钮，不是孔径截断长度。</b>判断两叉是否有优势，必须固定孔径或数据量中的一个再比较——见下页。</p>
+</section>
+
+<!-- ============================================================ 05 -->
+<section class="slide" id="slide-5" data-kind="main" aria-labelledby="title-5">
+<header>
+  <div class="kicker">05 / 方法 · 三口径公平对照</div>
+  <h1 id="title-5">三个对照口径：各固定一个量，逐一裁决</h1>
+</header>
+<p class="lead">两叉把<b>孔径</b>和<b>数据量</b>绑成反比（W 短 → 数据多 → 等效孔径 2&lambda;R/W 大），因此比较必须先固定其中一个量。三个口径对应三次固定。</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>口径</th><th>固定的量</th><th>基线构型</th><th>回答的工程问题</th></tr></thead>
+  <tbody>
+    <tr><td><b>A 等孔径</b></td><td>合成孔径长度</td><td>中心子孔径，L<sub>A</sub> = 2&lambda;R/W</td><td>同样大的孔径下，压缩会不会毁掉分辨率？</td></tr>
+    <tr><td><b>B 等数据</b></td><td>下传快照数</td><td>中心子孔径，L<sub>B</sub> = N<sub>st</sub>&middot;dy</td><td>同样的下传量下，两叉换到多少分辨率？</td></tr>
+    <tr class="hi"><td><b>C 等驻留覆盖</b></td><td>下传量 + 覆盖范围</td><td>普通方案（无压缩）</td><td>要覆盖整个驻留，两叉能省多少？</td></tr>
+  </tbody>
+</table></div>
+<figure>
+  <!--C:fair-->
+  <figcaption><b>图 4</b>　横轴为窗长 W。蓝线是两叉细图（ω-k），橙虚线与它<b>等孔径</b>，绿点线与它<b>等数据量</b>。<b>三条曲线在四个工作点上几乎重合</b>——抽取压缩没有造成可测量的分辨率损失。数值见下页。</figcaption>
+</figure>
+<p class="takeaway">口径 A 与 B 都<b>打平</b>。压缩是一次低通，目标的方位多普勒带宽远窄于抽取后的奈奎斯特带宽，没有信息被折进带内。<b>代价不在分辨率，而在幅宽与旁瓣。</b></p>
+</section>
+
+<!-- ============================================================ 06 -->
+<section class="slide" id="slide-6" data-kind="main" aria-labelledby="title-6">
+<header>
+  <div class="kicker">06 / 结果 · 三口径数字</div>
+  <h1 id="title-6">等孔径、等数据两条基线都打平，两叉不创造分辨率</h1>
+</header>
+<p class="lead">把基线换成同孔径或同数据量的普通子孔径后，<strong>分辨率差最大 3.8%；在可用工作点（W &le; 2 m）上不超过 2.3%。</strong></p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>W</th><th class="num">&#916;</th><th class="num">下传</th><th class="num">压缩</th><th class="num">L<sub>A</sub></th><th class="num">L<sub>B</sub></th><th class="num">实测细图</th><th class="num">等孔径 A</th><th class="num">等数据 B</th><th class="num">A 偏差</th><th class="num">B 偏差</th></tr></thead>
+  <tbody>{{rows_fair}}</tbody>
+</table></div>
+<p class="legend"><b>末行是参考行，不是第五个工作点。</b>方案口径的 <b>12 m 基线</b>用 {{N_s12}} 个快照、<b>只覆盖 {{L_sar}} m</b>，实测 &minus;3 dB = <b>{{w12}} m</b>（BP 自检 0.9594 m）&mdash;&mdash;它不做任何压缩，也不参与口径 A / B 的比较；列在这里只是给「两叉细图比基线好」这句话一个可直接对照的锚。</p>
+<p class="takeaway"><b>偏差符号随工作点翻转</b>（W &le; 2 m 时基线偏大，W = 4 m 时基线偏小），不符合系统性偏差的特征——这更接近 1 mm 采样下网格插值误差的量级。结论：<b>两叉在分辨率维度不创造优势。</b>其收益在覆盖范围，见下页。</p>
+</section>
+
+<section class="slide" id="slide-7" data-kind="main" aria-labelledby="title-7">
+<header>
+  <div class="kicker">07 / 结果 · 覆盖收益</div>
+  <h1 id="title-7">唯一真正赢的地方：用 1/16 的数据覆盖整个驻留</h1>
+</header>
+<p class="lead">普通子孔径的那 2112 个点是<b>连续的 33 m 原始采样</b>；两叉的 2112 个点是<b>间隔 0.25 m 铺满 {{Lillum}} m 的抽样</b>。要覆盖同样长的驻留，普通方案必须下传全部 {{Nillum}} 点。方案口径的 <b>12 m 基线只有 {{N_s12}} 点</b>——但它只覆盖 {{L_sar}} m，即驻留的 <b>2.3%</b>。</p>
+<figure>
+  <!--C:dwell-->
+  <figcaption><b>图 5</b>　每个工作点覆盖整段驻留所需的下传点数（对数轴），柱内同时标出<b>数据密度</b>（点/m）。两叉四档从 4228 降到 525 点（压缩 8.0~64.5×），密度 1.0~8.0 点/m；普通方案与 12 m 基线密度都是 {{rhoBase}} 点/m。<b>12 m 基线的柱子最短（{{N_s12}} 点），但它只覆盖 {{L_sar}} m —— 点数少不等于划算，可比的是密度。</b></figcaption>
+</figure>
+<p class="takeaway">这是口径 C 与 B 的关键区别，也是两叉唯一的结构性优势：<b>在 W = 1 m / Δ = 0.25 m 工作点上，16.0× 压缩、细图 0.3492 m、指标余量 2.9 倍、密度 4.0 点/m。</b>12 m 基线与普通方案的<b>数据密度完全相同（{{rhoBase}} 点/m）</b>——它们是同一套慢时间采样，区别只在覆盖多长；两叉把这个密度降到 4.0 点/m。普通子孔径方案做不到「同等数据量 + 覆盖同等驻留」。</p>
+</section>
+
+<!-- ============================================================ 07 -->
+<section class="slide" id="slide-8" data-kind="main" aria-labelledby="title-8">
+<header>
+  <div class="kicker">08 / 结果 · 工作点总览与推荐</div>
+  <h1 id="title-8">四个工作点的取舍：分辨率、数据量、旁瓣、幅宽同步变化</h1>
+</header>
+<p class="lead">Pareto 视图把「分辨率 ↔ 压缩比」的互换关系摊开；<strong>指标线之内有两档可选，之外的那一档必须放弃。</strong></p>
+<figure>
+  <!--C:pareto-->
+  <figcaption><b>图 6</b>　Pareto 视图。蓝点为两叉四个工作点，红星是方案口径的 12 m 子孔径基线，红虚线为方位向 1 m 指标。注意基线点位于「1 倍压缩」处——<b>它省不掉任何下传量</b>。</figcaption>
+</figure>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>工作点 W / Δ</th><th class="num">下传点数</th><th class="num">压缩比</th><th class="num">方位分辨率</th><th class="num">指标余量</th><th class="num">旁瓣</th><th class="num">可用幅宽</th><th>判定</th></tr></thead>
+  <tbody>{{rows_tradeoff}}</tbody>
+</table></div>
+<p class="takeaway">推荐工作点：<b>W = 1 m / Δ = 0.25 m</b>——16.0× 压缩、细图 0.3492 m（余量 2.9 倍）、旁瓣 −40.1 dB、幅宽 ±16 m。若任务允许把幅宽收到 ±8 m，W = 2 m 可再省一半数据，代价是旁瓣退到 −35.4 dB。</p>
+</section>
+
+<!-- ============================================================ 08 -->
+<section class="slide" id="slide-9" data-kind="main" aria-labelledby="title-9">
+<header>
+  <div class="kicker">09 / 代价 · 幅宽（结构性）</div>
+  <h1 id="title-9">可用幅宽是一条硬边界：只由 &Delta; 决定，与滤波器好坏无关</h1>
+</header>
+<p class="lead">目标在方位向偏出零多普勒位置 <b>|y| &gt; &lambda;R/(4&Delta;)</b> 时，会被抽取折叠成与主瓣<b>等高</b>的镜像&mdash;&mdash;这是三个代价里唯一<b>换窗型、加长窗都改善不了</b>的一个。</p>
+<figure>
+  <!--C:costSwath-->
+  <figcaption><b>图 7</b>　可用幅宽随 &Delta; 反比收缩。&Delta; = 0.125 m 时理论值 32 m，已超出剖面测量网格上限，图中按 30 m 截断（柱顶标注为截断值）。</figcaption>
+</figure>
+<article class="card caution">
+  <h3>代价一 · 幅宽（结构性）</h3>
+  <p>硬边界 <math><mo stretchy="false">|</mo><mi>y</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mfrac><mrow><mi>&lambda;</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><mrow><mn>4</mn><mi>&Delta;</mi></mrow></mfrac></math>，&Delta; = 0.25 m &rarr; <b>&plusmn;16 m</b>。<br><span>折叠发生在<b>抽取</b>那一步，与窗型、窗长都无关。要放宽只有两条路：减小 &Delta;（等于放弃压缩比），或改做二维（距离 &times; 方位）处理。<b>压缩比与幅宽互为倒数。</b></span></p>
+</article>
+<p class="takeaway warning">这是必须让设计方回答的第一个问题：<b>需要多大幅宽？</b>它直接决定压缩比的上限是 16&times;、32&times; 还是 64&times;。</p>
+</section>
+
+<!-- ============================================================ 10 -->
+<section class="slide" id="slide-10" data-kind="main" aria-labelledby="title-10">
+<header>
+  <div class="kicker">10 / 代价 · 旁瓣</div>
+  <h1 id="title-10">旁瓣在 &Delta; &ge; 0.5 m 后急剧恶化，推荐工作点不受影响</h1>
+</header>
+<p class="lead">&Delta; &le; 0.25 m 时旁瓣稳定在 <b>&minus;40 dB 以下</b>；&Delta; &ge; 0.5 m 后抬升到 &minus;35 dB 甚至栅瓣级。</p>
+<figure>
+  <!--C:costPslr-->
+  <figcaption><b>图 8</b>　可用幅宽内的最高旁瓣随 &Delta; 变化。<b>趋势可信；陡变段的绝对值受网格分辨率影响，不宜直接作设计依据</b>（见下表交叉复算）。</figcaption>
+</figure>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>抽取步长 &Delta;</th><th class="num">本报告（V5）</th><th class="num">抗混叠专项<br><span class="sub">插值到同一 &Delta;</span></th><th class="num">同 &Delta; 之差</th><th>一致性</th></tr></thead>
+  <tbody>
+    <tr><td>0.250 m</td><td class="num">&minus;40.1 dB</td><td class="num">&minus;41.7 dB</td><td class="num">1.6 dB</td><td><span class="tag ok">一致</span></td></tr>
+    <tr class="hi"><td>0.500 m</td><td class="num">&minus;35.4 dB</td><td class="num">&minus;26.1 dB</td><td class="num"><b>9.3 dB</b></td><td><span class="tag warn">陡变段</span></td></tr>
+    <tr><td>1.000 m</td><td class="num">&minus;2.9 dB</td><td class="num">&minus;7.0 dB</td><td class="num">4.1 dB</td><td><span class="tag ok">同阶</span></td></tr>
+  </tbody>
+</table></div>
+<p class="legend">上表为两套独立实现的交叉复算，已插值到同一 &Delta;。<b>&Delta; = 0.25 m 处两套一致（差 1.6 dB）；&Delta; &ge; 0.5 m 处于陡变段（约 84 dB/m），网格分辨率对结果敏感，最大差 9.3 dB。</b>因此陡变段的旁瓣绝对值仅作趋势参考；推荐工作点（&Delta; = 0.25 m）不受影响。</p>
+<p class="takeaway warning">压缩比、幅宽、旁瓣由同一个 &Delta; 控制，不能只看压缩比。<b>真正需要决策的是三个问题：需要多大幅宽？能容忍多高旁瓣？下传数据率是不是真的瓶颈？</b>前两个答案是 &Delta; 的单调函数，第三个取决于平台。</p>
+</section>
+
+<section class="slide" id="slide-11" data-kind="main" aria-labelledby="title-11">
+<header>
+  <div class="kicker">11 / 结论与证据边界</div>
+  <h1 id="title-11">目前可以形成「下传压缩器」的判断，尚不能形成机制结论</h1>
+</header>
+<p class="lead">本轮的新认识：<strong>「分辨率」「数据量」「覆盖范围」是三个可以分别取值的维度；两叉在前两者打平、只在第三者取胜。</strong></p>
+<div class="synthesis">
+  <article class="card"><h3>机理</h3><p>求和 = 多普勒滤波器组<br><span>细图宽度 = 0.3635·W，与 Δ 无关</span></p></article>
+  <div class="plus">＋</div>
+  <article class="card"><h3>三口径</h3><p>等孔径 / 等数据打平<br><span>等驻留覆盖 16× 胜</span></p></article>
+  <div class="plus">＋</div>
+  <article class="card"><h3>代价</h3><p>幅宽 ±λR/(4Δ)、旁瓣、残差<br><span>幅宽是结构性约束</span></p></article>
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>当前观察</th><th>证据支持到哪里</th><th>不能直接推断</th></tr></thead>
+  <tbody>
+    <tr><td>细图 = 0.3635·W（偏差 −3.9%）</td><td>线性单点目标下的窗形输出</td><td>多目标折叠、地形起伏下的表现</td></tr>
+    <tr><td>等效孔径 = 2λR/W</td><td>比较口径必须等孔径或等数据</td><td>两叉在任何口径下都更优</td></tr>
+    <tr><td>口径 A / B 打平（≤3.8%）</td><td>抽取压缩在分辨率维度无损</td><td>压缩不引入任何其他代价</td></tr>
+    <tr class="hi"><td>口径 C 压缩 16.0×</td><td>覆盖整驻留的下传量可降 1/N</td><td>整机数据率瓶颈已经解决</td></tr>
+    <tr><td>Δ ≥ 0.5 m 旁瓣抬升</td><td>Δ 是幅宽/旁瓣的统一旋钮</td><td>Δ = 0.5 m 处的具体旁瓣数值</td></tr>
+  </tbody>
+</table></div>
+<div class="grid">
+  <article class="card caution">
+    <h3>方法学限制</h3>
+    <p>全部数值来自<b>单点目标解析回波</b>（双程 sinc² 包络 × 球面波相位），不含平台运动误差、不含地形起伏、不含多目标互扰。这对「压缩是否损失分辨率」是安全的（该问题由线性系统性质决定，与场景无关），但对<b>幅宽与旁瓣的结论不能直接外推</b>。</p>
+  </article>
+  <article class="card caution">
+    <h3>尚待核对的机理关系</h3>
+    <p>两叉与机上方位预滤波（AzPF / presumming）在机理上同源。若成立，「必须用抗混叠滤波器而非裸求和」这一工程要求可直接沿用成熟结论。<b>本轮只做了机理类比与旁瓣敏感性验证，文献核对与数值对照列入后续工作。</b></p>
+  </article>
+</div>
+</section>
+
+<!-- ============================================================ 09 -->
+<section class="slide" id="slide-12" data-kind="main" aria-labelledby="title-12">
+<header>
+  <div class="kicker">12 / 后续方向</div>
+  <h1 id="title-12">后续方向：把 Δ 从 W/4 解绑，画出完整的 (W, Δ) 可用域</h1>
+</header>
+<p class="lead">本轮把 Δ 与 W 绑定为 Δ = W/4，这让「等孔径」与「等数据」两条基线在数值上恰好接近（L<sub>A</sub> = 64.0/32.0/16.0/8.0 m，L<sub>B</sub> = 66.1/33.0/16.5/8.2 m）。<strong>解绑才能回答工程上唯一需要的那张设计图。</strong></p>
+<div class="roadmap">
+  <article class="card good">
+    <h3>① 立即可做（最高优先）</h3>
+    <p><b>画出 (W, Δ) 可用域</b><br><span>给定幅宽需求（即 Δ 上限）后，W 还能取多大而不恶化旁瓣？直接产出唯一需要的那张设计图。</span></p>
+    <p class="legend" style="margin-top:12px">现有脚本可扩展，无需新数据 ✓</p>
+  </article>
+  <article class="card">
+    <h3>② 立即可做（高优先）</h3>
+    <p><b>收敛 Δ ≈ 0.5 m 的旁瓣不确定性</b><br><span>加密扫描 Δ ∈ [0.4, 0.7] m，两套实现统一口径后重算，把陡变段的绝对值做实。</span></p>
+    <p class="legend" style="margin-top:12px">现有脚本可扩展，无需新数据 ✓</p>
+  </article>
+  <article class="card caution">
+    <h3>③ 需新模型（中优先）</h3>
+    <p><b>二维 ω-k 下的幅宽约束</b><br><span>若二维 Stolt 插值能放宽 λR/(4Δ) 的硬边界，适用场景会从 ±8 m 级放宽到测绘带级。影响面最大、代价也最高。</span></p>
+    <p class="legend" style="margin-top:12px">需扩展为距离 × 方位二维回波</p>
+  </article>
+</div>
+<div class="discussion">
+  <h3>本轮把研究带到了哪里</h3>
+  <ul>
+    <li><b>已经收敛的问题：</b>压缩不损失分辨率（口径 A/B 打平）；收益在覆盖范围而非分辨率（口径 C）。</li>
+    <li><b>可以立即推进的问题：</b>(W, Δ) 可用域、旁瓣冲突。两者都用现有脚本即可完成。</li>
+    <li><b>不再采用的方向：</b>与 12 m 基线直接比较「两叉是否更优」——两者等效孔径不同，该比较不成立，12 m 基线仅作对照点。</li>
+  </ul>
+</div>
+<p class="takeaway">建议优先级：<b>先做 ①（解绑 Δ，出可用域）</b>，因为它决定候选工作点；再做 ②（收敛旁瓣不确定性），因为它是汇报时最容易被追问的数字。<b>分段合成（8+8 / 4+4+4+4）</b> 可作为 ① 的直接延伸，可能同时缓解幅宽与旁瓣两个代价，同样无需新数据。</p>
+</section>
+
+<!-- ============================================================ 附录 -->
+<section class="slide" id="slide-13" data-kind="supplement" aria-labelledby="title-13">
+<header>
+  <div class="kicker">附录 / 完整数据与可复现性</div>
+  <h1 id="title-13">附录：完整数据、三轴指标与复现步骤</h1>
+</header>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>W</th><th class="num">Δ</th><th class="num">下传</th><th class="num">压缩</th><th class="num">相位残差</th><th class="num">细图</th><th class="num">粗图</th><th class="num">等孔径A</th><th class="num">等数据B</th><th class="num">PSLR</th><th class="num">幅宽</th><th class="num">等效孔径</th></tr></thead>
+  <tbody>{{rows_all}}</tbody>
+</table></div>
+<p class="legend">细图 / 等孔径A / 等数据B 均为 ω-k 输出的 −3 dB 全宽；PSLR 在 ±λR/(4Δ) 幅宽内统计（Δ = 0.125 m 时上限取 30 m）。</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>轴</th><th class="num">指标</th><th class="num">实测</th><th class="num">余量</th><th>判定</th></tr></thead>
+  <tbody>{{rows_spec}}</tbody>
+</table></div>
+<p class="legend">方位向取两叉 W = 0.5 m 工作点。跨航迹向为 576 个 MIMO 虚拟相位中心的 Hann 加权阵列响应 −3 dB 宽度。距离向由带宽直接给出：150 MHz 恰好等于 1.000 m 上限（方案原文用 160 MHz 得 0.9375 m）。<b>跨航迹项与本轮主题正交，列此仅为完整性。</b></p>
+<details class="speaker">
+  <summary>复现步骤与文件清单</summary>
+  <p>① 生成仿真与全部数值：<code>matlab -batch "cd('D:/workspace/w频段/src'); imaging_simulation_matlab_v5"</code></p>
+  <p>② 同一次运行导出报告用曲线：<code>output/show-me/data/v5_psf.csv</code>、<code>v5_scan.csv</code>、<code>v5_meta.json</code></p>
+  <p>③ 生成本汇报：<code>python tools/show_me_two_branch_deck.py</code>　｜　生成长报告：<code>python tools/show_me_two_branch_report.py</code></p>
+  <p>④ 抗混叠窗型独立复算：<code>matlab -batch "cd('D:/workspace/w频段/src'); design_antialias_azimuth"</code></p>
+  <p>回波噪声由 <code>rng(0)</code> 固定，本页所有数值可在同版本 MATLAB 上逐位复现。</p>
+</details>
+<p class="source">本页为补充材料，打印时自动隐藏（<code>data-kind="supplement"</code>）。图表与连续阅读版 <code>两叉架构_三口径对比.html</code> 共用同一组数据与同一套绘制函数（<code>tools/show_me_charts.py</code>）。</p>
+</section>
+
+</main>
+
+<footer class="toolbar">
+  <button id="prev">← 上一页</button>
+  <button id="next">下一页 →</button>
+  <span class="current"></span>
+  <button id="menu">目录</button>
+  <button id="overview">连续阅读</button>
+  <button id="print">打印主汇报</button>
+</footer>
+
+<div class="jump" role="dialog" aria-label="选择页面">
+  <div class="jump-box">
+    <h2>汇报 {{nSlides}} 页</h2>
+    {{jumpButtons}}
+  </div>
+</div>
+
+<dialog><button>关闭放大</button><img alt="放大图"></dialog>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const mainSlides = slides.filter(s => s.dataset.kind !== 'supplement');
+const mainSet = new Set(mainSlides);
+let active = 0;
+const current = document.querySelector('.current');
+const bar = document.querySelector('.bar');
+const menu = document.querySelector('.jump');
+const dialog = document.querySelector('dialog');
+
+function go(n) {
+  active = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => s.classList.toggle('active', i === active));
+  const m = mainSet.has(slides[active]) ? mainSlides.indexOf(slides[active]) + 1 : null;
+  current.textContent = m ? `汇报 ${m} / ${mainSlides.length} · ← → 翻页` : `补充材料 · 不计入汇报页数`;
+  bar.style.width = m / mainSlides.length * 100 + '%';
+  history.replaceState(null, '', '#slide-' + (active + 1));
+  menu.classList.remove('open');
+  window.scrollTo(0, 0);
+  document.querySelector('#prev').disabled = active === 0;
+  document.querySelector('#next').disabled = active === slides.length - 1;
+}
+document.querySelector('#prev').onclick = () => go(active - 1);
+document.querySelector('#next').onclick = () => go(active + 1);
+document.querySelector('#menu').onclick = () => menu.classList.toggle('open');
+document.querySelector('#overview').onclick = () => {
+  document.body.classList.toggle('overview');
+  document.querySelector('#overview').textContent =
+    document.body.classList.contains('overview') ? '逐页模式' : '连续阅读';
+  window.scrollTo(0, 0);
+};
+document.querySelector('#print').onclick = () => print();
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(Number(b.dataset.go) - 1));
+menu.addEventListener('click', e => { if (e.target === menu) menu.classList.remove('open'); });
+
+// 图表放大：<img> 直接换 src，内联 <svg> 克隆节点
+document.querySelectorAll('figure img, figure svg').forEach(el => {
+  el.tabIndex = 0;
+  const zoom = () => {
+    const box = dialog;
+    const old = box.querySelector('svg, img');
+    const clone = el.cloneNode(true);
+    clone.style.cursor = 'default';
+    old.replaceWith(clone);
+    box.showModal();
+  };
+  el.onclick = zoom;
+  el.onkeydown = e => { if (e.key === 'Enter') zoom(); };
+});
+dialog.querySelector('button').onclick = () => dialog.close();
+document.addEventListener('keydown', e => {
+  if (dialog.open || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(active + 1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(active - 1); }
+  if (e.key === 'Escape') menu.classList.remove('open');
+});
+go(Number((location.hash.match(/slide-(\d+)/) || [])[1] || 1) - 1);
+</script>
+</body>
+</html>
