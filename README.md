@@ -27,9 +27,23 @@ w波段/
 │  ├─ imaging_simulation_matlab_v2.m 第 2 版（真实方位波束 + BP + 子孔径提取）
 │  ├─ imaging_simulation_matlab_v3.m 第 3 版（按文献 AMCS 统一坐标约定）
 │  ├─ imaging_simulation_matlab_v4.m 第 4 版（位姿补偿误差注入干净基线）
+│  ├─ imaging_simulation_matlab_v5.m 第 5 版（两叉架构「三口径」对比，MVP）
+│  ├─ design_antialias_azimuth.m    机上抗混叠窗型×窗长设计（v5 续作）
+│  ├─ Sim_2Steps_Sar.m              复现主任仿真（全孔径 / 粗图 / 二次合成）
+│  ├─ proto_two_branch.m            两叉架构本项目参数原型
+│  ├─ proto_azimuth_two_step.m      沿航迹两步首轮原型
 │  └─ sim2_mimo_20and15mm_test.m    布阵设计阵列仿真（24 发 24 收）
 ├─ tools/                           工程脚本
 │  ├─ show_me_sim2_mimo.py          show-me 产物生成
+│  ├─ show_me_azimuth_two_step.py   沿航迹两步机理页生成（数据：output/show-me/data/）
+│  ├─ show_me_azimuth_two_step.template.html  同上模板
+│  ├─ show_me_charts.py             **共享渲染库**（SVG 图表 + 数据表 + CSV 装载）
+│  ├─ show_me_two_branch_report.py  **两叉架构研究报告生成**（连续阅读版）
+│  ├─ show_me_two_branch.template.html        同上模板（正文与版式）
+│  ├─ show_me_two_branch_deck.py    **两叉架构阶段汇报生成**（翻页发布会版）
+│  ├─ show_me_two_branch_deck.template.html   同上模板（幻灯片版式与翻页脚本）
+│  ├─ show_me_reading_map.py        **show-me 阅读地图生成**（产物索引 + 勘误表）
+│  ├─ show_me_reading_map.template.html       同上模板（版式与过滤/已读脚本）
 │  └─ protocol/                     通信协议对接（接口校核 + 独立编码适配器）
 ├─ docs/                            项目文档与原始资料
 │  └─ 通信协议/                     地面站↔机载计算盒子↔载荷 通信协议 ICD（本项目规定的通信格式）
@@ -40,6 +54,7 @@ w波段/
    ├─ simulation_output_matlab_v3/  第 3 版数值结果与图件
    ├─ simulation_output_matlab_v4/  第 4 版数值结果与图件（注入基线）
    ├─ show-me/                       /show-me 可视化产物
+   │  └─ data/                       报告用 CSV（由 v5 导出）
    └─ 仿真报告/                      报告正文、成品与构建工程
 ```
 
@@ -51,6 +66,8 @@ w波段/
 | `imaging_simulation_matlab_v2.m` | 三维成像仿真第 2 版：在理想模型上引入**真实方位波束**（照射区约 529 m ≫ 12 m 处理孔径）、双程 sinc² 方向图包络与球面波斜距，方位处理由 FFT 改为 BP，并对比"中心 12 m + Hann"与"全长等间隔抽取 769 点"两种子孔径提取方式 |
 | `imaging_simulation_matlab_v3.m` | 三维成像仿真第 3 版：坐标约定改为文献 *LA-MIMO SAR Tomography*（TGRS 2022, §II-A）的 **AMCS**——**x 跨航迹/MIMO 阵列、y 方位向/SAR/沿航迹、z 距离向/斜距**；物理模型与数值结果同第 2 版。另新增**方位角度域支路**（斜视角 sec 迁移 RCMC + FFT 方位匹配滤波），与 BP 逐点对照：12 m 处理孔径内一致到 1e-9，全长 529 m 驻留差 5.5%（RD 型近似），并验证双程 sinc² 包络在 θ 域为纯乘性加权 |
 | `imaging_simulation_matlab_v4.m` | 三维成像仿真第 4 版：**位姿补偿误差注入的干净基线**。物理模型、信号模型与数值结果与第 3 版一致，仅去掉版本演进叙述、统一为自洽的模型描述并把输出改到 v4 目录；§1 标出「平台几何真值（误差注入基线入口）」，误差注入模块待 wayfinder ticket 定层级后接入 |
+| `imaging_simulation_matlab_v5.m` | 三维成像仿真第 5 版（**MVP**，无系统框图/无冗余绘图）：**两叉架构的三口径公平对比**。机上用长度 W 的 Hann 窗对沿航迹回波加窗求和并按 Δ 抽取（推荐 Δ = W/4），存下 `N_st = L_illum/Δ` 点铺满整个驻留；支路 A 再求和到 `L_e` 得粗图（2.0~3.1 m），支路 B 做全域匹配滤波得细图（地面统一用 ω-k，避免算法差异混入数据量差异）。**核心机理**：机上滑动求和 = 多普勒滤波器组，把孔径位置映射成多普勒频率 `k_x = 2k·y_n/R_0`，窗的频谱 `Ŵ(k_x)` 的双边裙带给出等效合成孔径 **2λR/W**（W=1 m → 32 m），细图 = **窗的 −3 dB 宽度 ≈ 0.363W**，与 Δ 无关。**必须分三个口径比，否则会误判**：A 等孔径（普通子孔径 `L_A = 2λR/W`）→ 打平（差 1~9%）；B 等数据（`L_B = N_st·dy_snap`）→ 打平（差 <1%）；C 等驻留覆盖（覆盖 528.97 m：两叉 `N_st` vs 普通 `N_illum`）→ **两叉 16× 优势、分辨率持平，代价是幅宽 `\|y\| < λR/(4Δ)`**。参考基线：中心 12 m 子孔径 + Hann + ω-k = 0.9599 m——**它只有两叉等效孔径的 1/3，所以「两叉赢基线」是小孔径打大孔径，不是算法更强**。输出 `output/simulation_output_matlab_v5/` |
+| `design_antialias_azimuth.m` | **机上抗混叠滤波器设计**（v5 的续做）。给定抽取步长 Δ，扫窗型（矩形 / Hann / Hamming / Blackman）与窗长 W，实测最高旁瓣与细图分辨率，给出设计表。三条结论：① 细图 ≈ 0.36W（Hann），与 Δ 无关；② 同 W/Δ 下 Hann/Hamming/Blackman 比矩形窗好 6~12 dB；③ 抗混叠需 W ≳ 4Δ，故 **压缩 ≈ 44 × ρ_细(m)**（v5 里按 W = 2Δ 得到的 88 偏乐观）；④ Δ ≤ ~0.35 m（压 ≤ 22×）时旁瓣可做到 −39 dB 以下，Δ ≥ 0.7 m 时崩到 −10 dB 以下；⑤ 固有约束：抽取后 `\|y\| > λR/(4Δ)` 会折叠目标镜像，可用幅宽随 Δ 反比缩小 |
 | `sim2_mimo_20and15mm_test.m` | 方案 §7.1.3 / §10.1.2 布阵设计的阵列仿真（24 发 24 收），验证子阵波束宽度、阵元数与栅瓣抑制；含抽法1（现役，方案方法1）与抽法2（注释，方案方法2）两套布阵 |
 
 五个脚本均为 **UTF-8 编码、LF 行尾**，代码逻辑与注释一致可读。
@@ -65,6 +82,48 @@ w波段/
 ```bash
 python tools/show_me_sim2_mimo.py
 ```
+
+### `output/show-me/` — 两叉架构的两份产物（同源同图）
+
+同一组数据、同一套绘制函数（`tools/show_me_charts.py`）产出两份用途不同的 HTML：
+
+| 产物 | 形态 | 用途 |
+|------|------|------|
+| `两叉架构_三口径对比.html` | 连续阅读的长文（§1–§10 + 附录） | 自读、审阅、追溯完整论证 |
+| `两叉架构_阶段汇报.html` | 翻页发布会（12 页主汇报 + 1 页补充） | 口头汇报；版式参考 `阶段进展汇报_模板.html` |
+| `阅读地图.html` | 产物索引（三条路径 + 别直接打开 + 按目的速查 + 勘误） | **入口页**：所有 HTML 的观看顺序与已知更正 |
+
+**两叉架构_三口径对比.html（研究分析报告）**：§1 问题 → §2 机理 → §3 首次测量 → §4 反直觉诊断
+→ §5 三口径公平对照 → §6 代价核算 → §7 综合讨论 → §8 自检 → §9 未解决问题 → §10 下一步 → 附录。
+
+**两叉架构_阶段汇报.html（阶段进展汇报）**：按「问题 → 做了什么 → 结果 → 后续方向」组织：
+① 问题（研究背景 + 本轮问题与本轮做了什么）② 方法·解析模型与机理 ③ 结果·分辨率实测
+④ 结果·等效孔径 ⑤ 方法·三口径公平对照 ⑥ 结果·三口径数字 ⑦ 结果·覆盖收益
+⑧ 结果·工作点总览与推荐 ⑨ 代价·幅宽 ⑩ 代价·旁瓣 ⑪ 结论与证据边界 ⑫ 后续方向，
+附录（打印时自动隐藏）。支持 ← → 翻页 / 目录 / 连续阅读 / 打印主汇报 / 点图放大。
+
+两份产物的核心结论（共用）：**两叉架构是下传压缩器而不是成像算法**——细图分辨率由窗长 W
+决定（= 0.3635W，与 Δ 无关），等效孔径为 2λR/W，因此「比 12 m 基线好」只是大孔径打小孔径；
+与等孔径／等数据量的普通子孔径相比，分辨率差最大 3.8%。它唯一真正赢的地方是用 1/16
+的数据覆盖整个驻留，代价是幅宽 ±λR/(4Δ)、旁瓣与相位残差。
+
+数据链路（可追溯至一次实跑，可用下列命令复核）：
+
+```bash
+matlab -batch "cd('D:/workspace/w频段/src'); imaging_simulation_matlab_v5"   # 仿真 + 导出 CSV
+python tools/show_me_two_branch_report.py                                   # 生成连续阅读版
+python tools/show_me_two_branch_deck.py                                     # 生成翻页汇报版
+python tools/show_me_reading_map.py                                         # 重算产物索引与勘误
+```
+
+**`阅读地图.html` 是入口页**：列出全部 19 份本项目 HTML 产物的观看顺序（结论线 / 教学线 / 背景线）、
+4 份「别直接打开」的文件（1 份别人的汇报作形态参考 + 3 份生成器模板）、按目的速查表，
+以及一张**勘误表**（列出旧产物里已过时或被更正的数值）。支持状态过滤与本地已读标记。
+文件大小与时间戳为**生成时实测**，课程时长从各课 `lesson-meta` 抓取 —— **新增或移动产物后重跑生成器即可自愈**。
+
+`src/imaging_simulation_matlab_v5.m` 除产出 `output/simulation_output_matlab_v5/` 外，还会把
+报告用曲线写入 `output/show-me/data/v5_psf.csv`、`v5_scan.csv`、`v5_meta.json`；
+生成器从这三个文件读数据并内联渲染 SVG 图表（无 CDN、无外部依赖）。
 
 ### `docs/` — 文档与资料
 
@@ -243,10 +302,11 @@ imaging_simulation_matlab;
 cd('<项目根目录>/src');
 imaging_simulation_matlab_v3;   % 第 3 版：AMCS + 方位角度域支路
 imaging_simulation_matlab_v4;   % 第 4 版：位姿补偿误差注入干净基线（数值同 v3）
+imaging_simulation_matlab_v5;   % 第 5 版（MVP）：两叉架构的三口径公平对比
 ```
 
-两者用 `fileparts(mfilename('fullpath'))` 定位脚本目录，结果写入
-`output/simulation_output_matlab_v3/`、`output/simulation_output_matlab_v4/`
+三者用 `fileparts(mfilename('fullpath'))` 定位脚本目录，结果写入
+`output/simulation_output_matlab_v3/`、`output/simulation_output_matlab_v4/`、`output/simulation_output_matlab_v5/`
 （对应 `第三版_*` / `第四版_*` 的 `.mat` 与参数结论摘要），无需手工 `cd` 到项目根。
 
 ### 生成报告图件与数值
@@ -283,14 +343,14 @@ python output/仿真报告/report_build/build_v2.py
 
 | 项目 | 取值 |
 |------|------|
-| 载频 / 带宽 / 脉宽 | 93.6 GHz / 800 MHz / 5 µs（LFM + 去斜） |
+| 载频 / 带宽 / 脉宽 | 93.6 GHz / **150 MHz** / 5 µs（LFM + 去斜） |
 | 拍频采样 / 点数 | 200 MS/s / 1001 点（无模糊斜距窗 187.4 m） |
 | 平台高度 / 速度 | 5000 m / 41.67 m/s |
 | PRF / TDMA 时隙 | 66 kHz / 24（快照率 2750 Hz，快照 363.64 µs） |
 | 阵列 | 24 发 × 24 收 → 576 等效相位中心（虚拟孔径 1.4975 m） |
 | 方位合成孔径 / 快照数 | 12.0 m / 769（采样间隔 15.625 mm） |
 | 数据立方体 | 576 通道 × 769 快照 × 1001 拍频采样 |
-| 名义分辨率（方位向 $y$ / 跨航迹向 $x$ / 距离向 $z$） | 0.6673 m / 5.3471 m / 0.1874 m |
+| 名义分辨率（方位向 $y$ / 跨航迹向 $x$ / 距离向 $z$） | 0.6673 m / 5.3471 m / **1.000 m**（= c/(2×150 MHz)） |
 | 实测 -3 dB 宽度（同序：方位 / 跨航迹 / 距离） | 0.95 m / 7.60 m / 0.267 m（Hann 加权，展宽 ≈1.42） |
 | 方案给出 0° 俯仰方向分辨率（俯仰向，即 AMCS 跨航迹向 $x$） | 6.6672 m |
 
