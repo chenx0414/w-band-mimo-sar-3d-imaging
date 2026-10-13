@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>速查：平面波近似的两个相位残差</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+
+<div class="lesson-meta">Reference · 项目 W 波段 · 速查表</div>
+<h1>平面波近似的两个相位残差</h1>
+<p class="lede">只要在距离 R 处把一个长度 D 上的波前当成平面波，双程路差就是 D²/(4R)。
+两个残差共用这条式子，只在「D 是什么」和「门限取多少」上分开。</p>
+
+<h2>1. 核心式子</h2>
+<table>
+  <tr><th>量</th><th>表达式</th><th>说明</th></tr>
+  <tr><td>单程路差</td><td class="mono">ΔR₁ = D²/(8R)</td><td>球面波相对平面波的偏移（单程）</td></tr>
+  <tr><td>双程路差</td><td class="mono">ΔR₂ = D²/(4R)</td><td>收发各走一次 → 2 × ΔR₁</td></tr>
+  <tr><td>双程相位残差</td><td class="mono">Φ = k·ΔR₂ = πD²/(2Rλ)</td><td>k = 2π/λ</td></tr>
+  <tr><td>门限反解</td><td class="mono">D<sub>max</sub> = √(2RλΦ/π)</td><td>把 Φ 代入门限即可</td></tr>
+</table>
+
+<h2>2. 两个残差的分工</h2>
+<table>
+  <tr><th>残差</th><th>D 是什么</th><th>门限</th><th>5 km 处 D<sub>max</sub></th></tr>
+  <tr><td><b>菲涅尔曲率残差</b><br>（非聚焦孔径）</td><td>孔径 / 求和窗口的长度 L</td>
+      <td>Φ ≤ π/2<br><span class="mono">(单程 λ/8)</span></td><td class="num">4.002 m</td></tr>
+  <tr><td><b>收发等效相位中心残差</b><br>（VPC 残差）</td><td>收发阵元间距 |x<sub>t</sub>−x<sub>r</sub>|</td>
+      <td>Φ ≤ π/8</td><td class="num">2.001 m</td></tr>
+</table>
+
+<div class="key"><span class="label">注意</span>
+VPC 残差<b>不</b>由虚拟孔径总长度决定，而由每个收发对的<b>基线</b>决定：收发同置时残差为零。
+阵列再长，只要每对收发阵元靠得够近，VPC 残差就小。</div>
+
+<h2>3. 组合判据（两残差相加）</h2>
+<p class="math-block">Φ<sub>总</sub> = π (D<sub>ap</sub>² + D<sub>vpc</sub>²) / (2Rλ) ≤ Φ<sub>gate</sub>
+&nbsp;⟺&nbsp; D<sub>ap</sub>² + D<sub>vpc</sub>² ≤ 2RλΦ<sub>gate</sub>/π</p>
+<p>取 Φ<sub>gate</sub> = π/2 时，判据简化为 <span class="math">D<sub>ap</sub>² + D<sub>vpc</sub>² ≤ Rλ</span>。
+5 km、本项目 D<sub>vpc</sub> = 1.5 m 时：D<sub>ap</sub> ≤ √(16.014 − 2.25) = 3.71 m。</p>
+
+<h2>4. 分辨率</h2>
+<table>
+  <tr><th>情形</th><th>孔径 L</th><th>方位分辨率</th></tr>
+  <tr><td>聚焦合成孔径</td><td class="mono">L</td><td class="mono">ρ = Rλ/(2L)</td></tr>
+  <tr><td>非聚焦极限</td><td class="mono">L = L_e = √(Rλ)</td><td class="mono">ρ = ½√(Rλ)</td></tr>
+</table>
+<p>两个式子同一来源：把 L = √(Rλ) 代入 ρ = Rλ/(2L) 即得 ½√(Rλ)。</p>
+
+<h2>5. 项目数字（λ = 3.2029 mm，f<sub>c</sub> = 93.6 GHz）</h2>
+<table>
+  <tr><th>R</th><th class="num">L<sub>e</sub>=√(Rλ)</th><th class="num">½√(Rλ)</th>
+      <th class="num">VPC 1.5 m 相位</th><th class="num">是否过 π/8</th></tr>
+  <tr><td>5 km</td><td class="num">4.002 m</td><td class="num">2.001 m</td><td class="num">0.221 rad (π/14.2)</td><td>通过</td></tr>
+  <tr><td>3 km</td><td class="num">3.100 m</td><td class="num">1.550 m</td><td class="num">0.368 rad (π/8.5)</td><td>勉强通过</td></tr>
+  <tr><td>2 km</td><td class="num">2.531 m</td><td class="num">1.266 m</td><td class="num">0.552 rad (π/5.7)</td><td>不通过</td></tr>
+  <tr><td>1 km</td><td class="num">1.790 m</td><td class="num">0.895 m</td><td class="num">1.103 rad (π/2.9)</td><td>不通过</td></tr>
+</table>
+<p>VPC 1.5 m 基线在约 <b>2.8 km</b> 处触到 π/8 门限（R = (2D)²/λ = 9/λ）。</p>
+
+<h2>6. 口径对照（避免混淆）</h2>
+<table>
+  <tr><th>说法</th><th>含义</th><th>等价</th></tr>
+  <tr><td>「单程路差 λ/8」</td><td>_雷达成像技术_ §1.2.2 的判据</td><td>双程相位 π/2</td></tr>
+  <tr><td>「相位残差 π/8」</td><td>导师对 MIMO 收发等效的判据</td><td>单程路差 λ/16</td></tr>
+  <tr><td>「残余相位 &lt; π/4」</td><td>TGRS 2022 的可忽略判据</td><td>单程路差 λ/8</td></tr>
+</table>
+
+<p>下一步 → <a href="../lessons/0001-two-phase-residuals.html">课程 0001：两个相位残差</a></p>
+
+</body>
+</html>

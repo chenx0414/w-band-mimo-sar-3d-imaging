@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课程 0005 · 2λR/W：一次求和把位置换成了多普勒</title>
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+  .steps{counter-reset:s; list-style:none; padding-left:0}
+  .steps li{counter-increment:s; position:relative; padding-left:2.1rem; margin:1rem 0}
+  .steps li::before{content:counter(s); position:absolute; left:0; top:.05rem;
+    width:1.45rem; height:1.45rem; border-radius:50%; background:var(--accent2); color:#fff;
+    font:600 .8rem/1.45rem system-ui,sans-serif; text-align:center}
+  .coinc{display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--rule);
+         border-radius:6px; background:#fff; margin:1.4rem 0}
+  .coinc > div{padding:14px 18px}
+  .coinc > div + div{border-left:1px solid var(--rule)}
+  .coinc .k{font-family:system-ui,sans-serif; font-size:.72rem; letter-spacing:.1em;
+            text-transform:uppercase; color:var(--ink-faint); margin-bottom:.4rem}
+  .coinc .v{font-size:1rem; color:var(--accent2); font-weight:600; margin-bottom:.4rem}
+  .coinc p{margin:0; font-size:.9rem; color:var(--ink-soft)}
+  @media(max-width:620px){ .coinc{grid-template-columns:1fr} .coinc > div + div{border-left:none; border-top:1px solid var(--rule)} }
+</style>
+</head>
+<body>
+
+<div class="lesson-meta">课程 0005 · 约 12 分钟 · 前置：<a href="0001-two-phase-residuals.html">0001</a>、<a href="0002-window-vs-step.html">0002</a>、<a href="0004-window-width-03635.html">0004</a></div>
+<h1>2λR/W：一次求和把位置换成了多普勒</h1>
+<p class="lede">W = 1 m 的两叉，等效孔径是 <b>32 m</b> —— 是方案 12 m 基线的 2.6 倍。
+这个 32 m 是怎么冒出来的？这一节用<b>两条独立的路</b>推到同一个答案。</p>
+
+<h2>0. 这节课换来的东西</h2>
+<ol>
+  <li>你能推出 <span class="math">C<sub>n</sub> = e<sup>−ik y<sub>n</sub>²/R₀</sup> · ŵ(2k y<sub>n</sub>/R₀)</span>，并说清「机上求和 = 多普勒滤波器组」。</li>
+  <li>你能由窗频谱的带宽反出等效孔径 <span class="math">2λR/W</span>，并说清那个 <b>因子 2</b> 从哪来。</li>
+  <li>你能把 <span class="math">L<sub>eq</sub></span> 与「等数据基线长度 <span class="math">N<sub>st</sub>·d<sub>y</sub></span>」分开 —— 它们数值接近，但概念不同。</li>
+</ol>
+
+<h2>1. 推导：四步</h2>
+<p>单点目标的方位回波相位（以零多普勒为基准）是
+<span class="math">s(y) = exp(−ik y²/R₀)</span>，其中 <span class="math">k = 2π/λ</span>。机上做的是：</p>
+<p class="math-block"><math display="block"><msub><mi>C</mi><mi>n</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mo stretchy="false">|</mo><mi>u</mi><mo stretchy="false">|</mo><mo>≤</mo><mi>W</mi><mo>/</mo><mn>2</mn></mrow></munder><mi>s</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mi>u</mi><mo stretchy="false">)</mo><mi>w</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></math></p>
+
+<ol class="steps">
+  <li><b>把 <span class="math">u</span> 当作以 <span class="math">y<sub>n</sub></span> 为原点的局部坐标。</b>
+  窗 <span class="math">w(u)</span> 只在这个局部坐标里有意义 —— 它是<b>求和权</b>，不是绝对位置。</li>
+
+  <li><b>展开平方。</b>
+  <span class="math">(y<sub>n</sub> + u)² = y<sub>n</sub>² + 2y<sub>n</sub>u + u²</span>，于是
+  <p class="math-block"><math display="block"><mi>s</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mi>u</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mi>k</mi><msubsup><mi>y</mi><mi>n</mi><mn>2</mn></msubsup><mo>/</mo><msub><mi>R</mi><mn>0</mn></msub></mrow></msup><mo>·</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mn>2</mn><mi>k</mi><msub><mi>y</mi><mi>n</mi></msub><mi>u</mi><mo>/</mo><msub><mi>R</mi><mn>0</mn></msub></mrow></msup><mo>·</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mi>k</mi><msup><mi>u</mi><mn>2</mn></msup><mo>/</mo><msub><mi>R</mi><mn>0</mn></msub></mrow></msup></math></p>
+  第一项与求和变量 <span class="math">u</span> 无关，可以提到求和号外面。</li>
+
+  <li><b>丢掉第三项</b>（这是全部关键）。它的相位在窗边缘最大：
+  <p class="math-block"><math display="block"><mfrac><mrow><mi>k</mi><msup><mi>W</mi><mn>2</mn></msup></mrow><mrow><mn>4</mn><msub><mi>R</mi><mn>0</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><msup><mi>W</mi><mn>2</mn></msup></mrow><mrow><mn>4</mn><msub><mi>R</mi><mn>0</mn></msub><mi>λ</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>π</mi><msup><mi>W</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><msub><mi>R</mi><mn>0</mn></msub><mi>λ</mi></mrow></mfrac><mo>=</mo><mi>Φ</mi></math></p>
+  <b>它就是 <a href="0001-two-phase-residuals.html">课程 0001</a> 的菲涅尔残差 <span class="math">Φ</span>。</b>
+  所以「<span class="math">Φ ≤ π/2</span>」这条判据的<b>真正的含义</b>是：窗内相位近似线性，可以把二次项丢掉。
+  丢掉后求和号里只剩 <span class="math">w(u)·e<sup>−ik<sub>x</sub>u</sup></span>，其中 <span class="math">k<sub>x</sub> = 2k y<sub>n</sub>/R₀</span>。</li>
+
+  <li><b>识别出傅里叶变换。</b>
+  <p class="math-block"><math display="block"><msub><mi>C</mi><mi>n</mi></msub><mo>≈</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mi>k</mi><msubsup><mi>y</mi><mi>n</mi><mn>2</mn></msubsup><mo>/</mo><msub><mi>R</mi><mn>0</mn></msub></mrow></msup><mo>·</mo><mover><mi>w</mi><mo>^</mo></mover><mo stretchy="false">(</mo><msub><mi>k</mi><mi>x</mi></msub><mo stretchy="false">)</mo><mspace width="1.2em"/><mtext>，</mtext><mspace width="0.6em"/><msub><mi>k</mi><mi>x</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>k</mi><msub><mi>y</mi><mi>n</mi></msub></mrow><msub><mi>R</mi><mn>0</mn></msub></mfrac></math></p>
+  其中 <span class="math">ŵ(k<sub>x</sub>) = Σ<sub>u</sub> w(u) e<sup>−ik<sub>x</sub>u</sup></span> 是窗的频谱。</li>
+</ol>
+
+<div class="key"><span class="label">这一式的物理含义</span>
+<b>存储位置 <span class="math">y<sub>n</sub></span> 与多普勒波数 <span class="math">k<sub>x</sub></span> 是一一对应的。</b><br>
+同一个「第 n 个数」，站在位置的角度它是「离目标 <span class="math">y<sub>n</sub></span> 处的一段回波」，
+站在多普勒的角度它是「目标多普勒谱在 <span class="math">k<sub>x</sub> = 2k y<sub>n</sub>/R₀</span> 处的取值」。<br>
+<b>机上那次求和就是一次多普勒滤波器组（信道化）。</b><br><br>
+这也解释了为什么地面细支路的输出等于窗本身：压缩换了域，匹配滤波换回来，两次变换把窗的形状带回了像域。
+</div>
+
+<h2>2. 由频谱的带宽反出孔径</h2>
+<p>现在问：<b>哪些 <span class="math">n</span> 真正贡献了信号？</b>只有 <span class="math">ŵ(k<sub>x</sub>)</span> 不为零的那些。
+所以要先知道 Hann 窗频谱的<b>带宽</b>。</p>
+<p>Hann 窗可以写成三项余弦之和，它的频谱就是<b>三个 sinc</b>，中心分别在
+<span class="math">k<sub>x</sub> = 0, ±2π/W</span>：</p>
+<p class="math-block"><math display="block"><mover><mi>w</mi><mo>^</mo></mover><mo stretchy="false">(</mo><msub><mi>k</mi><mi>x</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mfrac><mi>W</mi><mn>2</mn></mfrac><mi>sinc</mi><mo stretchy="false">(</mo><mfrac><mrow><msub><mi>k</mi><mi>x</mi></msub><mi>W</mi></mrow><mrow><mn>2</mn><mi>π</mi></mrow></mfrac><mo stretchy="false">)</mo><mo>+</mo><mfrac><mi>W</mi><mn>4</mn></mfrac><mi>sinc</mi><mo stretchy="false">(</mo><mfrac><mrow><mo stretchy="false">(</mo><msub><mi>k</mi><mi>x</mi></msub><mo>−</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>W</mi></mfrac><mo stretchy="false">)</mo><mi>W</mi></mrow><mrow><mn>2</mn><mi>π</mi></mrow></mfrac><mo stretchy="false">)</mo><mo>+</mo><mfrac><mi>W</mi><mn>4</mn></mfrac><mi>sinc</mi><mo stretchy="false">(</mo><mfrac><mrow><mo stretchy="false">(</mo><msub><mi>k</mi><mi>x</mi></msub><mo>+</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>W</mi></mfrac><mo stretchy="false">)</mo><mi>W</mi></mrow><mrow><mn>2</mn><mi>π</mi></mrow></mfrac><mo stretchy="false">)</mo></math></p>
+
+<figure>
+<svg viewBox="0 0 660 200" role="img" aria-label="Hann 窗的频谱与有效带宽">
+  <line x1="56" y1="81" x2="616" y2="81" stroke="#d8d4cc"/>
+  <rect x="161" y="16" width="350" height="130" fill="#1f4e5f" opacity="0.08"/>
+  <path d="M56,146 L60,146 L64,146 L67,146 L71,146 L75,146 L79,146 L82,146 L86,146 L90,146 L94,146 L97,146 L101,146 L105,146 L109,146 L112,146 L116,146 L120,146 L124,146 L127,146 L131,146 L135,146 L139,146 L142,146 L146,146 L150,146 L154,146 L157,146 L161,146 L165,145 L169,145 L173,144 L176,143 L180,143 L184,142 L188,141 L191,140 L195,138 L199,137 L203,136 L206,134 L210,133 L214,131 L218,130 L221,128 L225,126 L229,124 L233,122 L236,120 L240,118 L244,116 L248,114 L251,112 L255,110 L259,108 L263,106 L266,104 L270,101 L274,99 L278,98 L282,96 L285,94 L289,92 L293,91 L297,89 L300,88 L304,86 L308,85 L312,84 L315,83 L319,83 L323,82 L327,81 L330,81 L334,81 L338,81 L342,81 L345,81 L349,82 L353,83 L357,83 L360,84 L364,85 L368,86 L372,88 L375,89 L379,91 L383,92 L387,94 L390,96 L394,98 L398,99 L402,101 L406,104 L409,106 L413,108 L417,110 L421,112 L424,114 L428,116 L432,118 L436,120 L439,122 L443,124 L447,126 L451,128 L454,130 L458,131 L462,133 L466,134 L469,136 L473,137 L477,138 L481,140 L484,141 L488,142 L492,143 L496,143 L499,144 L503,145 L507,145 L511,146 L515,146 L518,146 L522,146 L526,146 L530,146 L533,146 L537,146 L541,146 L545,146 L548,146 L552,146 L556,146 L560,146 L563,146 L567,146 L571,146 L575,146 L578,146 L582,146 L586,146 L590,146 L593,146 L597,146 L601,146 L605,146 L608,146 L612,146 L616,146" fill="none" stroke="#1f4e5f" stroke-width="1.5"/>
+  <path d="M56,146 L60,146 L64,146 L67,146 L71,146 L75,146 L79,146 L82,146 L86,146 L90,147 L94,147 L97,147 L101,147 L105,147 L109,147 L112,147 L116,148 L120,148 L124,148 L127,148 L131,148 L135,148 L139,148 L142,147 L146,147 L150,147 L154,147 L157,146 L161,146 L165,146 L169,146 L173,146 L176,146 L180,146 L184,146 L188,146 L191,146 L195,146 L199,146 L203,146 L206,146 L210,146 L214,146 L218,146 L221,146 L225,146 L229,146 L233,146 L236,146 L240,146 L244,146 L248,146 L251,146 L255,146 L259,146 L263,146 L266,146 L270,146 L274,146 L278,146 L282,146 L285,146 L289,146 L293,146 L297,146 L300,146 L304,146 L308,146 L312,146 L315,146 L319,146 L323,146 L327,146 L330,146 L334,146 L338,146 L342,146 L345,146 L349,146 L353,146 L357,146 L360,146 L364,146 L368,146 L372,146 L375,146 L379,146 L383,146 L387,146 L390,146 L394,146 L398,146 L402,146 L406,146 L409,146 L413,146 L417,146 L421,146 L424,146 L428,146 L432,146 L436,146 L439,146 L443,146 L447,146 L451,146 L454,146 L458,146 L462,146 L466,146 L469,146 L473,146 L477,146 L481,146 L484,146 L488,146 L492,146 L496,146 L499,146 L503,146 L507,146 L511,146 L515,146 L518,147 L522,147 L526,147 L530,147 L533,148 L537,148 L541,148 L545,148 L548,148 L552,148 L556,148 L560,147 L563,147 L567,147 L571,147 L575,147 L578,147 L582,147 L586,146 L590,146 L593,146 L597,146 L601,146 L605,146 L608,146 L612,146 L616,146" fill="none" stroke="#1f4e5f" stroke-width="1.5"/>
+  <g stroke="#8a8a8a" stroke-dasharray="3 3">
+    <line x1="248" y1="34" x2="248" y2="146"/>
+    <line x1="424" y1="34" x2="424" y2="146"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="11.5" fill="#8a8a8a">
+    <text x="161" y="168" text-anchor="middle">−4π/W</text>
+    <text x="248" y="168" text-anchor="middle">−2π/W</text>
+    <text x="336" y="168" text-anchor="middle">0</text>
+    <text x="424" y="168" text-anchor="middle">+2π/W</text>
+    <text x="511" y="168" text-anchor="middle">+4π/W</text>
+    <text x="616" y="28" text-anchor="end" fill="#1f4e5f">三项 sinc 主瓣的并集 = 4π/W</text>
+  </g>
+  <text x="336" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#4a4a4a">窗的频谱 ŵ(kx)，横轴刻度是 2π/W 的倍数</text>
+</svg>
+<figcaption>Hann 窗频谱的实测形状（本机数值计算）。三个 sinc 的主瓣分别落在
+<span class="mono">[−1,1]</span>、<span class="mono">[0,2]</span>、<span class="mono">[−2,0]</span>（单位是 <span class="math">2π/W</span>），
+并集是 <span class="mono">[−2,2]</span>，也就是 <span class="math">±4π/W</span>。</figcaption>
+</figure>
+
+<p>于是「有效带宽」是 <span class="math">4π/W</span> —— <b>正好是单个 sinc 主瓣（2π/W）的两倍</b>。这就是那个因子 2 的全部来源。</p>
+<p>把 <span class="math">k<sub>x</sub> = 2k y<sub>n</sub>/R₀ = 4π y<sub>n</sub>/(λR₀)</span> 代进带宽判据：</p>
+<p class="math-block"><math display="block"><mo stretchy="false">|</mo><msub><mi>k</mi><mi>x</mi></msub><mo stretchy="false">|</mo><mo>&lt;</mo><mfrac><mrow><mn>4</mn><mi>π</mi></mrow><mi>W</mi></mfrac><mspace width="1.2em"/><mo>⟹</mo><mspace width="1.2em"/><mo stretchy="false">|</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">|</mo><mo>&lt;</mo><mfrac><mrow><mi>λ</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><mi>W</mi></mfrac><mspace width="1.2em"/><mo>⟹</mo><mspace width="1.2em"/><msub><mi>L</mi><mtext>有效</mtext></msub><mo>=</mo><mn>2</mn><mfrac><mrow><mi>λ</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><mi>W</mi></mfrac></math></p>
+
+<h2>3. 第二条路：从分辨率反推等效衍射孔径</h2>
+<p>上面是从「哪些样本有贡献」推的。换一条完全不同的路也能得到同一个答案。</p>
+<p>先标定一个有物理意义的尺子：<b>一段长 L 的 Hann 锥削合成孔径，它的方位分辨率是多少？</b>
+用项目里现成的 12 m 基线来标定（<a href="0003-parameter-chain.html">课程 0003</a> 的参数）：</p>
+<p class="math-block"><math display="block"><msub><mi>ρ</mi><mtext>Hann</mtext></msub><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>0.7197</mn><mi>λ</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><mi>L</mi></mfrac><mspace width="1.4em"/><mtext>（由 L = 12 m → ρ = 0.9599 m 标定）</mtext></math></p>
+<p>再把两叉的实测细图 <span class="math">ρ<sub>细</sub> = 0.3635W</span> 代进去，问「多大孔径才给这个分辨率」：</p>
+<p class="math-block"><math display="block"><msub><mi>L</mi><mtext>eq</mtext></msub><mo>=</mo><mfrac><mrow><mn>0.7197</mn><mi>λ</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><msub><mi>ρ</mi><mtext>细</mtext></msub></mfrac><mo>=</mo><mfrac><mrow><mn>0.7197</mn><mi>λ</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><mrow><mn>0.3635</mn><mi>W</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>1.98</mn><mi>λ</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><mi>W</mi></mfrac><mo>≈</mo><mfrac><mrow><mn>2</mn><mi>λ</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><mi>W</mi></mfrac></math></p>
+<div class="key"><span class="label">两条路合流</span>
+路一（频谱带宽）给 <span class="math">2λR/W</span>；路二（分辨率反推）给 <span class="math">1.98λR/W</span>。
+<b>相差 1%，两条独立的路给出同一个答案</b> —— 这比单独一条路可信得多。</div>
+
+<h2>4. 数值表</h2>
+<table>
+  <tr><th>W</th><th class="num">细图 0.3635W</th><th class="num">L<sub>eq</sub>（路二）</th><th class="num">2λR/W（路一）</th><th class="num">是 12 m 基线的</th></tr>
+  <tr><td class="mono">0.5 m</td><td class="num">0.1817 m</td><td class="num">63.4 m</td><td class="num">64.0 m</td><td class="num">5.28 ×</td></tr>
+  <tr><td class="mono">1.0 m</td><td class="num">0.3635 m</td><td class="num">31.7 m</td><td class="num">32.0 m</td><td class="num">2.64 ×</td></tr>
+  <tr><td class="mono">2.0 m</td><td class="num">0.7270 m</td><td class="num">15.8 m</td><td class="num">16.0 m</td><td class="num">1.32 ×</td></tr>
+  <tr><td class="mono">4.0 m</td><td class="num">1.4540 m</td><td class="num">7.9 m</td><td class="num">8.0 m</td><td class="num">0.66 ×</td></tr>
+</table>
+<div class="warn"><span class="label">这就是「反直觉」的答案</span>
+报告里说「两叉 W = 1 m 比 12 m 基线好 5.5 倍」看起来违背直觉 ——
+一个「压缩」方案不该越压越好。<br>
+真相是：<b>两叉从来没在 W = 1 m 这么大的孔径上成像，它在 32 m 的孔径上成像。</b>
+「W 变小」等于「等效孔径变长」，两者是<b>反比</b>的。<br>
+所以那个 5.5 倍是<b>大孔径打小孔径</b>，不是压缩算法带来的。</div>
+
+<h2>5. 必须分清的一个巧合</h2>
+<p>项目里还有一个量也正好是 32 m 左右，很容易混起来：<b>「等数据基线」的长度</b>
+<span class="math">L<sub>B</sub> = N<sub>st</sub>·d<sub>y</sub></span>（存下多少点 × 原始间隔）。</p>
+<table>
+  <tr><th>W</th><th class="num">下传点数 N<sub>st</sub></th><th class="num">L<sub>B</sub> = N<sub>st</sub>·d<sub>y</sub></th><th class="num">L<sub>eq</sub> = 2λR/W</th><th class="num">两者之比</th></tr>
+  <tr><td class="mono">0.5 m</td><td class="num">4228</td><td class="num">66.06 m</td><td class="num">64.02 m</td><td class="num">1.032</td></tr>
+  <tr><td class="mono">1.0 m</td><td class="num">2112</td><td class="num">33.00 m</td><td class="num">32.01 m</td><td class="num">1.031</td></tr>
+  <tr><td class="mono">2.0 m</td><td class="num">1054</td><td class="num">16.47 m</td><td class="num">16.00 m</td><td class="num">1.029</td></tr>
+  <tr><td class="mono">4.0 m</td><td class="num">525</td><td class="num">8.20 m</td><td class="num">8.00 m</td><td class="num">1.025</td></tr>
+</table>
+<div class="coinc">
+  <div>
+    <div class="k">量一 · L<sub>eq</sub></div>
+    <div class="v">等效衍射孔径</div>
+    <p>由「细图有多窄」反推的。<b>物理含义是分辨率。</b>与存了多少数据无关。</p>
+  </div>
+  <div>
+    <div class="k">量二 · L<sub>B</sub></div>
+    <div class="v">等数据基线长度</div>
+    <p>由「存了多少个点」算的。<b>物理含义是数据量。</b>是口径 B 那个对照实验的自变量。</p>
+  </div>
+</div>
+<p>它们相差 2.5%~3.2%，是因为本项目取了 <span class="math">Δ = W/4</span>，而且
+<span class="math">L<sub>illum</sub>·d<sub>y</sub> = 8.265</span> 恰好接近 <span class="math">2λR/4 = 8.003</span> —— <b>一个参数巧合</b>。</p>
+<div class="warn"><span class="label">怎么用它</span>
+如果换一组参数（比如 <span class="math">Δ = W/2</span>），这个巧合立刻消失，两者会差一倍。
+<b>所以不要把 <span class="math">2λR/W</span> 当成「存了多少数据」的同义语。</b>
+前者的定义是分辨率，后者的定义是数据量 —— 它们只是数值上碰巧靠近。</div>
+
+<h2>6. 自己动手</h2>
+<div class="widget" data-widget="aperture-calc"></div>
+<p>把 W 从 0.5 拉到 4 m：看 <span class="math">L<sub>eq</sub></span> 与 <span class="math">2λR/W</span> 两条路始终只差 1%，
+而「是 12 m 基线的几倍」从 5.3 倍一路掉到 0.66 倍 —— <b>W = 4 m 时两叉的等效孔径反而比基线小</b>，
+难怪那一档的细图（1.40 m）不满足 1 m 指标。</p>
+
+<h2>7. 练一练</h2>
+<div class="quiz" data-quiz>
+  <div class="q" data-answer="3" data-why="丢掉二次项 e^{−ik u²/R₀} 的最大相位正是 πW²/(2R₀λ)，也就是菲涅尔残差 Φ。">
+    <p>1. 第 3 步丢掉的那一项，最大相位等于什么？</p>
+    <button class="opt">方位波束宽度 θ<sub>az</sub></button>
+    <button class="opt">非聚焦孔径 L<sub>e</sub></button>
+    <button class="opt">菲涅尔残差 Φ</button>
+    <div class="fb"></div>
+  </div>
+  <div class="q" data-answer="2" data-why="Hann 频谱是三个 sinc，主瓣并集为 ±4π/W，是单个主瓣 2π/W 的两倍 —— 因子 2 就来自这里。">
+    <p>2. 等效孔径里的因子 2 从哪来？</p>
+    <button class="opt">收发双程各贡献一次</button>
+    <button class="opt">三个 sinc 主瓣的并集</button>
+    <button class="opt">Hann 窗的直流增益</button>
+    <div class="fb"></div>
+  </div>
+  <div class="q" data-answer="1" data-why="W 与等效孔径成反比：W 变小，等效孔径变长，细图更细。所以「越压越好」是小孔径错觉。">
+    <p>3. W 变小的时候，等效孔径怎么变？</p>
+    <button class="opt">变长，与 W 成反比</button>
+    <button class="opt">变短，与 W 成正比</button>
+    <button class="opt">不变，与 W 无关</button>
+    <div class="fb"></div>
+  </div>
+</div>
+
+<h2>8. 读原文</h2>
+<p>主源：<a href="https://ntrs.nasa.gov/citations/20110014901">NASA/JPL, <em>Single-Chip FPGA Azimuth Pre-Filter for SAR</em></a>。
+它把机上滤波直接实现为<b>多普勒滤波器组</b>，与本课第 1 步的式子同源。
+速查：<a href="../reference/metrics-cheatsheet.html">全部指标口径速查</a>。</p>
+
+<div class="ask-teacher">
+<strong>我是你的老师。</strong> 想追问就问：为什么丢掉的二次项就是 <span class="math">Φ</span>、
+三个 sinc 的并集为什么是 <span class="math">±4π/W</span>、
+为什么两条路只差 1%、或者「等效孔径」这个词到底该不该用。
+</div>
+
+<div class="lesson-footer">
+课程 0005 · 下一课：<a href="0006-aliasing-swath.html">0006 · λR/(4Δ)：抽取的硬边界</a>
+<br>工作区：<code>docs/teach/</code> · 术语以仓库根 <code>GLOSSARY.md</code> 为准。
+</div>
+
+<script src="../assets/lesson-widgets.js"></script>
+<script src="../assets/metric-widgets.js"></script>
+</body>
+</html>

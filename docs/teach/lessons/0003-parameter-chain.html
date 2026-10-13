@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课程 0003 · 参数链：那些数字从哪来</title>
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+  .in-out{display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--rule);
+          border-radius:6px; background:#fff; margin:1.4rem 0}
+  .in-out > div{padding:14px 18px}
+  .in-out > div + div{border-left:1px solid var(--rule)}
+  .in-out .k{font-family:system-ui,sans-serif; font-size:.72rem; letter-spacing:.1em;
+             text-transform:uppercase; color:var(--ink-faint); margin-bottom:.4rem}
+  .in-out ol{margin:0; padding-left:1.2rem; font-size:.92rem}
+  .in-out li{margin:.28rem 0}
+  @media(max-width:620px){ .in-out{grid-template-columns:1fr} .in-out > div + div{border-left:none; border-top:1px solid var(--rule)} }
+</style>
+</head>
+<body>
+
+<div class="lesson-meta">课程 0003 · 约 8 分钟 · 前置：<a href="0002-window-vs-step.html">课程 0002</a></div>
+<h1>参数链：那些数字从哪来</h1>
+<p class="lede">show-me 报告里到处是 λ = 3.2029 mm、R₀ = 4997.003 m、L<sub>e</sub> = 4.0006 m、
+驻留 528.97 m / 33855 快照。它们<b>不是测出来的，是从六个输入算出来的</b>。
+这一节把这条链走一遍。走完你会发现一处<b>看起来矛盾的数字</b>——它有完整来历。</p>
+
+<h2>0. 这节课换来的东西</h2>
+<p>给定六个输入，你能自己推出八个量，并且知道每一个量管什么：</p>
+<div class="in-out">
+  <div>
+    <div class="k">六个输入（五个方案给定 + 一个仿真自定）</div>
+    <ol class="mono">
+      <li>f<sub>c</sub> = 93.6 GHz</li>
+      <li>H<sub>p</sub> = 5000 m</li>
+      <li>v<sub>a</sub> = 41.6666667 m/s</li>
+      <li>f<sub>PRF</sub> = 66 kHz</li>
+      <li>N<sub>slot</sub> = 24</li>
+      <li>d<sub>y</sub> = 15.625 mm <span class="sub">（仿真自定，见 §3）</span></li>
+    </ol>
+  </div>
+  <div>
+    <div class="k">八个量（推出来的）</div>
+    <ol>
+      <li><b>λ</b> —— 波长，一切相位的尺子</li>
+      <li><b>f<sub>snap</sub></b> —— 方位快照率</li>
+      <li><b>θ<sub>az</sub></b> —— 方位波束宽度</li>
+      <li><b>D<sub>az</sub></b> —— 等效虚拟口径</li>
+      <li><b>L<sub>illum</sub></b> —— 沿航迹照射区长度</li>
+      <li><b>N<sub>illum</sub></b> —— 全驻留快照数</li>
+      <li><b>R₀</b> —— 零多普勒斜距</li>
+      <li><b>L<sub>e</sub></b> —— 非聚焦有效孔径</li>
+    </ol>
+  </div>
+</div>
+
+<h2>1. 这条链的样子</h2>
+<figure>
+<svg viewBox="0 0 660 270" role="img" aria-label="参数推导链">
+  <defs><marker id="pa" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+    <path d="M0,0 L6,3 L0,6 z" fill="#8a8a8a"/></marker></defs>
+  <g font-family="system-ui,sans-serif" font-size="12">
+    <rect x="14" y="18" width="120" height="34" rx="5" fill="#f4f1ea" stroke="#d8d4cc"/>
+    <text x="74" y="40" text-anchor="middle" fill="#1a1a1a">f_c, H_p, v_a</text>
+    <rect x="14" y="72" width="120" height="34" rx="5" fill="#f4f1ea" stroke="#d8d4cc"/>
+    <text x="74" y="94" text-anchor="middle" fill="#1a1a1a">f_PRF, N_slot</text>
+    <rect x="14" y="126" width="120" height="34" rx="5" fill="#f4f1ea" stroke="#d8d4cc"/>
+    <text x="74" y="148" text-anchor="middle" fill="#1a1a1a">d_y</text>
+    <rect x="14" y="196" width="120" height="34" rx="5" fill="#f4f1ea" stroke="#d8d4cc"/>
+    <text x="74" y="218" text-anchor="middle" fill="#1a1a1a">x_t, z_t</text>
+
+    <rect x="200" y="18" width="130" height="34" rx="5" fill="#fff" stroke="#1f4e5f" stroke-width="1.5"/>
+    <text x="265" y="40" text-anchor="middle" fill="#1f4e5f">λ = c / f_c</text>
+    <rect x="200" y="72" width="130" height="34" rx="5" fill="#fff" stroke="#1f4e5f" stroke-width="1.5"/>
+    <text x="265" y="94" text-anchor="middle" fill="#1f4e5f">f_snap = f_PRF / N</text>
+    <rect x="396" y="18" width="150" height="34" rx="5" fill="#fff" stroke="#7a2f22"/>
+    <text x="471" y="40" text-anchor="middle" fill="#7a2f22">θ_az = λ f_snap / 2v_a</text>
+    <rect x="396" y="72" width="150" height="34" rx="5" fill="#fff" stroke="#7a2f22"/>
+    <text x="471" y="94" text-anchor="middle" fill="#7a2f22">L_illum = 2H tan(θ/2)</text>
+    <rect x="396" y="126" width="150" height="34" rx="5" fill="#fff" stroke="#7a2f22"/>
+    <text x="471" y="148" text-anchor="middle" fill="#7a2f22">N_illum</text>
+    <rect x="396" y="196" width="150" height="34" rx="5" fill="#fff" stroke="#7a2f22"/>
+    <text x="471" y="218" text-anchor="middle" fill="#7a2f22">R₀ → L_e = √(R₀λ)</text>
+
+    <line x1="134" y1="35" x2="196" y2="35" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#pa)"/>
+    <line x1="134" y1="89" x2="196" y2="89" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#pa)"/>
+    <line x1="330" y1="35" x2="392" y2="35" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#pa)"/>
+    <line x1="330" y1="89" x2="358" y2="89" stroke="#8a8a8a" stroke-width="1.2"/>
+    <line x1="358" y1="89" x2="358" y2="35" stroke="#8a8a8a" stroke-width="1.2"/>
+    <line x1="358" y1="35" x2="392" y2="35" stroke="#8a8a8a" stroke-width="1.2"/>
+    <line x1="471" y1="52" x2="471" y2="68" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#pa)"/>
+    <line x1="134" y1="143" x2="330" y2="143" stroke="#8a8a8a" stroke-width="1.2"/>
+    <line x1="330" y1="143" x2="330" y2="89" stroke="#8a8a8a" stroke-width="1.2"/>
+    <line x1="471" y1="106" x2="471" y2="122" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#pa)"/>
+    <line x1="134" y1="213" x2="392" y2="213" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#pa)"/>
+  </g>
+</svg>
+<figcaption>六个输入 → 八个量。红线那一段（θ<sub>az</sub> 那条分支）是整条链的枢纽：波束宽度同时决定了照射区长度与驻留点数。</figcaption>
+</figure>
+
+<h2>2. 逐步算一遍</h2>
+
+<h3>第 1 步 · 波长</h3>
+<p class="math-block"><math display="block"><mi>λ</mi><mo>=</mo><mfrac><mi>c</mi><msub><mi>f</mi><mi>c</mi></msub></mfrac><mo>=</mo><mfrac><mn>299792458</mn><mrow><mn>93.6</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup></mrow></mfrac><mo>=</mo><mn>3.202910</mn><mtext>&#160;mm</mtext></math></p>
+<p>这是整份报告里所有相位的尺子。<b>λ = 3.2 mm</b> 意味着：只要两路回波的路差差到 1.6 mm（λ/2），相位就差 π。</p>
+
+<h3>第 2 步 · 方位快照率</h3>
+<p class="math-block"><math display="block"><msub><mi>f</mi><mtext>snap</mtext></msub><mo>=</mo><mfrac><msub><mi>f</mi><mtext>PRF</mtext></msub><msub><mi>N</mi><mtext>slot</mtext></msub></mfrac><mo>=</mo><mfrac><mn>66000</mn><mn>24</mn></mfrac><mo>=</mo><mn>2750</mn><mtext>&#160;Hz</mtext></math></p>
+<p>硬件每秒发 66000 个脉冲。用 24 个 TDMA 时隙轮发，<b>同一个通道每秒只拿到 2750 个快照</b>。
+这是后面所有「沿航迹采样」的根。</p>
+
+<h3>第 3 步 · 方位波束宽度（枢纽）</h3>
+<p class="math-block"><math display="block"><msub><mi>θ</mi><mtext>az</mtext></msub><mo>=</mo><mfrac><mrow><mi>λ</mi><msub><mi>f</mi><mtext>snap</mtext></msub></mrow><mrow><mn>2</mn><msub><mi>v</mi><mi>a</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>0.0032029</mn><mo>×</mo><mn>2750</mn></mrow><mrow><mn>2</mn><mo>×</mo><mn>41.6667</mn></mrow></mfrac><mo>=</mo><mn>0.1056961</mn><mtext>&#160;rad</mtext><mo>=</mo><mn>6.056</mn><mo>°</mo></math></p>
+<div class="key"><span class="label">这一步的形状为什么长这样</span>
+多普勒频率是 <span class="math">f<sub>d</sub> = 2v<sub>a</sub>sinθ / λ</span>。方位采样率是 <span class="math">f<sub>snap</sub></span>。
+把「采样率的一半」当作波束边缘（即 Nyquist 频率），反解出 <span class="math">θ<sub>az</sub></span> ——
+<b>也就是说：这个波束宽度是被「采样率」定义的，不是被天线尺寸定义的。</b>
+反过来推出等效虚拟口径：<span class="math">D<sub>az</sub> = 0.886λ/θ<sub>az</sub> = 26.85 mm</span>。</div>
+
+<h3>第 4 步 · 照射区长度与驻留点数</h3>
+<p class="math-block"><math display="block"><msub><mi>L</mi><mtext>illum</mtext></msub><mo>=</mo><mn>2</mn><msub><mi>H</mi><mi>p</mi></msub><mi>tan</mi><mo stretchy="false">(</mo><msub><mi>θ</mi><mtext>az</mtext></msub><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mo>×</mo><mn>5000</mn><mo>×</mo><mn>0.0528973</mn><mo>=</mo><mn>528.973</mn><mtext>&#160;m</mtext></math></p>
+<p class="math-block"><math display="block"><msub><mi>N</mi><mtext>illum</mtext></msub><mo>=</mo><mn>2</mn><mo>⌊</mo><mfrac><msub><mi>L</mi><mtext>illum</mtext></msub><mrow><mn>2</mn><msub><mi>d</mi><mi>y</mi></msub></mrow></mfrac><mo>⌋</mo><mo>+</mo><mn>1</mn><mo>=</mo><mn>2</mn><mo>⌊</mo><mn>16927.13</mn><mo>⌋</mo><mo>+</mo><mn>1</mn><mo>=</mo><mn>33855</mn></math></p>
+<p>波束宽 6.06°，在 5 km 高度上打出 <b>529 m</b> 的足迹；平台以 15.625 mm 采一格，于是<b>一个点目标的完整驻留是 33855 个快照</b>。
+这就是报告里 <span class="mono">33855</span> 的来源。</p>
+
+<h3>第 5 步 · 零多普勒斜距与非聚焦孔径</h3>
+<p class="math-block"><math display="block"><msub><mi>R</mi><mn>0</mn></msub><mo>=</mo><msqrt><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></msqrt><mo>=</mo><msqrt><mrow><msup><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>5.0</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mn>4997</mn><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mn>4997.0025</mn><mtext>&#160;m</mtext></math></p>
+<p class="math-block"><math display="block"><msub><mi>L</mi><mi>e</mi></msub><mo>=</mo><msqrt><mrow><msub><mi>R</mi><mn>0</mn></msub><mi>λ</mi></mrow></msqrt><mo>=</mo><msqrt><mrow><mn>4997.0025</mn><mo>×</mo><mn>0.00320291</mn></mrow></msqrt><mo>=</mo><mn>4.0006</mn><mtext>&#160;m</mtext></math></p>
+<p><span class="math">L<sub>e</sub></span> 的来历见 <a href="0001-two-phase-residuals.html">课程 0001</a>：
+它是「窗内双程相位残差不超过 π/2」反解出的最长求和窗。它是整份报告里<b>反复出现的那个 4 m</b>。</p>
+
+<h2>3. d<sub>y</sub> 的来历（一处看起来矛盾的数字）</h2>
+<div class="warn"><span class="label">看起来矛盾</span>
+沿航迹采样间隔本应等于 <span class="math">v<sub>a</sub> / f<sub>snap</sub></span>：<br>
+<span class="math">(125/3) / 2750 = 1/66 m = 15.1515 mm</span>。但仿真里<b>钉死</b> <span class="mono">d<sub>y</sub> = 15.625 mm = 1/64 m</span>。<br>
+两者之比恰好 <span class="math">66/64 = 33/32 = 1.03125</span>，即 <b>+3.125%</b>。
+反推隐含速度是 <span class="math">15.625 mm × 2750 Hz = 42.96875 m/s</span>，不是 41.667 m/s。</div>
+
+<p><b>这不是错误，也不是舍入。</b>它是上一代设计留下的常量，而且旧的仿真报告里两处白纸黑字记录了这次变更：</p>
+
+<table>
+  <tr><th>步</th><th>事件</th><th>数值</th></tr>
+  <tr><td>①</td><td>原始设计：10 m 孔径 / 641 个方位样本</td><td class="mono">d<sub>y</sub> = 10 m / 640 = 15.625 mm</td></tr>
+  <tr><td>②</td><td>问题：10 m 孔径实测 −3 dB = <b>1.140 m</b>，超出 1 m 指标</td><td class="mono">不达标</td></tr>
+  <tr><td>③</td><td>临界孔径 11.4 m 实测恰为 <b>1.000 m</b>——「正好压线，不满足<b>优于</b> 1 m」，不取</td><td class="mono">11.4 m ✗</td></tr>
+  <tr><td>④</td><td>落地 12.0 m，理由原文：「<b>它是 15.625 mm 采样间隔的整数倍</b>（N<sub>s</sub> = 769），保持与原设计完全相同的慢时间密度」</td><td class="mono">12 m / 768 + 1 = 769</td></tr>
+</table>
+
+<p>关键在于<b>第 ④ 步的方向</b>：孔径加长时，没有去重算采样间隔，
+而是<b>反过来用 <span class="math">d<sub>y</sub></span> 去定点数</b>。
+于是 <span class="math">d<sub>y</sub></span> 从「一个采样约定」升格成了「设计常量」，物理精确值 <span class="math">1/66 m</span> 被搁置。</p>
+
+<div class="note"><span class="label">出处（可核对）</span>
+<b>①</b> <code>output/仿真报告/simulation_report/仿真报告.html</code> §3.1 参数表 <span class="mono">N<sub>s</sub></span> 行：
+「= 12.0 m/15.625 mm + 1，<b>与原 10 m/641 点同一采样间隔</b>」。<br>
+<b>②</b> 同文件变更记录：「已落地：L<sub>sar</sub> 10 → 12.0 m、<b>N<sub>s</sub> 641 → 769</b>」。<br>
+<b>③</b> <code>output/仿真报告/w三维成像_仿真报告.md</code>：「取 15.625 mm（=1/64 m）……<b>与原始设计（10 m/641 点）保持同一时间密度</b>」。<br>
+<b>④</b> <code>docs/三维成像仿真说明.md</code>——另一个角度：「为使点目标例程可在<b>普通计算机上快速运行</b>，
+只处理 12 m 局部孔径、769 个等间隔样本，而<b>不是生成全部 66 kHz 脉冲</b>（12 m 驻留下应有 19008 个）」。
+</div>
+
+<h3>它影响什么、不影响什么</h3>
+<table>
+  <tr><th>量</th><th class="num">d<sub>y</sub> = 1/64 m（现状）</th><th class="num">d<sub>y</sub> = 1/66 m（精确）</th><th class="num">差</th></tr>
+  <tr><td class="mono">L<sub>illum</sub></td><td class="num">528.973 m</td><td class="num">528.973 m</td><td class="num">0 ✓</td></tr>
+  <tr><td class="mono">N<sub>illum</sub></td><td class="num">33855</td><td class="num">34913</td><td class="num">+3.1%</td></tr>
+  <tr><td class="mono">L<sub>B</sub> = N<sub>st</sub>·d<sub>y</sub></td><td class="num">33.05 m</td><td class="num">33.05 m</td><td class="num">0 ✓</td></tr>
+  <tr class="total"><td>压缩比</td><td class="num">16.0 ×</td><td class="num">真值 16.5 ×</td><td class="num">≤ +6%</td></tr>
+</table>
+
+<p><b>为什么 L<sub>illum</sub> 和 L<sub>B</sub> 不受影响</b>：<span class="math">L<sub>illum</sub></span> 由 <span class="math">θ<sub>az</sub></span> 决定（第 4 步），
+与采样间隔无关；<span class="math">L<sub>B</sub> ≈ L<sub>illum</sub>/n<sub>stp</sub></span>，<span class="math">d<sub>y</sub></span> 在分子分母里自动消掉。</p>
+
+<p><b>为什么压缩比是「跳档」而不是「差 3%」</b>：代码里 <span class="mono">n_stp = round(Δ/d<sub>y</sub>)</span> 是<b>整数抽取</b>，
+所以压缩比恒等于这个整数。真值 <span class="math">Δ/d<sub>y</sub></span> 是 16.0（现状）或 <b>16.5</b>（精确）——
+16.5 在两套舍入约定下落到 16 或 17。<b>所以报告写的 16.0× 最多低估 3~6%，而且是偏保守的一侧。</b></p>
+
+<div class="key"><span class="label">为什么可以不动它</span>
+两叉架构的全部结论与 <span class="math">d<sub>y</sub></span> <b>无关</b>：<br>
+孔径 12 m（显式给定）· 细图 <span class="math">0.3635W</span> · 等效孔径 <span class="math">2λR/W</span> ·
+相位残差 <span class="math">πW²/(2Rλ)</span> · 幅宽 <span class="math">±λR/(4Δ)</span><br>
+口径 A/B 的偏差（≤3.8%）也不受影响：两边用同一个 <span class="math">d<sub>y</sub></span>，
+3% 是<b>共模</b>，做差时自动消掉。<br><br>
+而文档当时已经声明了修复路径：「进入实测数据阶段时，<b>应使用导航数据中的真实脉冲位置替代该等间隔位置</b>」。</div>
+
+<div class="ask-teacher" style="margin-top:1.6rem">
+<strong>要记住的一点</strong>：这不是「有个数算错了」，而是<b>「方案输入」与「仿真自定」的分界</b>。
+<span class="mono">d<sub>y</sub></span>、<span class="mono">L<sub>sar</sub> = 12 m</span>、<span class="mono">SNR = 30 dB</span> 都是仿真自定；
+<span class="mono">f<sub>c</sub></span>、<span class="mono">H<sub>p</sub></span>、<span class="mono">v<sub>a</sub></span>、<span class="mono">f<sub>PRF</sub></span>、<span class="mono">N<sub>slot</sub></span> 是方案给定。
+<b>报告里每一个数字，都要能说出它属于哪一类。</b></div>
+
+<h2>4. 自己动手</h2>
+<div class="widget" data-widget="param-chain"></div>
+<p>把 <span class="math">f<sub>c</sub></span> 从 93.6 拉到 35 GHz，看 λ 与 <span class="math">L<sub>e</sub></span> 怎么变
+（<span class="math">L<sub>e</sub> ∝ √λ</span>，所以变慢）；再把 <span class="math">N<sub>slot</sub></span> 从 24 拉到 48，
+看 <span class="math">θ<sub>az</sub></span> 减半、<span class="math">L<sub>illum</sub></span> 跟着减半、
+<span class="math">N<sub>illum</sub></span> 也减半 —— 这条链是<b>串起来的</b>，动一个全动。</p>
+
+<h2>5. 这八个量分别管什么（后续课程的目录）</h2>
+<table>
+  <tr><th>量</th><th>值</th><th>管什么</th><th>在哪一课</th></tr>
+  <tr><td class="mono">λ</td><td class="mono">3.2029 mm</td><td>相位的尺子</td><td><a href="0001-two-phase-residuals.html">0001</a></td></tr>
+  <tr><td class="mono">R₀</td><td class="mono">4997.003 m</td><td>球面波曲率</td><td><a href="0001-two-phase-residuals.html">0001</a></td></tr>
+  <tr><td class="mono">L<sub>e</sub></td><td class="mono">4.0006 m</td><td>最长求和窗 / 粗图下限</td><td><a href="0002-window-vs-step.html">0002</a></td></tr>
+  <tr><td class="mono">N<sub>illum</sub></td><td class="mono">33855</td><td>数据量的分母</td><td><a href="0008-three-baselines.html">0008</a></td></tr>
+  <tr><td class="mono">d<sub>y</sub></td><td class="mono">15.625 mm</td><td>压缩比的分母</td><td><a href="0006-aliasing-swath.html">0006</a></td></tr>
+  <tr><td class="mono">W</td><td class="mono">0.5–4 m</td><td>相位与细图</td><td><a href="0002-window-vs-step.html">0002</a> / <a href="0004-window-width-03635.html">0004</a></td></tr>
+  <tr><td class="mono">Δ</td><td class="mono">W/4</td><td>压缩与抗混叠</td><td><a href="0006-aliasing-swath.html">0006</a></td></tr>
+</table>
+
+<h2>6. 练一练</h2>
+<div class="quiz" data-quiz>
+  <div class="q" data-answer="2" data-why="θ_az = λ f_snap/(2v_a)，它由采样率 f_snap 定义；L_illum = 2H tan(θ_az/2) 再把它变成地面足迹。">
+    <p>1. 决定「照射区有多长」的中间量是哪一个？</p>
+    <button class="opt">波长 λ</button>
+    <button class="opt">方位波束宽度 θ<sub>az</sub></button>
+    <button class="opt">非聚焦孔径 L<sub>e</sub></button>
+    <div class="fb"></div>
+  </div>
+  <div class="q" data-answer="3" data-why="N_illum = 2⌊L_illum/(2d_y)⌋+1，驻留长度除以采样间隔，与 f_PRF 无关。">
+    <p>2. 33855 这个数由哪两个量决定？</p>
+    <button class="opt">f<sub>PRF</sub> 与 N<sub>slot</sub></button>
+    <button class="opt">λ 与 R₀</button>
+    <button class="opt">L<sub>illum</sub> 与 d<sub>y</sub></button>
+    <div class="fb"></div>
+  </div>
+  <div class="q" data-answer="1" data-why="L_e = √(R₀λ)，它由「窗内双程相位 ≤ π/2」反解得到，是本项目反复出现的 4 m。">
+    <p>3. L<sub>e</sub> = 4.0006 m 是怎么来的？</p>
+    <button class="opt">由 Φ ≤ π/2 反解</button>
+    <button class="opt">由 0.886λ/θ 算出</button>
+    <button class="opt">由 d<sub>y</sub> 乘以 N<sub>illum</sub></button>
+    <div class="fb"></div>
+  </div>
+</div>
+
+<h2>7. 读原文</h2>
+<p>主源：<a href="../../2026-10-09组会/MinerU_markdown_合成孔径雷达成像-4.7.2 合成孔径.md">《合成孔径雷达成像——算法与实现》§4.7.2</a>。
+它从信号处理角度定义合成孔径长度与波束宽度，正是本课第 3 步的口径来源。
+速查：<a href="../reference/metrics-cheatsheet.html">全部指标口径速查</a>。</p>
+
+<div class="ask-teacher">
+<strong>我是你的老师。</strong> 想追问就问：为什么 <span class="math">f<sub>d</sub> = 2v sinθ/λ</span>、
+为什么把采样率的一半当作波束边缘、<span class="math">L<sub>e</sub></span> 的 π/2 是怎么来的、
+或者 <span class="math">d<sub>y</sub></span> 那 3% 到底会不会影响结论。
+</div>
+
+<div class="lesson-footer">
+课程 0003 · 下一课：<a href="0004-window-width-03635.html">0004 · 0.3635：细图为什么等于窗本身</a>
+<br>工作区：<code>docs/teach/</code> · 术语以仓库根 <code>GLOSSARY.md</code> 为准。
+</div>
+
+<script src="../assets/lesson-widgets.js"></script>
+<script src="../assets/metric-widgets.js"></script>
+</body>
+</html>

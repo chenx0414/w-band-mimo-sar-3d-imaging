@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课程 0006 · λR/(4Δ)：抽取的硬边界</title>
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+  .two-alias{display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--rule);
+             border-radius:6px; background:#fff; margin:1.4rem 0}
+  .two-alias > div{padding:14px 18px}
+  .two-alias > div + div{border-left:1px solid var(--rule)}
+  .two-alias .k{font-family:system-ui,sans-serif; font-size:.72rem; letter-spacing:.1em;
+                text-transform:uppercase; color:var(--ink-faint); margin-bottom:.4rem}
+  .two-alias .v{font-size:1rem; font-weight:600; margin-bottom:.4rem}
+  .two-alias .v.hard{color:var(--accent)}
+  .two-alias .v.soft{color:var(--accent2)}
+  .two-alias p{margin:.3rem 0; font-size:.9rem; color:var(--ink-soft)}
+  @media(max-width:620px){ .two-alias{grid-template-columns:1fr} .two-alias > div + div{border-left:none; border-top:1px solid var(--rule)} }
+</style>
+</head>
+<body>
+
+<div class="lesson-meta">课程 0006 · 约 10 分钟 · 前置：<a href="0003-parameter-chain.html">课程 0003</a>、<a href="0005-effective-aperture.html">0005</a></div>
+<h1>λR/(4Δ)：抽取的硬边界</h1>
+<p class="lede">报告里 Δ = 0.25 m 给出「幅宽 ±16 m」。这是一个<b>硬边界</b> ——
+与滤波器好坏无关，与窗型无关。目标一旦偏出去，就折成一个<b>与主瓣等高的镜像</b>。</p>
+
+<h2>0. 这节课换来的东西</h2>
+<ol>
+  <li>你能推出幅宽 <span class="math">|y| &lt; λR/(4Δ)</span>，并说清它为什么与滤波器无关。</li>
+  <li>你能把<b>两种完全不同的混叠</b>分开：镜折叠（本课）与高频折返（抗混叠）。</li>
+  <li>你能说清「W ≥ 2Δ」与「W ≳ 4Δ」两个版本的区别，以及报告为什么用后者。</li>
+</ol>
+
+<h2>1. 推导：用第 0005 课的那根轴</h2>
+<p><a href="0005-effective-aperture.html">课程 0005</a> 已经建立了这个一一对应：</p>
+<p class="math-block"><math display="block"><msub><mi>k</mi><mi>x</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>k</mi><msub><mi>y</mi><mi>n</mi></msub></mrow><msub><mi>R</mi><mn>0</mn></msub></mfrac><mspace width="1.4em"/><mtext>，</mtext><mspace width="0.8em"/><mi>k</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>λ</mi></mfrac></math></p>
+<p>现在「抽取」做的事是：<b>把位置 <span class="math">y<sub>n</sub></span> 按间隔 Δ 采样</b>。
+代进上式，<b>多普勒波数轴也跟着按 <span class="math">Δk<sub>x</sub> = 2kΔ/R₀</span> 采样</b>。</p>
+<p>地面细支路做的事是<b>逆变换</b>：从 <span class="math">k<sub>x</sub></span> 轴回到像域 <span class="math">y<sub>t</sub></span>。
+采样间隔为 <span class="math">Δk<sub>x</sub></span> 的频谱，逆变换后得到的不是一条，而是<b>周期性重复</b>的像：</p>
+<p class="math-block"><math display="block"><mi>Y</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mrow><mi>Δ</mi><msub><mi>k</mi><mi>x</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><mrow><mn>2</mn><mi>k</mi><mi>Δ</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>λ</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><mrow><mn>2</mn><mi>Δ</mi></mrow></mfrac></math></p>
+<p>像以 <span class="math">Y</span> 为周期重复。无歧义的那一段是它的一半：</p>
+<p class="math-block"><math display="block"><mo stretchy="false">|</mo><mi>y</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mfrac><mi>Y</mi><mn>2</mn></mfrac><mo>=</mo><mfrac><mrow><mi>λ</mi><msub><mi>R</mi><mn>0</mn></msub></mrow><mrow><mn>4</mn><mi>Δ</mi></mrow></mfrac></math></p>
+
+<div class="key"><span class="label">这个边界的性质</span>
+整个推导里<b>只用到了 Δ、λ、R₀</b> —— 没有出现 W，也没有出现任何窗型或滤波器参数。<br>
+<b>所以它是几何/采样决定的硬边界，不是设计选择。</b>换 Hann 窗、加 Blackman 窗、把滤波器做得再好，
+都无法把 ±λR/(4Δ) 往外推一米。<br><br>
+要放宽幅宽，只有两条路：<b>减小 Δ</b>（代价是数据量）或者<b>换到二维处理</b>（见下一课之后的讨论）。</div>
+
+<h2>2. 两种混叠，别混起来</h2>
+<p>报告里「混叠」这个词出现在两个地方，指的是<b>两件完全不同的事</b>：</p>
+<div class="two-alias">
+  <div>
+    <div class="k">本课 · 镜折叠</div>
+    <div class="v hard">目标折成等高镜像</div>
+    <p>触发条件：<span class="math">|y| &gt; λR/(4Δ)</span></p>
+    <p>谁折了：<b>目标本身</b>。它在幅宽之外，像域上周期重复，跑到了别的格子上。</p>
+    <p>与滤波器：<b>无关</b>。硬边界。</p>
+    <p>报告位置：§06 幅宽 / 图 7 左。</p>
+  </div>
+  <div>
+    <div class="k">抗混叠 · 高频折返</div>
+    <div class="v soft">旁瓣抬升、冒假目标</div>
+    <p>触发条件：<span class="math">W &lt; 2Δ</span>（详见下节）</p>
+    <p>谁折了：<b>回波里超出 Nyquist 的高频成分</b>。抽取前没被窗压住，折回带内。</p>
+    <p>与滤波器：<b>有关</b>。换窗型、加长窗都能改善。</p>
+    <p>报告位置：§07 旁瓣 / 图 7 右。</p>
+  </div>
+</div>
+<div class="warn"><span class="label">为什么会混</span>
+两者都来自「抽取到间隔 Δ」这一步，但一个是<b>空间采样的周期性</b>（像域重复），
+一个是<b>信号带宽超过 Nyquist</b>（频谱折返）。<br>
+判断方法：<b>看症状</b>。症状是「远处出现一个跟主瓣一样高的鬼影」→ 镜折叠，改 Δ；
+症状是「主瓣周围旁瓣整体抬高、冒出一片小假目标」→ 高频折返，改 W 或窗型。</div>
+
+<h2>3. 「W ≥ 2Δ」还是「W ≳ 4Δ」？</h2>
+<p>抗混叠的要求来自第 0005 课那张频谱图。<b>看你打算把带宽算到哪儿</b>：</p>
+<table>
+  <tr><th>口径</th><th>取多宽的带宽</th><th>要求</th><th>谁在用</th></tr>
+  <tr><td>宽松（只算主瓣）</td><td class="mono">±2π/W</td><td class="mono">W ≥ 2Δ</td><td>旧版速查表</td></tr>
+  <tr><td><b>稳妥（算上裙带）</b></td><td class="mono">±4π/W</td><td class="mono"><b>W ≳ 4Δ</b></td><td><b>本报告全部工作点</b></td></tr>
+</table>
+<p>报告里四个工作点全部取 <span class="math">Δ = W/4</span> —— 也就是<b>稳妥版</b>。
+这不是保守，而是因为第 0005 课已经证明 <span class="math">±4π/W</span> 才是 Hann 频谱真正的支撑区间。</p>
+<div class="note"><span class="label">代价</span>
+稳妥版让压缩比打了对折：Δ 只能取到 W/4，而宽松版可以取 W/2。
+在 W = 1 m 上，这意味着 <b>16× 而不是 32×</b>。所以「要不要用稳妥版」本质上是在
+<b>用压缩比换旁瓣质量</b> —— 这个取舍在 <a href="0007-sidelobe-pslr.html">课程 0007</a> 里量化。</div>
+
+<h2>4. 数值表</h2>
+<table>
+  <tr><th>Δ</th><th class="num">幅宽 ±λR/(4Δ)</th><th class="num">压缩比 Δ/d<sub>y</sub></th><th class="num">对应 W = 4Δ</th><th class="num">相位 Φ</th><th>抗混叠 W ≥ 4Δ</th></tr>
+  <tr><td class="mono">0.125 m</td><td class="num">±32.0 m</td><td class="num">8 ×</td><td class="num">0.5 m</td><td class="num">π/128</td><td><span class="badge pass">满足</span> W/Δ = 4</td></tr>
+  <tr><td class="mono">0.25 m</td><td class="num">±16.0 m</td><td class="num">16 ×</td><td class="num">1.0 m</td><td class="num">π/32</td><td><span class="badge pass">满足</span> W/Δ = 4</td></tr>
+  <tr><td class="mono">0.5 m</td><td class="num">±8.0 m</td><td class="num">32 ×</td><td class="num">2.0 m</td><td class="num">π/8</td><td><span class="badge pass">满足</span> W/Δ = 4</td></tr>
+  <tr><td class="mono">1.0 m</td><td class="num">±4.0 m</td><td class="num">64 ×</td><td class="num">4.0 m</td><td class="num">π/2</td><td><span class="badge pass">满足</span> W/Δ = 4</td></tr>
+</table>
+<div class="warn"><span class="label">这张表的读法</span>
+λR = 16.005 m 是一个固定常数（<a href="0003-parameter-chain.html">课程 0003</a>）。
+所以幅宽就是 <b>16.005 / (4Δ)</b> —— <b>只由 Δ 决定</b>。<br>
+Δ 每翻一倍，幅宽就腰斩一次：32 → 16 → 8 → 4 m。而压缩比同时翻倍：8 → 16 → 32 → 64 ×。<br>
+<b>幅宽与压缩比，是一个硬币的两面。</b></div>
+
+<h2>5. 自己动手</h2>
+<div class="widget" data-widget="alias-calc"></div>
+<p>单独拉 Δ：看幅宽与压缩比怎样一起变（一个降一个升），细图那一行<b>纹丝不动</b> ——
+这正是第 0004 课的结论。再单独拉 W：幅宽不动，只有细图与相位判据在变。<br>
+把 W/Δ 拉到 2 以下，看抗混叠判据翻成「不通过」。</p>
+
+<h2>6. 练一练</h2>
+<div class="quiz" data-quiz>
+  <div class="q" data-answer="2" data-why="推导只用到 Δ、λ、R₀，没有出现 W 或任何滤波器参数，所以它与滤波器好坏无关。">
+    <p>1. 幅宽 λR/(4Δ) 与下列哪一项有关？</p>
+    <button class="opt">窗型的选择</button>
+    <button class="opt">抽取步长 Δ</button>
+    <button class="opt">窗口长度 W</button>
+    <div class="fb"></div>
+  </div>
+  <div class="q" data-answer="3" data-why="目标偏出幅宽后，像域以 Y = λR/(2Δ) 为周期重复，会折成与主瓣等高的镜像。">
+    <p>2. 目标偏出 ±λR/(4Δ) 后会怎样？</p>
+    <button class="opt">分辨率下降一半</button>
+    <button class="opt">信号完全消失</button>
+    <button class="opt">折成等高镜像</button>
+    <div class="fb"></div>
+  </div>
+  <div class="q" data-answer="1" data-why="稳妥版把 Hann 频谱的裙带也算进带宽（±4π/W），于是 W ≳ 4Δ；宽松版只算主瓣（±2π/W），只需 W ≥ 2Δ。">
+    <p>3. 「W ≳ 4Δ」比「W ≥ 2Δ」严在哪里？</p>
+    <button class="opt">把频谱裙带算进了带宽</button>
+    <button class="opt">把目标镜像算进了带宽</button>
+    <button class="opt">把相位残差算进了带宽</button>
+    <div class="fb"></div>
+  </div>
+  <div class="q" data-answer="2" data-why="幅宽 = 16.005/(4Δ)，所以 Δ 翻倍幅宽腰斩；同时压缩比 = Δ/dy 也翻倍，两者是同一枚硬币。">
+    <p>4. Δ 翻一倍，幅宽与压缩比分别怎样？</p>
+    <button class="opt">幅宽翻倍，压缩比翻倍</button>
+    <button class="opt">幅宽腰斩，压缩比翻倍</button>
+    <button class="opt">幅宽腰斩，压缩比腰斩</button>
+    <div class="fb"></div>
+  </div>
+</div>
+
+<h2>7. 读原文</h2>
+<p>主源：<a href="https://elib.dlr.de/89557/1/villano_et_al_IRS2014.pdf">DLR, <em>On-Board Doppler Filtering for Data Volume Reduction</em></a>。
+它专门讨论机上多普勒滤波的<b>方位模糊约束</b> —— 就是本课这个边界的工程表述。
+速查：<a href="../reference/metrics-cheatsheet.html">全部指标口径速查</a>。</p>
+
+<div class="ask-teacher">
+<strong>我是你的老师。</strong> 想追问就问：为什么采样间隔 Δ 会让像域以 Y 为周期重复、
+为什么无歧义区间是 Y 的一半、两种混叠在实际图像上分别长什么样、
+或者「二维处理能不能放宽幅宽」到底是怎么回事。
+</div>
+
+<div class="lesson-footer">
+课程 0006 · 下一课：<a href="0007-sidelobe-pslr.html">0007 · 旁瓣 PSLR：唯一没对齐的那个数</a>
+<br>工作区：<code>docs/teach/</code> · 术语以仓库根 <code>GLOSSARY.md</code> 为准。
+</div>
+
+<script src="../assets/lesson-widgets.js"></script>
+<script src="../assets/metric-widgets.js"></script>
+</body>
+</html>
