@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>show-me 阅读地图 · W 波段机载稀疏 MIMO-SAR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4f0;color:#233745;
+     font:17px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif}
+a{color:#226f8b;text-underline-offset:3px}
+.wrap{max-width:1080px;margin:auto;padding:44px 28px 90px}
+.kicker{font-size:13px;color:#7c817b;letter-spacing:.09em}
+h1{font-size:34px;line-height:1.3;margin:8px 0 14px;color:#1e4557}
+h2{font-size:22px;color:#1e4557;margin:44px 0 6px;padding-bottom:8px;border-bottom:1px solid #d8e0e3;
+   scroll-margin-top:72px}
+h2 .sub{font-size:14px;font-weight:400;color:#7c817b;letter-spacing:.02em;margin-left:10px}
+.lede{font-size:20px;line-height:1.55;margin:0 0 22px;max-width:70ch}
+
+/* ---------- 统计条 ---------- */
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.stat{background:white;border:1px solid #dde4e6;border-radius:9px;padding:10px 16px;min-width:118px}
+.stat b{display:block;font-size:25px;color:#1e4557;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat span{font-size:13px;color:#7c817b}
+
+/* ---------- 过滤器 ---------- */
+.filters{position:sticky;top:0;z-index:5;background:#f5f4f0ee;backdrop-filter:blur(8px);
+         padding:12px 0;margin:18px 0 4px;border-bottom:1px solid #e2e8ea}
+.chip{font:15px/1 inherit;background:white;border:1px solid #c9d5da;border-radius:999px;
+      padding:7px 15px;margin:0 7px 7px 0;color:#315565;cursor:pointer}
+.chip:hover{border-color:#8fb0bd}
+.chip[aria-pressed="true"]{background:#315565;border-color:#315565;color:white}
+.chip .n{font-size:13px;opacity:.7;margin-left:5px;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:#7c817b;margin:8px 0 0}
+
+/* ---------- 路径说明卡 ---------- */
+.routes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0 8px}
+.route{background:white;border:1px solid #dde4e6;border-radius:11px;padding:17px 19px;
+       border-top:4px solid #5d8d9e}
+.route.p2{border-top-color:#8a9e84}
+.route.p3{border-top-color:#b49764}
+.route .rk{font-size:12.5px;letter-spacing:.09em;color:#7c817b;text-transform:uppercase}
+.route .rt{font-size:19px;font-weight:600;color:#1e4557;margin:4px 0 7px}
+.route .rd{font-size:15px;color:#4b6570;margin:0 0 12px;line-height:1.55}
+.route .chain{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;color:#526f7f}
+.route .chain b{color:#226f8b}
+.route .dur{margin-top:11px;font-size:14px;color:#7c817b}
+
+/* ---------- 条目 ---------- */
+.item{display:flex;gap:15px;align-items:flex-start;background:white;border:1px solid #dde4e6;
+      border-radius:10px;padding:14px 18px;margin:10px 0;text-decoration:none;color:inherit;
+      transition:border-color .12s,box-shadow .12s}
+.item:hover{border-color:#8fb0bd;box-shadow:0 2px 10px #203c4512}
+.item.read{opacity:.5}
+.item.read .title{text-decoration:line-through}
+.item .no{flex:0 0 42px;font-family:ui-monospace,monospace;font-size:16px;color:#8aa2ad;
+          font-variant-numeric:tabular-nums;padding-top:2px}
+.item .body{flex:1;min-width:0}
+.item .title{font-size:18px;font-weight:600;color:#1e4557;margin:0 0 3px}
+.item .why{font-size:15.5px;line-height:1.55;color:#3d5a66;margin:0}
+.item .meta{font-size:12.5px;color:#8a959b;margin-top:7px;font-family:ui-monospace,monospace}
+.item .right{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;
+       border:1px solid #cfd9dd;color:#526f7f;white-space:nowrap}
+.b-now{color:#43704a;border-color:#a7c3ab;background:#f1f7f1}
+.b-hist{color:#8a6100;border-color:#d3b988;background:#fdf8ee}
+.b-ref{color:#a8342b;border-color:#d9a9a3;background:#fdf3f2}
+.b-tpl{color:#5b6b72;border-color:#c6d1d5;background:#f4f7f8}
+.dur{font-size:13px;color:#7c817b;font-variant-numeric:tabular-nums}
+
+/* 「别直接打开」区 */
+.avoid{background:#fdf7f6;border:1px solid #e6cfcb;border-radius:11px;padding:6px 20px 16px;margin:18px 0}
+.avoid .item{background:white}
+
+/* ---------- 速查表 ---------- */
+table{width:100%;border-collapse:collapse;background:white;font-size:16px;margin:14px 0;scroll-margin-top:72px}
+th{text-align:left;background:#eaf0f1;color:#355564;font-weight:600}
+td,th{padding:11px 15px;border-bottom:1px solid #dde5e8;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.goal{font-weight:600;color:#1e4557}
+td.chain{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;color:#315565}
+td.t{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#526f7f}
+.tw{overflow-x:auto}
+
+/* ---------- 勘误 ---------- */
+.errata td.was{color:#a8342b;font-family:ui-monospace,monospace;font-size:14px}
+.errata td.now{color:#43704a;font-family:ui-monospace,monospace;font-size:14px}
+.errata td.where{font-size:14px;color:#526f7f}
+.errata th:nth-child(1),.errata td:nth-child(1){width:17%}
+.errata th:nth-child(2),.errata td:nth-child(2){width:20%}
+.errata th:nth-child(3),.errata td:nth-child(3){width:20%}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid #d8e0e3;font-size:13.5px;
+       color:#7c817b;line-height:1.75}
+
+@media(max-width:820px){
+  body{font-size:16px}
+  .wrap{padding:30px 16px 70px}
+  h1{font-size:27px}.lede{font-size:18px}
+  .routes{grid-template-columns:1fr}
+  .item{gap:11px;padding:12px 14px}
+  .item .no{flex-basis:30px;font-size:14px}
+  .item .title{font-size:16.5px}
+  .item .why{font-size:15px}
+  .item .right{align-items:flex-start}
+  td,th{padding:9px 11px;font-size:14.5px}
+}
+@media print{
+  body{background:white}
+  .filters{display:none}
+  .item{break-inside:avoid;box-shadow:none}
+  .item.read{opacity:1}
+  .item.read .title{text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">W 波段机载稀疏 MIMO-SAR 三维成像 · show-me 产物索引</div>
+  <h1>阅读地图</h1>
+  <p class="lede">仓库里现在有 19 份本项目的 HTML 产物、1 份<strong></strong>汇报（作形态参考）、3 份生成器模板。这份地图给出观看顺序：先走结论线拿到全貌，再走教学线把每个数字的来源补上，最后按需回看背景与旧报告。</p>
+  <div class="stats"><div class="stat"><b>19</b><span>本项目产物</span></div><div class="stat"><b>4</b><span>别直接打开</span></div><div class="stat"><b>6 h 3 m</b><span>全量阅读</span></div><div class="stat"><b>23</b><span>HTML 总数</span></div></div>
+
+  <div class="filters">
+    <button class="chip" data-filter="all" aria-pressed="true">全部<span class="n">23</span></button><button class="chip" data-filter="now" aria-pressed="false">现行<span class="n">13</span></button><button class="chip" data-filter="hist" aria-pressed="false">历史<span class="n">6</span></button><button class="chip" data-filter="ref" aria-pressed="false">参考样本<span class="n">1</span></button><button class="chip" data-filter="tpl" aria-pressed="false">生成器模板<span class="n">3</span></button>
+    <p class="note" id="hint">正在初始化…</p>
+  </div>
+
+  <h2>三条路径<span class="sub">按目的选一条，或从上到下全读</span></h2>
+  <div class="routes">    <div class="route ">
+      <div class="rk">路径1</div>
+      <div class="rt">结论线</div>
+      <p class="rd">先建立全貌，再看正式版</p>
+      <div class="chain"><b>1</b> → <b>2</b> → <b>3</b></div>
+      <div class="dur">3 份 · 约 60 分钟</div>
+    </div>    <div class="route p2">
+      <div class="rk">路径2</div>
+      <div class="rt">教学线</div>
+      <p class="rd">按编号读，顺序不能跳</p>
+      <div class="chain"><b>4</b> → <b>5</b> → <b>6</b> → <b>7</b> → <b>8</b> → <b>9</b> → <b>10</b> → <b>11</b> → <b>12</b> → <b>13</b></div>
+      <div class="dur">10 份 · 约 98 分钟</div>
+    </div>    <div class="route p3">
+      <div class="rk">路径3</div>
+      <div class="rt">背景线</div>
+      <p class="rd">按时间，理解怎么走到今天</p>
+      <div class="chain"><b>14</b> → <b>15</b> → <b>16</b> → <b>17</b> → <b>18</b> → <b>19</b></div>
+      <div class="dur">6 份 · 约 205 分钟</div>
+    </div></div>
+
+    <h2>路径一 · 结论线<span class="sub">先建立全貌，再看正式版 · 3 份 · 约 1 h 0 min</span></h2>
+      <a class="item" href="两叉架构_阶段汇报.html" data-id="1" data-status="now">
+        <div class="no">1</div>
+        <div class="body">
+          <p class="title">两叉架构 · 阶段汇报</p>
+          <p class="why">翻页版，12 页主汇报 + 1 页补充。结论最前置，带 ← → 翻页 / 目录 / 连续阅读 / 点图放大。十五分钟拿到全部结论。</p>
+          <p class="meta">两叉架构_阶段汇报.html · 136 kB · 10-13 更新 · 约 15 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-now">现行</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="两叉架构_三口径对比.html" data-id="2" data-status="now">
+        <div class="no">2</div>
+        <div class="body">
+          <p class="title">两叉架构 · 三口径对比（长文）</p>
+          <p class="why">同一份实跑的连续长文，按科研叙事走：问题 → 机理 → 首次测量 → 反直觉诊断 → 三口径 → 代价核算 → 综合 → 自检 → 未解决 → 下一步。交给主任的正式版。</p>
+          <p class="meta">两叉架构_三口径对比.html · 140 kB · 10-13 更新 · 约 40 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-now">现行</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="../../docs/teach/reference/metrics-cheatsheet.html" data-id="3" data-status="now">
+        <div class="no">3</div>
+        <div class="body">
+          <p class="title">指标口径速查</p>
+          <p class="why">全部指标的口径表 + 三条更正记录。以后查任何数字都回这里，不必回翻长文。</p>
+          <p class="meta">../../docs/teach/reference/metrics-cheatsheet.html · 11 kB · 10-13 更新 · 约 5 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-now">现行</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+
+  <h2>路径二 · 教学线<span class="sub">按编号读，顺序不能跳 · 10 份 · 约 1 h 38 min</span></h2>
+      <a class="item" href="../../docs/teach/lessons/0001-two-phase-residuals.html" data-id="4" data-status="now">
+        <div class="no">4</div>
+        <div class="body">
+          <p class="title">判据 π/2 从哪来</p>
+          <p class="why">平面波近似的两个相位残差；为什么 L<sub>e</sub> = √(Rλ) = 4.0006 m。</p>
+          <p class="meta">../../docs/teach/lessons/0001-two-phase-residuals.html · 12 kB · 10-10 更新 · 约 12 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-now">现行</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="../../docs/teach/lessons/0002-window-vs-step.html" data-id="5" data-status="now">
+        <div class="no">5</div>
+        <div class="body">
+          <p class="title">两根独立的旋钮 W 和 Δ</p>
+          <p class="why">求和窗 W 与抽取步长 Δ 各管什么。这是本项目最容易混的一步。</p>
+          <p class="meta">../../docs/teach/lessons/0002-window-vs-step.html · 14 kB · 10-12 更新 · 约 10 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-now">现行</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="../../docs/teach/lessons/0003-parameter-chain.html" data-id="6" data-status="now">
+        <div class="no">6</div>
+        <div class="body">
+          <p class="title">参数链：那些数字从哪来</p>
+          <p class="why">六个输入推出八个量。§3 是 d<sub>y</sub> = 15.625 mm 的完整考古（为什么差 3.125%）。</p>
+          <p class="meta">../../docs/teach/lessons/0003-parameter-chain.html · 20 kB · 10-13 更新 · 约 8 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-now">现行</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="../../docs/teach/lessons/0004-window-width-03635.html" data-id="7" data-status="now">
+        <div class="no">7</div>
+        <div class="body">
+          <p class="title">ρ<sub>细</sub> = 0.3635 W</p>
+          <p class="why">细图分辨率只看窗宽。含三种「宽度」口径的区分，以及更正：矩形窗是 1.00W 不是 0.89W。</p>
+          <p class="meta">../../docs/teach/lessons/0004-window-width-03635.html · 13 kB · 10-13 更新 · 约 10 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-now">现行</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="../../docs/teach/lessons/0005-effective-aperture.html" data-id="8" data-status="now">
+        <div class="no">8</div>
+        <div class="body">
+          <p class="title">等效孔径 2λR/W</p>
+          <p class="why">W 与等效孔径是反比 —— 这一条解释了全部「反直觉」。从多普勒滤波器组出发的完整推导。</p>
+          <p class="meta">../../docs/teach/lessons/0005-effective-aperture.html · 21 kB · 10-13 更新 · 约 12 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-now">现行</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="../../docs/teach/lessons/0006-aliasing-swath.html" data-id="9" data-status="now">
+        <div class="no">9</div>
+        <div class="body">
+          <p class="title">幅宽硬边界 ±λR/(4Δ)</p>
+          <p class="why">推导 λR/(4Δ) 的来源，并分清两种混叠：镜折叠与高频折返。</p>
+          <p class="meta">../../docs/teach/lessons/0006-aliasing-swath.html · 11 kB · 10-13 更新 · 约 10 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-now">现行</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="../../docs/teach/lessons/0007-sidelobe-pslr.html" data-id="10" data-status="now">
+        <div class="no">10</div>
+        <div class="body">
+          <p class="title">旁瓣 PSLR</p>
+          <p class="why">PSLR/ISLR 的定义与三种主瓣边界口径；更正「两套实现差 25 dB」→ 同 Δ 下最大 9.3 dB。</p>
+          <p class="meta">../../docs/teach/lessons/0007-sidelobe-pslr.html · 10 kB · 10-13 更新 · 约 10 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-now">现行</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="../../docs/teach/lessons/0008-three-baselines.html" data-id="11" data-status="now">
+        <div class="no">11</div>
+        <div class="body">
+          <p class="title">三口径：为什么「两叉赢基线」是错觉</p>
+          <p class="why">全案的落点。两叉是下传压缩器，不是成像算法。</p>
+          <p class="meta">../../docs/teach/lessons/0008-three-baselines.html · 14 kB · 10-13 更新 · 约 12 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-now">现行</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="../../docs/teach/reference/two-branch-cheatsheet.html" data-id="12" data-status="now">
+        <div class="no">12</div>
+        <div class="body">
+          <p class="title">两叉架构速查（v3）</p>
+          <p class="why">一页看完设计律与两根旋钮，含 d<sub>y</sub> 来历脚注。</p>
+          <p class="meta">../../docs/teach/reference/two-branch-cheatsheet.html · 9 kB · 10-13 更新 · 约 8 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-now">现行</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="../../docs/teach/reference/residuals-cheatsheet.html" data-id="13" data-status="now">
+        <div class="no">13</div>
+        <div class="body">
+          <p class="title">两个相位残差速查</p>
+          <p class="why">λ/8 单程 ↔ π/2 双程的换算表，判据门限一页。</p>
+          <p class="meta">../../docs/teach/reference/residuals-cheatsheet.html · 4 kB · 10-10 更新 · 约 6 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-now">现行</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+
+  <h2>路径三 · 背景线<span class="sub">按时间，理解怎么走到今天 · 6 份 · 约 3 h 25 min</span></h2>
+      <a class="item" href="sim2_mimo_版本演进.html" data-id="14" data-status="hist">
+        <div class="no">14</div>
+        <div class="body">
+          <p class="title">sim2_mimo 布阵版本演进</p>
+          <p class="why">跨航迹向（x）布阵的版本时间线；方案表 6-5 指标对比。注意它的「20/15 mm」是<strong></strong>间距，与方位向的 15.625 mm 无关。</p>
+          <p class="meta">sim2_mimo_版本演进.html · 99 kB · 09-28 更新 · 约 10 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-hist">历史</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="角度域支路_图解.html" data-id="15" data-status="hist">
+        <div class="no">15</div>
+        <div class="body">
+          <p class="title">方位角度域支路 vs BP · 图解</p>
+          <p class="why">v3 引入的角度域支路（斜视角 RCMC + FFT 匹配滤波）图解；全长 5.5% 的差值从哪来。</p>
+          <p class="meta">角度域支路_图解.html · 318 kB · 09-29 更新 · 约 15 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-hist">历史</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="项目现状与后续路线.html" data-id="16" data-status="hist">
+        <div class="no">16</div>
+        <div class="body">
+          <p class="title">项目现状与后续路线</p>
+          <p class="why">「现在手上有什么 / 三堵墙 / 目的地 / 后续路线」——战略视角，回答「整件事现在在哪一步」。</p>
+          <p class="meta">项目现状与后续路线.html · 15 kB · 10-09 更新 · 约 10 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-hist">历史</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="沿航迹两步_可行性与机理.html" data-id="17" data-status="hist">
+        <div class="no">17</div>
+        <div class="body">
+          <p class="title">沿航迹两步：可行性与机理</p>
+          <p class="why">上一轮的 show-me。L<sub>e</sub> 的实测定界、4 m 是数学最优点、以及主任「分叉」方案的第一次实测。<strong></strong></p>
+          <p class="meta">沿航迹两步_可行性与机理.html · 49 kB · 10-12 更新 · 约 20 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-hist">历史</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="../仿真报告/simulation_report/公式逐行详解.html" data-id="18" data-status="hist">
+        <div class="no">18</div>
+        <div class="body">
+          <p class="title">分维处理版仿真 · 公式逐行详解（ELI5）</p>
+          <p class="why">公式讲解最系统的一份：10 条 MATLAB 先修、576 个等效相位中心怎么来、回波模型的完整推导、PSF 怎么量。<strong></strong>（对应 v1 的 769 快照口径）</p>
+          <p class="meta">../仿真报告/simulation_report/公式逐行详解.html · 62 kB · 09-21 更新 · 约 60 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-hist">历史</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="../仿真报告/simulation_report/仿真报告.html" data-id="19" data-status="hist">
+        <div class="no">19</div>
+        <div class="body">
+          <p class="title">W 波段三维成像仿真报告（旧版完整报告）</p>
+          <p class="why">10 节 1.2 MB。<strong></strong>；还有 §6 验证断言、§7 保真度评估。口径已过时（800/160 MHz），但参数出处与变更记录仍然有效。</p>
+          <p class="meta">../仿真报告/simulation_report/仿真报告.html · 1.2 MB · 09-21 更新 · 约 90 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-hist">历史</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+
+  <h2>别直接打开<span class="sub">两类文件，打开前先知道它是什么</span></h2>
+  <div class="avoid">
+      <a class="item" href="阶段进展汇报_模板.html" data-id="A1" data-status="ref">
+        <div class="no">A1</div>
+        <div class="body">
+          <p class="title">阶段进展汇报_模板.html</p>
+          <p class="why"><strong></strong>标题是「儿童、青年与老年小脑功能连接组织的阶段性探索」，8 页，884 kB。它是当初选定的<strong></strong>（别人的组会汇报），用来定「一页一结论 + 翻页」的样子。</p>
+          <p class="meta">阶段进展汇报_模板.html · 884 kB · 10-13 更新 · 约 10 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-ref">参考样本</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="../../tools/show_me_two_branch.template.html" data-id="A2" data-status="tpl">
+        <div class="no">A2</div>
+        <div class="body">
+          <p class="title">show_me_two_branch.template.html</p>
+          <p class="why">长文版的<strong></strong>，内含 <code>&#123;&#123;lambda&#125;&#125;</code> 之类占位符，直接打开是未填充状态。要看内容请打开它的产物（第 2 项）。</p>
+          <p class="meta">../../tools/show_me_two_branch.template.html · 48 kB · 10-13 更新 · 约 10 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-tpl">生成器模板</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="../../tools/show_me_two_branch_deck.template.html" data-id="A3" data-status="tpl">
+        <div class="no">A3</div>
+        <div class="body">
+          <p class="title">show_me_two_branch_deck.template.html</p>
+          <p class="why">翻页汇报版的生成器模板，同上。产物是第 1 项。</p>
+          <p class="meta">../../tools/show_me_two_branch_deck.template.html · 41 kB · 10-13 更新 · 约 10 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-tpl">生成器模板</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+
+      <a class="item" href="../../tools/show_me_azimuth_two_step.template.html" data-id="A4" data-status="tpl">
+        <div class="no">A4</div>
+        <div class="body">
+          <p class="title">show_me_azimuth_two_step.template.html</p>
+          <p class="why">沿航迹两步 show-me 的生成器模板，同上。产物是第 17 项。</p>
+          <p class="meta">../../tools/show_me_azimuth_two_step.template.html · 38 kB · 10-12 更新 · 约 10 min</p>
+        </div>
+        <div class="right">
+          <span class="badge b-tpl">生成器模板</span>
+          <button class="readbox" type="button" title="只做本地标记，不影响文件">标记已读</button>
+        </div>
+      </a>
+  </div>
+
+
+  <h2>按目的速查<span class="sub">只有几分钟时看这里</span></h2>
+  <div class="tw"><table>
+    <thead><tr><th>你的目的</th><th>看这些</th><th class="t">总时长</th></tr></thead>
+    <tbody><tr><td class="goal">只有 15 分钟</td><td class="chain">1</td><td class="t">15 min</td></tr><tr><td class="goal">要交给主任</td><td class="chain">1 → 2</td><td class="t">55 min</td></tr><tr><td class="goal">要能自己讲清每一个数</td><td class="chain">2 → 4…11 → 3</td><td class="t">2.5 h</td></tr><tr><td class="goal">要查某个数或公式</td><td class="chain">3（+ 第 2 项的附录）</td><td class="t">5 min</td></tr><tr><td class="goal">要搞懂回波建模与 576 / 769</td><td class="chain">18</td><td class="t">1 h</td></tr><tr><td class="goal">要回答「d<sub>y</sub> 为什么是 15.625 mm」</td><td class="chain">6 的 §3 + 19 的 §3.1</td><td class="t">10 min</td></tr><tr><td class="goal">要写论文的文献对照</td><td class="chain">第 2 项的 §8 自检 + docs/teach/RESOURCES.md</td><td class="t">20 min</td></tr><tr><td class="goal">全量顺序读</td><td class="chain">1 → 19</td><td class="t">约 6 h</td></tr></tbody>
+  </table></div>
+
+  <h2>勘误<span class="sub">旧产物里这些数字已经过时或被更正</span></h2>
+  <p class="note" style="margin-bottom:6px">下表左侧的值若出现在任何旧文件里，都以右侧为准。
+  完整推导见 <a href="../../docs/teach/reference/metrics-cheatsheet.html">指标口径速查</a>。</p>
+  <div class="tw"><table class="errata">
+    <thead><tr><th>项</th><th>旧 / 错</th><th>新 / 对</th><th>说明</th></tr></thead>
+    <tbody><tr><td>矩形窗的细图宽度</td><td class="was">0.89 W</td><td class="now">1.00 W</td><td class="where">0.89 是 sinc 主瓣系数，属「窗的频谱」口径；矩形窗的 PSF 就是它自己。独立 BP 实测 0.9995 W。见 <a href="../../docs/teach/lessons/0004-window-width-03635.html">课程 0004</a>。</td></tr><tr><td>两套实现的旁瓣差</td><td class="was">25 dB</td><td class="now">同 Δ 下最大 9.3 dB</td><td class="where">25 dB 是把 Δ = 0.500 m 与 Δ = 0.689 m 两个不同的 Δ 直接相减得来的；自变量没对齐。该段是陡变段（每米 Δ 变化约 84 dB）。见 <a href="../../docs/teach/lessons/0007-sidelobe-pslr.html">课程 0007</a>。</td></tr><tr><td>报告的 −3.9% 系统偏差</td><td class="was">物理效应</td><td class="now">ω-k 输出网格插值伪影</td><td class="where">两条独立 BP 与解析式 0.3635W 吻合到 0.6% 以内；偏低的只有 ω-k 那一列（网格 Δ/8 = 31.25 mm）。它是共模，在做差里自动抵消。</td></tr><tr><td>d<sub>y</sub> = 15.625 mm 的性质</td><td class="was">一处「不自洽」</td><td class="now">继承来的仿真自定常量</td><td class="where">来自旧版「10 m 孔径 / 641 点」设计（10 m ÷ 640）；孔径加长到 12 m 时反过来用它定点数（12×64+1 = 769）。不影响任何分辨率类结论。见 <a href="../../docs/teach/lessons/0003-parameter-chain.html">课程 0003</a> §3。</td></tr><tr><td>方位向分辨率指标</td><td class="was">需 L = 528.97 m 全驻留（0.0151 m）</td><td class="now">L = 8 m（1.000 m）</td><td class="where">0.0151 m 是理论天花板参考，不是指标；已从对比表移除。</td></tr><tr><td>距离向带宽</td><td class="was">800 MHz / 160 MHz（方案原文）</td><td class="now">150 MHz（用户裁定）</td><td class="where">ρ<sub>z</sub> = c/(2×150 MHz) = 0.9993 m，恰好等于 1.000 m 上限，无余量。</td></tr></tbody>
+  </table></div>
+
+  <footer>
+    <div>本页由 <code>tools/show_me_reading_map.py</code> + <code>tools/show_me_reading_map.template.html</code> 生成
+      （2026-10-13）。文件大小与时间戳为生成时实测；<b>新增或移动产物后需重跑生成器</b>。</div>
+    <div style="margin-top:6px">工作区：<a href="../../docs/teach/MISSION.md">MISSION</a> · <a href="../../docs/teach/NOTES.md">NOTES</a> · <a href="../../docs/teach/RESOURCES.md">RESOURCES</a> · <a href="../../docs/teach/lessons">课程 0001–0008</a> · <a href="../../docs/teach/reference">速查表</a></div>
+    <div style="margin-top:6px">状态说明：
+      <span class="badge b-now">现行</span> 口径有效 ·
+      <span class="badge b-hist">历史</span> 结论口径已过时，但参数出处与公式推导仍有效 ·
+      <span class="badge b-ref">参考样本</span> 不是本项目内容 ·
+      <span class="badge b-tpl">生成器模板</span> 含未填充占位符</div>
+  </footer>
+
+</div>
+<script>
+(function () {
+  var KEY = 'showme-reading-map-read';
+  var items = Array.prototype.slice.call(document.querySelectorAll('.item[data-id]'));
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip[data-filter]'));
+  var hint  = document.getElementById('hint');
+  var store = null, usable = false;
+
+  try {
+    localStorage.setItem(KEY + '-probe', '1');
+    localStorage.removeItem(KEY + '-probe');
+    store = localStorage; usable = true;
+  } catch (e) { store = null; usable = false; }
+
+  // ---- 已读状态 ----
+  var read = {};
+  if (usable) { try { read = JSON.parse(store.getItem(KEY) || '{}') || {}; } catch (e) { read = {}; } }
+
+  function paint() {
+    var n = 0;
+    items.forEach(function (el) {
+      var on = !!read[el.getAttribute('data-id')];
+      el.classList.toggle('read', on);
+      if (on) n++;
+      var box = el.querySelector('.readbox');
+      if (box) box.textContent = on ? '✓ 已读' : '标记已读';
+    });
+    var total = items.length;
+    if (!usable) {
+      hint.textContent = '当前环境不支持 localStorage，已读标记不可用（其余功能正常）。'
+        + ' 共 ' + total + ' 项。';
+    } else {
+      hint.textContent = '已读 ' + n + ' / ' + total + ' 项 · 点击条目打开，点击右侧徽标只做标记。';
+    }
+  }
+
+  items.forEach(function (el) {
+    var box = el.querySelector('.readbox');
+    if (!box) return;
+    box.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (!usable) return;
+      var id = el.getAttribute('data-id');
+      if (read[id]) { delete read[id]; } else { read[id] = 1; }
+      try { store.setItem(KEY, JSON.stringify(read)); } catch (e) { /* 配额或权限，忽略 */ }
+      paint();
+    });
+  });
+
+  // ---- 过滤 ----
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      var f = c.getAttribute('data-filter');
+      chips.forEach(function (o) { o.setAttribute('aria-pressed', String(o === c)); });
+      document.querySelectorAll('[data-status]').forEach(function (el) {
+        var show = (f === 'all') || (el.getAttribute('data-status') === f);
+        el.style.display = show ? '' : 'none';
+      });
+    });
+  });
+
+  paint();
+})();
+</script>
+</body>
+</html>
