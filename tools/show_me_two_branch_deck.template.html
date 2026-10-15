@@ -52,7 +52,7 @@ figure svg,figure img{display:block;width:100%;height:auto;max-height:400px;back
 #slide-3 figure svg{max-height:330px}
 #slide-4 figure svg{max-height:300px}
 #slide-5 figure svg{max-height:330px}
-#slide-7 figure svg{max-height:320px}
+#slide-7 figure svg{max-height:295px}
 #slide-8 figure svg{max-height:360px}
 #slide-9 figure svg{max-height:260px}
 #slide-10 figure svg{max-height:200px}
@@ -290,7 +290,12 @@ body.overview .bar{display:none}
   <!--C:dwell-->
   <figcaption><b>图 5</b>　每个工作点覆盖整段驻留所需的下传点数（对数轴），柱内同时标出<b>数据密度</b>（点/m）。两叉四档从 4228 降到 525 点（压缩 8.0~64.5×），密度 1.0~8.0 点/m；普通方案与 12 m 基线密度都是 {{rhoBase}} 点/m。<b>12 m 基线的柱子最短（{{N_s12}} 点），但它只覆盖 {{L_sar}} m —— 点数少不等于划算，可比的是密度。</b></figcaption>
 </figure>
-<p class="takeaway">这是口径 C 与 B 的关键区别，也是两叉唯一的结构性优势：<b>在 W = 1 m / Δ = 0.25 m 工作点上，16.0× 压缩、细图 0.3492 m、指标余量 2.9 倍、密度 4.0 点/m。</b>12 m 基线与普通方案的<b>数据密度完全相同（{{rhoBase}} 点/m）</b>——它们是同一套慢时间采样，区别只在覆盖多长；两叉把这个密度降到 4.0 点/m。普通子孔径方案做不到「同等数据量 + 覆盖同等驻留」。</p>
+<p>上图的横轴只回答了「下传多少数据」。把<b>方位分辨率</b>也画成一根轴，同一组候选构型立刻给出两个维度——而它们全部落在<b>同一条等积线</b>上。</p>
+<figure>
+  <!--C:dwellRes-->
+  <figcaption><b>图 6</b>　同一组候选构型放进「下传点数 &times; 方位分辨率」平面（两轴均取对数）。六个候选的<b>点数 &times; 分辨率</b>全部落在 734~739（离散 &lt; 0.6%），即<b>同一条等积线</b> {{isoK}} m·点：<b>分辨率与数据量互为反比，只能一增一减。</b>两叉改动的不是这条线，而是每个点对应的<b>覆盖长度</b>——两叉四档都覆盖整段 {{Lillum}} m；等数据基线用同样的点数拿到同样的分辨率，却只覆盖 33 m；12 m 基线只覆盖 {{L_sar}} m。橙色空方框是普通方案覆盖整驻留的用法，需全量下传 {{Nillum}} 点，其分辨率按 &rho; &prop; 1/L 由 12 m 基线外推（{{rhoOrd}} m；同一外推在 2112 点上给出 0.3496 m，与等数据基线的实测 0.3477 m 一致）。</figcaption>
+</figure>
+<p class="takeaway">这是口径 C 与 B 的关键区别，也是两叉唯一的结构性优势：<b>在 W = 1 m / Δ = 0.25 m 工作点上，16.0× 压缩、细图 0.3492 m、指标余量 2.9 倍、密度 4.0 点/m。</b>图 6 同时给出这个优势的边界：<b>数据量与分辨率是同一条等积线上的两个方向，两叉不移动这条线</b>；12 m 基线、普通方案与两叉四档都在这条线上，区别只在每个点覆盖多长的驻留。普通子孔径方案做不到「同等数据量 + 覆盖同等驻留」。</p>
 </section>
 
 <!-- ============================================================ 07 -->
@@ -302,7 +307,7 @@ body.overview .bar{display:none}
 <p class="lead">Pareto 视图把「分辨率 ↔ 压缩比」的互换关系摊开；<strong>指标线之内有两档可选，之外的那一档必须放弃。</strong></p>
 <figure>
   <!--C:pareto-->
-  <figcaption><b>图 6</b>　Pareto 视图。蓝点为两叉四个工作点，红星是方案口径的 12 m 子孔径基线，红虚线为方位向 1 m 指标。注意基线点位于「1 倍压缩」处——<b>它省不掉任何下传量</b>。</figcaption>
+  <figcaption><b>图 7</b>　Pareto 视图。蓝点为两叉四个工作点，红星是方案口径的 12 m 子孔径基线，红虚线为方位向 1 m 指标。注意基线点位于「1 倍压缩」处——<b>它省不掉任何下传量</b>。</figcaption>
 </figure>
 <div class="table-wrap">
 <table>
@@ -321,7 +326,7 @@ body.overview .bar{display:none}
 <p class="lead">目标在方位向偏出零多普勒位置 <b>|y| &gt; &lambda;R/(4&Delta;)</b> 时，会被抽取折叠成与主瓣<b>等高</b>的镜像&mdash;&mdash;这是三个代价里唯一<b>换窗型、加长窗都改善不了</b>的一个。</p>
 <figure>
   <!--C:costSwath-->
-  <figcaption><b>图 7</b>　可用幅宽随 &Delta; 反比收缩。&Delta; = 0.125 m 时理论值 32 m，已超出剖面测量网格上限，图中按 30 m 截断（柱顶标注为截断值）。</figcaption>
+  <figcaption><b>图 8</b>　可用幅宽随 &Delta; 反比收缩。&Delta; = 0.125 m 时理论值 32 m，已超出剖面测量网格上限，图中按 30 m 截断（柱顶标注为截断值）。</figcaption>
 </figure>
 <article class="card caution">
   <h3>代价一 · 幅宽（结构性）</h3>
@@ -339,7 +344,7 @@ body.overview .bar{display:none}
 <p class="lead">&Delta; &le; 0.25 m 时旁瓣稳定在 <b>&minus;40 dB 以下</b>；&Delta; &ge; 0.5 m 后抬升到 &minus;35 dB 甚至栅瓣级。</p>
 <figure>
   <!--C:costPslr-->
-  <figcaption><b>图 8</b>　可用幅宽内的最高旁瓣随 &Delta; 变化。<b>趋势可信；陡变段的绝对值受网格分辨率影响，不宜直接作设计依据</b>（见下表交叉复算）。</figcaption>
+  <figcaption><b>图 9</b>　可用幅宽内的最高旁瓣随 &Delta; 变化。<b>趋势可信；陡变段的绝对值受网格分辨率影响，不宜直接作设计依据</b>（见下表交叉复算）。</figcaption>
 </figure>
 <div class="table-wrap">
 <table>

@@ -335,7 +335,95 @@ def chart_dwell(scan, meta, scale=1.0):
     return "".join(o)
 
 
-# ---------------------------------------------------------------- 图 6 Pareto
+# ---------------------------------------------------------------- 图 6 数据量 ↔ 分辨率
+def chart_dwell_res(scan, meta, scale=1.0):
+    """数据量 ↔ 分辨率：把「下传点数」与「方位向 −3 dB 宽度」放进同一个平面。
+
+    与 chart_dwell 是同一组候选构型的两个视图：横轴都是下传点数，区别是这张图把
+    **分辨率**（性能）也画成一根轴。两叉四档、12 m 基线、普通方案的分段与整段用法
+    全部落在同一条 ρ·N ≈ 常数的等积线上 —— 点数与分辨率互为反比，只能一增一减。
+    所以两叉真正改动的不是这条线，而是每个点对应的**覆盖长度**，而覆盖长度画不进
+    这两个轴，只能靠点旁标注。
+    """
+    w, h = 980, 344
+    box = (88, 28, 940, h - 56)
+    xlim, ylim = (400, 60000), (0.015, 3.0)
+    xl = (math.log10(xlim[0]), math.log10(xlim[1]))
+    yl = (math.log10(ylim[0]), math.log10(ylim[1]))
+    L, N = meta["L_illum"], meta["N_illum"]
+    N12, L12 = meta["N_s12"], meta["L_sar"]
+    k_iso = sum(r[2] * r[5] for r in scan) / len(scan)      # ρ·N 的平均值（m·点）
+    # 普通方案覆盖整段驻留：等效孔径 = 全驻留，点数全下传；ρ 按 ρ ∝ 1/L 由 12 m 基线外推
+    N_ord, rho_ord = N, meta["w_12"] * N12 / N
+    N_B, rho_B = scan[1][2], scan[1][7]                     # 等数据 B 基线（W=1，实测）
+
+    def px(v):
+        return _sx(math.log10(v), xl, box)
+
+    def py(v):
+        return _sy(math.log10(v), yl, box)
+
+    o = [f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="下传数据量与方位分辨率">',
+         frame(w, h, box, xlim, ylim, "下传点数（对数）", "方位向 −3 dB 宽度 (m)",
+               xlog=True, ylog=True, xticks=[500, 1000, 2000, 5000, 10000, 20000, 50000],
+               yticks=[0.02, 0.05, 0.1, 0.2, 0.5, 1, 2], ylab_x=20, scale=scale)]
+    # 等积线：ρ·N = k_iso（对两个轴都取对数，所以是一条直线）
+    lo = max(xlim[0], k_iso / ylim[1])
+    hi = min(xlim[1], k_iso / ylim[0])
+    iso = [(lo * (hi / lo) ** (i / 60), k_iso / (lo * (hi / lo) ** (i / 60))) for i in range(61)]
+    for seg in poly(iso, box, xlim, ylim, True, True):
+        o.append(f'<polyline points="{seg}" fill="none" stroke="{C["grey"]}" stroke-width="1.4" '
+                 f'stroke-dasharray="6 4"/>')
+    o.append(f'<text x="{box[2]-16}" y="{box[1]+20}" font-size="{fs(11.5, scale)}" fill="{C["grey"]}" '
+             f'text-anchor="end">灰虚：等积线　点数 × 分辨率 ≈ {k_iso:.0f}（m·点）</text>')
+    # 指标线
+    py1 = py(1.0)
+    o.append(f'<line x1="{box[0]}" y1="{py1:.1f}" x2="{box[2]}" y2="{py1:.1f}" stroke="{C["red"]}" '
+             f'stroke-width="1.3" stroke-dasharray="6 4"/>')
+    o.append(f'<text x="{box[2]-6}" y="{py1-7:.1f}" font-size="{fs(11.5, scale)}" fill="{C["red"]}" '
+             f'text-anchor="end">指标 1.000 m</text>')
+
+    def node(n, rho, col, shape, r=5.5):
+        cx, cy = px(n), py(rho)
+        if shape == "circle":
+            o.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="{col}"/>')
+        elif shape == "ring":
+            o.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="none" stroke="{col}" stroke-width="2.2"/>')
+        elif shape == "diamond":
+            o.append(f'<polygon points="{cx:.1f},{cy-r:.1f} {cx+r:.1f},{cy:.1f} {cx:.1f},{cy+r:.1f} '
+                     f'{cx-r:.1f},{cy:.1f}" fill="{col}"/>')
+        else:  # square
+            o.append(f'<rect x="{cx-r:.1f}" y="{cy-r:.1f}" width="{2*r}" height="{2*r}" rx="1.5" '
+                     f'fill="none" stroke="{col}" stroke-width="2.2"/>')
+        return cx, cy
+
+    # 12 m 基线（只覆盖 12 m）
+    node(N12, meta["w_12"], C["red"], "diamond", r=8)
+    o.append(f'<text x="{px(N12)-11:.1f}" y="{py(meta["w_12"])+19:.1f}" font-size="{fs(11.5, scale)}" '
+             f'fill="{C["red"]}" text-anchor="end">12 m 基线（仅覆盖 {L12:g} m）</text>')
+    # 普通方案覆盖整驻留（外推）与普通子孔径分段（等数据 B 基线，实测）
+    node(N_ord, rho_ord, C["orange"], "square", r=6)
+    o.append(f'<text x="{px(N_ord)-15:.1f}" y="{py(rho_ord)-38:.1f}" font-size="{fs(11.5, scale)}" '
+             f'fill="{C["orange"]}" text-anchor="end">普通方案：{N_ord} 点，不压缩</text>')
+    o.append(f'<text x="{px(N_ord):.1f}" y="{py(rho_ord)-16:.1f}" font-size="{fs(11, scale)}" '
+             f'fill="{C["orange"]}" text-anchor="middle" font-family="ui-monospace,monospace">{rho_ord:.4f} m</text>')
+    node(N_B, rho_B, C["orange"], "ring", r=9.5)
+    o.append(f'<text x="{px(N_B)-13:.1f}" y="{py(rho_B)+21:.1f}" font-size="{fs(11.5, scale)}" '
+             f'fill="{C["orange"]}" text-anchor="end">等数据基线（仅覆盖 {N_B*meta["dy"]:.0f} m）</text>')
+    # 两叉四档（覆盖整段驻留；都在同一条等积线上）
+    for i, r in enumerate(scan):
+        cx, cy = node(r[2], r[5], C["blue"], "circle")
+        lab = f"W={r[0]:g}" + ("（超指标）" if r[5] > meta["rho_spec"] else "")
+        dx, dy = (16, -12) if i == 1 else (9, -9)   # W=1 让开等数据基线的圆环
+        o.append(f'<text x="{cx+dx:.1f}" y="{cy+dy:.1f}" font-size="{fs(11, scale)}" fill="{C["blue"]}" '
+                 f'font-family="ui-monospace,monospace">{lab}</text>')
+    o.append(f'<text x="516" y="128" font-size="{fs(11, scale)}" fill="{C["blue"]}">'
+             f'蓝点：两叉四档（覆盖整段 {L:.2f} m）</text>')
+    o.append('</svg>')
+    return "".join(o)
+
+
+# ---------------------------------------------------------------- 图 7 Pareto
 def chart_pareto(scan, meta, scale=1.0):
     w, h = 980, 340
     box = (58, 18, 690, h - 52)

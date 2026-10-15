@@ -16,9 +16,9 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from show_me_charts import (  # noqa: E402
-    SHOW, chart_aperture, chart_chain, chart_cost_pslr, chart_cost_swath, chart_dwell, chart_fair,
-    chart_pareto, chart_psf, load, rows_all, rows_fair, rows_psf, rows_spec,
-    rows_tradeoff,
+    SHOW, chart_aperture, chart_chain, chart_cost_pslr, chart_cost_swath, chart_dwell,
+    chart_dwell_res, chart_fair, chart_pareto, chart_psf, load, rows_all, rows_fair, rows_psf,
+    rows_spec, rows_tradeoff,
 )
 
 TEMPLATE = pathlib.Path(__file__).resolve().parent / "show_me_two_branch_deck.template.html"
@@ -62,6 +62,9 @@ def main():
         "<!--C:aperture-->": chart_aperture(meta),
         "<!--C:fair-->": chart_fair(scan, meta),
         "<!--C:dwell-->": chart_dwell(scan, meta),
+        "<!--C:dwellRes-->": chart_dwell_res(scan, meta),
+        "{{isoK}}": f"{sum(r[2]*r[5] for r in scan)/len(scan):.0f}",
+        "{{rhoOrd}}": f"{meta['w_12']*meta['N_s12']/meta['N_illum']:.4f}",
         "<!--C:pareto-->": chart_pareto(scan, meta),
         "<!--C:costSwath-->": chart_cost_swath(scan),
         "<!--C:costPslr-->": chart_cost_pslr(scan),
