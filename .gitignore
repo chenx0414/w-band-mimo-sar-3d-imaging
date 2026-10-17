@@ -47,7 +47,9 @@ slprj/
 codegen/
 # 大体量仿真数据（可重新生成，单文件最大 ~324MB）
 # 用 **/ 前缀，目录以后移动位置也不受影响；simulation_output_matlab* 同时覆盖 v2
+# 顶层与子目录（inject/main/mc）都要忽略 —— 注入算例的 R_pc/S_data 单文件可达 ~125MB
 **/simulation_output_matlab*/*.mat
+**/simulation_output_matlab*/*/*.mat
 
 # ---------- 通信协议对接产物（由 .mat 生成，可重新生成） ----------
 output/protocol/
