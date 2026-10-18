@@ -126,7 +126,7 @@ S_gam = g.L_v;                                                % 跨航迹斜坡�
 Q_R3_rad = Q_R3*pi;                                           % R3 (rad)
 d_gam = Q_R3_rad*lam/(2*pi*S_gam);                            % 等效 roll 边缘残余 (rad)
 d_z = Q_R3_rad*lam/(2*pi*2.0);                                % 等效 z_c 边缘残余 (m)
-fprintf('\n=== 5. 物理换算（R3 = %.1fπ = %.4f rad = λ/8 双程路差）===\n', Q_R3, Q_R3_rad);
+fprintf('\n=== 5. 物理换算（R3 = %.1fπ = %.4f rad 双程相位 = λ/4 双程路差）===\n', Q_R3, Q_R3_rad);
 fprintf('S_γ^eff = %.4f m/rad → Δγ(边缘) = %.4e rad = %.4f°；S_z^eff = 2 → Δz(边缘) = %.3f mm\n', ...
     S_gam, d_gam, rad2deg(d_gam), d_z*1e3);
 fprintf('保守包络 γ̇ = 6.283 °/s 下累积 Δγ 只需 %.2f ms（远小于 T_win = %.1f ms）\n', ...
