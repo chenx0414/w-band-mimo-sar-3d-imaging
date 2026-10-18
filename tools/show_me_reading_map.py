@@ -30,15 +30,20 @@ LR = os.path.relpath(ROOT / "docs/teach/lessons", HTML.parent).replace("\\", "/"
 
 PATH1 = dict(id="path1", status="now", title="路径一 · 结论线",
              sub="先建立全貌，再看正式版", tint="", items=[
-    dict(no="1", path="output/show-me/两叉架构_阶段汇报.html", mins=15,
+    dict(no="2", path="output/show-me/项目进展_决策与复核.html", mins=20,
+         title="项目进展 · 决策与复核",
+         why="翻页版，{deck_pages_progress}。**最新的一份**：从「两叉架构能压缩数据」讲到"
+             "「一篇可以动笔的论文」—— 七篇决策记录、核心的指标分配表、三次实跑复核，"
+             "以及三档容差口径 R1/R2/R3 与三条写作硬约束。"),
+    dict(no="2", path="output/show-me/两叉架构_阶段汇报.html", mins=15,
          title="两叉架构 · 阶段汇报",
          why="翻页版，{deck_pages} 页主汇报 + 1 页补充。结论最前置，带 ← → 翻页 / 目录 / "
              "连续阅读 / 点图放大。十五分钟拿到全部结论。"),
-    dict(no="2", path="output/show-me/两叉架构_三口径对比.html", mins=40,
+    dict(no="3", path="output/show-me/两叉架构_三口径对比.html", mins=40,
          title="两叉架构 · 三口径对比（长文）",
          why="同一份实跑的连续长文，按科研叙事走：问题 → 机理 → 首次测量 → 反直觉诊断 → "
              "三口径 → 代价核算 → 综合 → 自检 → 未解决 → 下一步。交给主任的正式版。"),
-    dict(no="3", path=R + "metrics-cheatsheet.html", mins=5,
+    dict(no="4", path=R + "metrics-cheatsheet.html", mins=5,
          title="指标口径速查",
          why="全部指标的口径表 + 三条更正记录。以后查任何数字都回这里，"
              "不必回翻长文。"),
@@ -46,64 +51,64 @@ PATH1 = dict(id="path1", status="now", title="路径一 · 结论线",
 
 PATH2 = dict(id="path2", status="now", title="路径二 · 教学线",
              sub="按编号读，顺序不能跳", tint="p2", items=[
-    dict(no="4", path=L + "0001-two-phase-residuals.html", mins=None,
+    dict(no="5", path=L + "0001-two-phase-residuals.html", mins=None,
          title="判据 π/2 从哪来",
          why="平面波近似的两个相位残差；为什么 L<sub>e</sub> = √(Rλ) = 4.0006 m。"),
-    dict(no="5", path=L + "0002-window-vs-step.html", mins=None,
+    dict(no="6", path=L + "0002-window-vs-step.html", mins=None,
          title="两根独立的旋钮 W 和 Δ",
          why="求和窗 W 与抽取步长 Δ 各管什么。这是本项目最容易混的一步。"),
-    dict(no="6", path=L + "0003-parameter-chain.html", mins=None,
+    dict(no="7", path=L + "0003-parameter-chain.html", mins=None,
          title="参数链：那些数字从哪来",
          why="六个输入推出八个量。§3 是 d<sub>y</sub> = 15.625 mm 的完整考古（为什么差 3.125%）。"),
-    dict(no="7", path=L + "0004-window-width-03635.html", mins=None,
+    dict(no="8", path=L + "0004-window-width-03635.html", mins=None,
          title="ρ<sub>细</sub> = 0.3635 W",
          why="细图分辨率只看窗宽。含三种「宽度」口径的区分，以及更正：矩形窗是 1.00W 不是 0.89W。"),
-    dict(no="8", path=L + "0005-effective-aperture.html", mins=None,
+    dict(no="9", path=L + "0005-effective-aperture.html", mins=None,
          title="等效孔径 2λR/W",
          why="W 与等效孔径是反比 —— 这一条解释了全部「反直觉」。"
              "从多普勒滤波器组出发的完整推导。"),
-    dict(no="9", path=L + "0006-aliasing-swath.html", mins=None,
+    dict(no="10", path=L + "0006-aliasing-swath.html", mins=None,
          title="幅宽硬边界 ±λR/(4Δ)",
          why="推导 λR/(4Δ) 的来源，并分清两种混叠：镜折叠与高频折返。"),
-    dict(no="10", path=L + "0007-sidelobe-pslr.html", mins=None,
+    dict(no="11", path=L + "0007-sidelobe-pslr.html", mins=None,
          title="旁瓣 PSLR",
          why="PSLR/ISLR 的定义与三种主瓣边界口径；更正「两套实现差 25 dB」"
              "→ 同 Δ 下最大 9.3 dB。"),
-    dict(no="11", path=L + "0008-three-baselines.html", mins=None,
+    dict(no="12", path=L + "0008-three-baselines.html", mins=None,
          title="三口径：为什么「两叉赢基线」是错觉",
          why="全案的落点。两叉是下传压缩器，不是成像算法。"),
-    dict(no="12", path=R + "two-branch-cheatsheet.html", mins=8,
+    dict(no="13", path=R + "two-branch-cheatsheet.html", mins=8,
          title="两叉架构速查（v3）",
          why="一页看完设计律与两根旋钮，含 d<sub>y</sub> 来历脚注。"),
-    dict(no="13", path=R + "residuals-cheatsheet.html", mins=6,
+    dict(no="14", path=R + "residuals-cheatsheet.html", mins=6,
          title="两个相位残差速查",
          why="λ/8 单程 ↔ π/2 双程的换算表，判据门限一页。"),
 ])
 
 PATH3 = dict(id="path3", status="hist", title="路径三 · 背景线",
              sub="按时间，理解怎么走到今天", tint="p3", items=[
-    dict(no="14", path="output/show-me/sim2_mimo_版本演进.html", mins=10,
+    dict(no="15", path="output/show-me/sim2_mimo_版本演进.html", mins=10,
          title="sim2_mimo 布阵版本演进",
          why="跨航迹向（x）布阵的版本时间线；方案表 6-5 指标对比。"
              "注意它的「20/15 mm」是**跨航迹**间距，与方位向的 15.625 mm 无关。"),
-    dict(no="15", path="output/show-me/角度域支路_图解.html", mins=15,
+    dict(no="16", path="output/show-me/角度域支路_图解.html", mins=15,
          title="方位角度域支路 vs BP · 图解",
          why="v3 引入的角度域支路（斜视角 RCMC + FFT 匹配滤波）图解；"
              "全长 5.5% 的差值从哪来。"),
-    dict(no="16", path="output/show-me/项目现状与后续路线.html", mins=10,
+    dict(no="17", path="output/show-me/项目现状与后续路线.html", mins=10,
          title="项目现状与后续路线",
          why="「现在手上有什么 / 三堵墙 / 目的地 / 后续路线」——战略视角，"
              "回答「整件事现在在哪一步」。"),
-    dict(no="17", path="output/show-me/沿航迹两步_可行性与机理.html", mins=20,
+    dict(no="18", path="output/show-me/沿航迹两步_可行性与机理.html", mins=20,
          title="沿航迹两步：可行性与机理",
          why="上一轮的 show-me。L<sub>e</sub> 的实测定界、4 m 是数学最优点、"
              "以及主任「分叉」方案的第一次实测。**本轮两叉的前身。**"),
-    dict(no="18", path="output/仿真报告/simulation_report/公式逐行详解.html", mins=60,
+    dict(no="19", path="output/仿真报告/simulation_report/公式逐行详解.html", mins=60,
          title="分维处理版仿真 · 公式逐行详解（ELI5）",
          why="公式讲解最系统的一份：10 条 MATLAB 先修、576 个等效相位中心怎么来、"
              "回波模型的完整推导、PSF 怎么量。**想把建模彻底搞懂就看这个。**"
              "（对应 v1 的 769 快照口径）"),
-    dict(no="19", path="output/仿真报告/simulation_report/仿真报告.html", mins=90,
+    dict(no="20", path="output/仿真报告/simulation_report/仿真报告.html", mins=90,
          title="W 波段三维成像仿真报告（旧版完整报告）",
          why="10 节 1.2 MB。**d<sub>y</sub> = 15.625 mm 的唯一书面出处在 §3.1**；"
              "还有 §6 验证断言、§7 保真度评估。口径已过时（800/160 MHz），"
@@ -121,6 +126,10 @@ AVOID = dict(id="avoid", status="avoid", title="别直接打开",
          title="show_me_two_branch.template.html",
          why="长文版的**生成器模板**，内含 <code>&#123;&#123;lambda&#125;&#125;</code> 之类占位符，直接打开是未填充状态。"
              "要看内容请打开它的产物（第 2 项）。"),
+    dict(no="A5", path="tools/show_me_progress_deck.template.html", mins=None, status="tpl",
+         title="show_me_progress_deck.template.html",
+         why="项目进展翻页版的**生成器模板**，含 `&#123;&#123;jumpButtons&#125;&#125;` 之类占位符，直接打开是未填充状态。"
+             "要看内容请打开它的产物（第 1 项）。"),
     dict(no="A3", path="tools/show_me_two_branch_deck.template.html", mins=None, status="tpl",
          title="show_me_two_branch_deck.template.html",
          why="翻页汇报版的生成器模板，同上。产物是第 1 项。"),
@@ -169,11 +178,11 @@ LEDE = ("仓库里现在有 19 份本项目的 HTML 产物、1 份**别人的**�
 
 
 # ---------------------------------------------------------------- 工具
-def deck_pages() -> str:
+def deck_pages(name="两叉架构_阶段汇报.html") -> str:
     """从已生成的翻页汇报里数页数 —— 免得地图里的「N 页主汇报」随时间过期。"""
-    f = HTML.parent / "两叉架构_阶段汇报.html"
+    f = HTML.parent / name
     if not f.exists():
-        sys.exit("阅读地图需要 output/show-me/两叉架构_阶段汇报.html 已生成（先跑 deck 生成器）")
+        sys.exit(f"阅读地图需要 output/show-me/{name} 已生成（先跑 deck 生成器）")
     h = f.read_text(encoding="utf-8")
     main = len(re.findall(r'<section class="slide" id="slide-\d+" data-kind="main"', h))
     supp = len(re.findall(r'<section class="slide" id="slide-\d+" data-kind="supplement"', h))
@@ -182,7 +191,8 @@ def deck_pages() -> str:
 
 def fill(t: str) -> str:
     """数据字符串里的 {deck_pages} 等事实占位符，渲染时用实测值替换。"""
-    return t.replace("{deck_pages}", deck_pages())
+    t = t.replace("{deck_pages}", deck_pages())
+    return t.replace("{deck_pages_progress}", deck_pages("项目进展_决策与复核.html"))
 
 
 def md_bold(t: str) -> str:
