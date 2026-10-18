@@ -32,9 +32,9 @@ PATH1 = dict(id="path1", status="now", title="路径一 · 结论线",
              sub="先建立全貌，再看正式版", tint="", items=[
     dict(no="2", path="output/show-me/项目进展_决策与复核.html", mins=20,
          title="项目进展 · 决策与复核",
-         why="翻页版，{deck_pages_progress}。**最新的一份**：从「两叉架构能压缩数据」讲到"
-             "「一篇可以动笔的论文」—— 七篇决策记录、核心的指标分配表、三次实跑复核，"
-             "以及三档容差口径 R1/R2/R3 与三条写作硬约束。"),
+         why="翻页版，{deck_pages_progress}，**面向别人的学术汇报版式**（action title 写结论、每页一个图表、"
+             "figure 左 / 解读右、引用标在页脚）：从「压缩会不会压掉质量」讲到「一篇可以动笔的论文」"
+             "—— 三档容差口径 R1/R2/R3 与三条写作硬约束。只读标题即可读出完整论证。"),
     dict(no="2", path="output/show-me/两叉架构_阶段汇报.html", mins=15,
          title="两叉架构 · 阶段汇报",
          why="翻页版，{deck_pages} 页主汇报 + 1 页补充。结论最前置，带 ← → 翻页 / 目录 / "
