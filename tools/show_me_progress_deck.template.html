@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W 波段机载稀疏 MIMO-SAR 三维成像 · 阶段进展汇报</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4f0;color:#233745;font:18px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif}
+button,a{touch-action:manipulation}
+button{font:inherit;cursor:pointer}
+a{color:#226f8b;text-underline-offset:3px}
+h1{font-size:32px;line-height:1.35;margin:8px 0 20px;color:#1e4557}
+h2{font-size:23px}
+h3{font-size:19px;margin:0 0 10px;color:#2b566b}
+p{margin:10px 0}
+.kicker{font-size:13px;color:#7c817b;letter-spacing:.09em}
+.slide{display:none;max-width:1390px;margin:auto;padding:30px 40px 110px;min-height:100vh}
+.slide.active{display:block}
+.deck-title{font-size:16px;color:#526f7f;border-left:3px solid #9db9c5;padding-left:12px;margin-bottom:18px}
+.deck-title span{font-size:14px;color:#7c8b93}
+.lead{font-size:22px;line-height:1.5;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.grid.wide{grid-template-columns:2.6fr 1fr}
+.grid.three{grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:white;border:1px solid #dde4e6;border-radius:10px;padding:18px 21px;margin:0 0 14px}
+.card p{font-size:17px;margin:0}
+.card span{color:#67808c;font-size:16px}
+.card.caution{border-left:4px solid #b49764;background:#fffdf8}
+.card.good{border-left:4px solid #8a9e84;background:#fbfdf9}
+.takeaway{background:#e7f0f2;border-left:4px solid #5d8d9e;padding:14px 20px;font-size:19px;margin:20px 0}
+.takeaway.warning{background:#f7eddc;border-color:#c3975c}
+.metric-definition{padding:12px 18px;margin:12px 0 16px;background:#eef2ec;border-left:3px solid #8a9e84;border-radius:5px;font-size:16px;line-height:1.65}
+.metric-definition strong{color:#2b566b}
+.table-wrap{overflow:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;background:white;font-size:17px}
+th{text-align:left;background:#eaf0f1;color:#355564}
+td,th{padding:12px 16px;border-bottom:1px solid #dde5e8;vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15.5px}
+tr.hi td{background:#f2f7f8}
+.tag{display:inline-block;font-family:ui-monospace,monospace;font-size:12.5px;padding:1px 8px;border-radius:999px;border:1px solid #cfd9dd;color:#526f7f;white-space:nowrap}
+.tag.ok{color:#43704a;border-color:#a7c3ab;background:#f1f7f1}
+.tag.warn{color:#8a6100;border-color:#d3b988;background:#fdf8ee}
+.tag.bad{color:#a8342b;border-color:#d9a9a3;background:#fdf3f2}
+figure{margin:12px 0 18px}
+figure svg,figure img{display:block;width:100%;height:auto;max-height:400px;background:white;border:1px solid #e0e7e9;border-radius:6px;cursor:zoom-in}
+figcaption{font-size:13px;color:#607480;line-height:1.55;margin-top:8px}
+figcaption b{color:#355564;font-family:ui-monospace,monospace;font-size:12.5px;letter-spacing:.03em}
+.deriv{background:white;border:1px solid #dde4e6;border-radius:10px;padding:16px 22px;overflow-x:auto;margin:14px 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;line-height:1.9}
+.speaker{margin:14px 0;background:#f0f0e9;border-radius:6px;padding:10px 15px;font-size:15px}
+.speaker summary{cursor:pointer;color:#526f7f}
+.source{font-size:13px;line-height:1.6;color:#6e8087;border-top:1px solid #d6dfe2;padding-top:12px;margin-top:22px}
+/* ---------- 逐页 max-height：把图压到与标题、结论同屏 ---------- */
+#slide-3 figure svg{max-height:190px}
+#slide-4 figure svg{max-height:300px}
+#slide-5 figure svg{max-height:270px}
+#slide-6 figure svg{max-height:300px}
+#slide-7 figure svg{max-height:310px}
+#slide-8 figure svg{max-height:350px}
+#slide-9 figure svg{max-height:300px}
+#slide-10 figure svg{max-height:310px}
+#slide-11 figure svg{max-height:320px}
+#slide-12 figure svg{max-height:300px}
+#slide-14 figure svg{max-height:250px}
+/* ---------- 翻页控件 ---------- */
+.toolbar{position:fixed;bottom:0;left:0;right:0;background:#fffef9f5;backdrop-filter:blur(10px);border-top:1px solid #d0dce0;display:flex;align-items:center;gap:12px;padding:12px 24px;z-index:10;box-shadow:0 -4px 18px #203c4510}
+.toolbar button{border:1px solid #bdcdd2;border-radius:7px;background:white;padding:7px 16px;font-size:15px;color:#315565}
+.toolbar button:disabled{opacity:.42;cursor:default}
+.toolbar .current{flex:1;text-align:center;font-size:14px;color:#607680}
+.bar{position:fixed;top:0;left:0;height:4px;background:#548397;z-index:11;transition:width .2s}
+.jump{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#213d4ca0;z-index:20}
+.jump.open{display:flex}
+.jump-box{width:760px;max-width:92vw;max-height:85vh;overflow:auto;background:#fffefb;padding:25px;border-radius:12px}
+.jump-box button{display:block;width:100%;text-align:left;background:#eef3f4;border:0;border-radius:7px;margin:8px 0;padding:10px 15px;font-size:16px;color:#315565}
+dialog{width:96vw;max-width:1500px;max-height:96vh;border:0;padding:14px;background:white;border-radius:8px}
+dialog svg,dialog img{width:100%;height:auto}
+dialog button{position:sticky;top:0;float:right;padding:8px 16px;font-size:15px}
+dialog::backdrop{background:#183442ba}
+.overview .slide{display:block;border-bottom:2px solid #cad9df;min-height:0}
+.overview .toolbar{position:sticky}
+body.overview .bar{display:none}
+@media(max-width:800px){
+  body{font-size:16px}
+  .slide{padding:25px 18px 130px}
+  h1{font-size:26px}.lead{font-size:19px}
+  .grid,.grid.wide,.grid.three{grid-template-columns:1fr}
+  td,th{font-size:14px;padding:9px}
+  .toolbar{gap:6px;padding:8px;flex-wrap:wrap}
+  .toolbar button{font-size:13px;padding:6px 9px}
+  .toolbar .current{order:-1;flex-basis:100%}
+  .card p{font-size:16px}.takeaway{font-size:17px}
+}
+@media print{
+  body{background:white;font-size:11pt}
+  .slide{display:block;min-height:0;padding:20px;break-after:page}
+  h1{font-size:23pt}.lead{font-size:15pt}
+  .toolbar,.bar,.jump,.speaker,dialog{display:none}
+  .slide[data-kind=supplement]{display:none}
+  .card p,table{font-size:11pt}
+  .source,figcaption{font-size:9pt}
+  .card,figure,.table-wrap,.deriv{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8d8779"/></marker></defs>
+</svg>
+<main>
+
+<!-- ============================================================ 01 -->
+<section class="slide" id="slide-1" data-kind="main" aria-labelledby="title-1">
+<header>
+  <div class="kicker">阶段进展汇报 · {{date}} · 01 / 问题</div>
+  <h1 id="title-1">从「两叉架构能压缩数据」到「一篇可以动笔的论文」</h1>
+</header>
+<p class="deck-title">W 波段机载稀疏 MIMO-SAR 三维成像 · 机上预求和窗口与位姿误差的联合设计<br>
+<span>本次汇报 = 上一次汇报之后的全部进展：把机理收敛成一篇论文，并把每个结论做成可复核的</span></p>
+<p class="lead">上次汇报的落点是「这个方向可行」。这一次的落点是：<b>它已经是一篇论文，剩下的只是把数跑全、把字写出来。</b></p>
+<div class="grid three">
+  <div class="card"><h3>做了什么</h3><p>七篇决策记录 + 一份论文方案 + 三次实跑复核</p></div>
+  <div class="card"><h3>结论是什么</h3><p>压缩与校正共享同一个旋钮，且这个旋钮的取值被物理门限钉住</p></div>
+  <div class="card"><h3>还差什么</h3><p>算力数字、两叉稳健性、报告更新、挂飞清单</p></div>
+</div>
+<p class="takeaway">一句话：<b>「机上少求和 + 分叉」不是省掉补偿，而是把补偿的相干长度从整段驻留 529 m 缩到 4 m 窗口（132×）—— 这一步只发生在机上。</b></p>
+</section>
+
+<!-- ============================================================ 02 -->
+<section class="slide" id="slide-2" data-kind="main" aria-labelledby="title-2">
+<header>
+  <div class="kicker">阶段进展汇报 · {{date}} · 02 / 本次汇报的结论</div>
+  <h1 id="title-2">本次汇报的四个结论</h1>
+</header>
+<p class="lead">按「可被证伪」的标准写，每条都标了它的出处（决策记录编号或实跑 ticket）。</p>
+<div class="grid">
+  <div class="card good"><h3>① 耦合成立，且是「共享同一个自由度」</h3>
+    <p>预求和窗长 <b>W</b> 同时是压缩旋钮与运动相干长度。<span>出处：决策记录 ADR-0004</span></p></div>
+  <div class="card good"><h3>② 「窗内免补偿」不成立</h3>
+    <p>免补偿所需姿态率比保守包络严 <b>2–3 个数量级</b>。<span>出处：ADR-0003</span></p></div>
+  <div class="card good"><h3>③ 机上只需 3–4 个实系数，粗图就够用</h3>
+    <p>低阶窗口校正把粗图裂化点从 <b>0.5 °/s</b> 推到 <b>≳12.6 °/s</b>，覆盖包络。<span>出处：实跑 ticket #18</span></p></div>
+  <div class="card good"><h3>④ 容差要分三档，不能用一个门限</h3>
+    <p>可忽略 <b>π/8</b> &lt; 细图 <b>π/2</b> &lt; 粗图 <b>2π–3π</b>。<span>出处：#18 / #22</span></p></div>
+</div>
+<p class="takeaway warning">⚠️ 三条写作硬约束（缺一不可辩护）：<b>「机上」不可省</b> · <b>不写「分辨率更高」</b> · <b>不写「免补偿」</b>。</p>
+</section>
+
+<!-- ============================================================ 03 -->
+<section class="slide" id="slide-3" data-kind="main" aria-labelledby="title-3">
+<header>
+  <div class="kicker">阶段进展汇报 · {{date}} · 03 / 工作链条</div>
+  <h1 id="title-3">这一个月做了四件事，顺序不能换</h1>
+</header>
+<p class="lead">先收敛决策，再锁方案，再做实跑复核 —— 最后才动笔。理由是：<b>口径没定死就写作，会写出互相矛盾的初稿。</b></p>
+<figure>
+  <!--C:chain-->
+  <figcaption><b>图 1</b>　工作链条。四段之间只有一个约束：实跑复核必须回到决策记录上（补数不改决定），方案必须把决策记录原样收拢。</figcaption>
+</figure>
+<p class="takeaway">裁决点只有两个：<b>「共享同一个自由度」是否成立</b>，以及 <b>「多大算塌」是哪一档口径</b>。两个都已经有答案。</p>
+</section>
+
+<!-- ============================================================ 04 -->
+<section class="slide" id="slide-4" data-kind="main" aria-labelledby="title-4">
+<header>
+  <div class="kicker">阶段进展汇报 · {{date}} · 04 / 耦合形式</div>
+  <h1 id="title-4">压缩与校正为什么是同一件事？</h1>
+</header>
+<p class="lead">因为机上的预求和窗长 <b>W</b> 同时决定了两件互不相干的事 —— <b>它在频域是压缩旋钮，在时域是相干长度。</b></p>
+<figure>
+  <!--C:coupling-->
+  <figcaption><b>图 2</b>　窗长 W 的双重身份。取 <b>W = L_e = √(Rλ) ≈ 4.00 m</b> 时两重身份同时被静态判据钉住：既给出推荐的压缩比，也给出机上补偿的相干长度。</figcaption>
+</figure>
+<p class="takeaway">耦合 = <b>两个分支共享同一个自由度</b>，不是并列的两个卖点。⚠️「缩短 132×」只限机上那一步 —— 地面细支路的相干长度仍是整段驻留。</p>
+</section>
+
+<!-- ============================================================ 05 -->
+<section class="slide" id="slide-5" data-kind="main" aria-labelledby="title-5">
+<header>
+  <div class="kicker">阶段进展汇报 · {{date}} · 05 / 误差源边界</div>
+  <h1 id="title-5">哪些误差进模型，哪些明确不进？</h1>
+</header>
+<p class="lead">把误差源划成三层，每层给出**明确的纳入 / 排除处置** —— 尤其要写出排除的那一层，不许沉默略过。</p>
+<figure>
+  <!--C:layers-->
+  <figcaption><b>图 3</b>　误差源三层边界。刚体层五参数 <b>(x_c, y_c, z_c, α, γ)</b> 进模型；24 时隙 TDMA 采「同一慢时刻」假设（姿态时变 0.016 mm ≪ 门限，可忽略）；阵元级柔性形变与安装偏差显式排除并引文献说明未含项量级。</figcaption>
+</figure>
+<p class="takeaway">这一层的价值是<b>定义域</b>：后面的指标分配链只在这个定义域内成立。原来当成创新点的「24 时隙 TDMA 耦合」被裁决为**假设条目**，不再作卖点。</p>
+</section>
+
+<!-- ============================================================ 06 -->
+<section class="slide" id="slide-6" data-kind="main" aria-labelledby="title-6">
+<header>
+  <div class="kicker">阶段进展汇报 · {{date}} · 06 / 一个具体的松弛</div>
+  <h1 id="title-6">阵列是两排、不严格共线，pitch 惰性还成立吗？</h1>
+</header>
+<p class="lead">文献给的充分条件是「阵元严格共线于 pitch 转轴」。我们把它<b>松弛为「阵元关于阵列轴反对称」</b> —— 这是一个具体、可核的增量。</p>
+<figure>
+  <!--C:pitch-->
+  <figcaption><b>图 4</b>　pitch 对双程路差的两项残差（对称主轴项 ≤ <b>4e−11 m</b>、x 错位交叉项 ≤ <b>3e−8 m</b>），比破坏判据 <b>λ/16 = 0.200 mm</b> 低约 4 个数量级。破坏条件 <b>δy·β &gt; λ/16</b>：β = 1° 时阵列不对称偏移须 ≲ <b>11.5 mm</b>。</figcaption>
+</figure>
+<p class="takeaway">设计事实已由主任确认（两排沿航迹错位、阵列中心取中线）→ <b>反对称前提成立，无遗留待核对项</b>。也可以说清一件事：机体↔阵列的安装偏角<b>不破坏</b>惰性，只进姿态换算。</p>
+</section>
+
+<!-- ============================================================ 07 -->
+<section class="slide" id="slide-7" data-kind="main" aria-labelledby="title-7">
+<header>
+  <div class="kicker">阶段进展汇报 · {{date}} · 07 / 门限</div>
+  <h1 id="title-7">「飞 4 m 时误差很小、可以直接求和」——成立吗？</h1>
+</header>
+<p class="lead">不成立。把门限写成一条曲线后，保守包络整条都在门限之上。</p>
+<div class="deriv">Δφ(f, A, T) = (2π/λ)·S_q^eff·A·2πf·T ≤ π/8   ⟺   A_q,max(f, T) = (λ/16) / (S_q^eff·2πfT)</div>
+<figure>
+  <!--C:threshold-->
+  <figcaption><b>图 5</b>　免补偿门限曲线（T = T_win = 96.0 ms）与保守包络。包络在门限之上 <b>2–3 个数量级</b>；量级复核：姿态率 6.3 °/s 时窗内累积 Δγ = 0.604°，双程相位约 <b>62 rad ≈ 10 圈</b> → 窗内求和自相消，粗图不可逆地塌。</figcaption>
+</figure>
+<p class="takeaway warning">这不是「精度差一点」，是结构性的。所以论文里<b>不写「免补偿」</b>，写的是「窗口内低阶校正」。</p>
+</section>
+
+<!-- ============================================================ 08 -->
+<section class="slide" id="slide-8" data-kind="main" aria-labelledby="title-8">
+<header>
+  <div class="kicker">阶段进展汇报 · {{date}} · 08 / 指标分配</div>
+  <h1 id="title-8">POS 要选到哪一档、慢数据要多快上送？</h1>
+</header>
+<p class="lead">这是论文的核心表，也是目标刊最认的「设计要求与指标分配」形态。<b>判定列取保守档（双程相位 π/8），因此是保守下界。</b></p>
+<figure>
+  <!--C:alloc-->
+  <figcaption><b>图 6</b>　指标分配表（保守包络）。姿态块由跨航迹斜坡主导，位置块由垂直位置 <b>z_c</b> 主导；<b>z_c 的预算 0.100 mm 比 RTK 垂直精度严 500×</b> → 单列「须窗口校正」，不参档位判定。</figcaption>
+</figure>
+<p class="takeaway">结论是「<b>分配</b>」而不是「不达标」：<b>低频归 POS、高频归自聚焦</b>。唯一的达标格（导航级 + 1000 Hz）依赖「零阶保持取半间隔」这条口径 —— 论文会写明这一点。</p>
+</section>
+
+<!-- ============================================================ 09 -->
+<section class="slide" id="slide-9" data-kind="main" aria-labelledby="title-9">
+<header>
+  <div class="kicker">阶段进展汇报 · {{date}} · 09 / 口径分层</div>
+  <h1 id="title-9">「残余相位够不够」有唯一答案吗？没有，有三档。</h1>
+</header>
+<p class="lead">同一个残差，对「不引入可见退化」「细图不散焦」「粗图不裂」是三个问题。<b>混用就会自相矛盾。</b></p>
+<figure>
+  <!--C:ladder-->
+  <figcaption><b>图 7</b>　三档口径：<b>R1 = π/8</b>（可忽略，分配表判定列）、<b>R3 = π/2</b>（细图实测）、<b>R2 = 2π–3π</b>（粗图实测）。对应关系：R3 是 R1 的 4×，R2 是 R1 的 16–24×。</figcaption>
+</figure>
+<p class="takeaway">写作硬规则：<b>一条结论只能引用一档，且必须写出引用的是哪一档。</b>R1 是三者中唯一对粗图与细图都成立的上界 —— 这是分配表用它的理由。</p>
+</section>
+
+<!-- ============================================================ 10 -->
+<section class="slide" id="slide-10" data-kind="main" aria-labelledby="title-10">
+<header>
+  <div class="kicker">阶段进展汇报 · {{date}} · 10 / 实跑复核一</div>
+  <h1 id="title-10">注入误差到成像的最小闭环，跑通了吗？</h1>
+</header>
+<p class="lead">跑通了，而且注入关闭时<b>逐位复现</b>原基线 —— 这条是后面一切改动的护栏。</p>
+<figure>
+  <!--C:m0-->
+  <figcaption><b>图 8</b>　M0 自对照闭环（同一算例的误差前 / 误差后，共享同一噪声实现）。未补偿时保守包络算例把像打散（跨航迹波束被姿态误差移出数十个波束宽），复相关掉到 <b>0.002–0.21</b>。</figcaption>
+</figure>
+<p class="takeaway">闭环成立的价值不只是「能跑」：它把<b>同一套算例</b>变成后面算力断言、保真度定界、判定表复核的公共输入（按 <span class="tag">case_id</span> 引用，不各造一套）。</p>
+</section>
+
+<!-- ============================================================ 11 -->
+<section class="slide" id="slide-11" data-kind="main" aria-labelledby="title-11">
+<header>
+  <div class="kicker">阶段进展汇报 · {{date}} · 11 / 实跑复核二</div>
+  <h1 id="title-11">机上只做「低阶校正」，粗图保得住吗？</h1>
+</header>
+<p class="lead">保得住 —— 但「1–2 个参数」的说法<b>不成立</b>，需要 <b>3–4 个实系数</b>，而且线性项<b>必须含跨航迹</b>。</p>
+<figure>
+  <!--C:loworder-->
+  <figcaption><b>图 9</b>　粗图保真度 vs 姿态变化率。无校正裂化点 ≈ <b>0.5 °/s</b>；含跨航迹线性的 2 参数推到 <b>≈7.5 °/s</b>；4 参数 <b>≳12.6 °/s</b> —— 均覆盖保守包络 <b>6.28 °/s</b>（包络处 2 参数复相关 0.61、4 参数 0.99）。</figcaption>
+</figure>
+<p class="takeaway">这一条把「机上算力」这个卖点钉成<b>可检验</b>的形式：不是「机上不补偿」，而是「机上每窗只加 O(1) 个实系数的校正，主算力（全参数匹配滤波）本来就在地面」。</p>
+</section>
+
+<!-- ============================================================ 12 -->
+<section class="slide" id="slide-12" data-kind="main" aria-labelledby="title-12">
+<header>
+  <div class="kicker">阶段进展汇报 · {{date}} · 12 / 实跑复核三</div>
+  <h1 id="title-12">地面细处理那一侧，容差是多少？</h1>
+</header>
+<p class="lead">这原本是全项目<b>唯一一处真空</b>（没人量过）。现在有了：<b>残余双程相位 π/2</b>。</p>
+<figure>
+  <!--C:fine-->
+  <figcaption><b>图 10</b>　细图对残余二次相位的容差。判据取「细图 −3 dB 主瓣增宽 ≤ 10%」—— <b>与 R1、R2 都不同类</b>（粗图的复相关判据搬到细图会落在 1.91π，与粗图几乎同类、区分不开）。π/2 处增宽 +7.9%、峰值损失 −0.82 dB；π 处增宽 +103%，判散焦。</figcaption>
+</figure>
+<p class="takeaway">R3 = π/2 是 R1 的 4×，比粗图严约 5× —— <b>三档口径由此齐备且有有序</b>。</p>
+</section>
+
+<!-- ============================================================ 13 -->
+<section class="slide" id="slide-13" data-kind="main" aria-labelledby="title-13">
+<header>
+  <div class="kicker">阶段进展汇报 · {{date}} · 13 / 判断表复核</div>
+  <h1 id="title-13">那张分配表，逐格验过吗？</h1>
+</header>
+<p class="lead">验过：<b>28 格（姿态 4×4 + 位置 3×4）逐格覆盖，与表判定列 0 不一致</b>；振动档旁证 4 格全不达标。</p>
+<div class="grid">
+  <div class="card"><h3>这一票验到了什么</h3>
+    <p>敏感度 <b>S_q^eff</b> 的实跑复现（γ = 1.4975、z_c = 2.0 逐位一致）与口径差 —— <span>即「表里的判定是按什么口径算出来的」</span></p></div>
+  <div class="card caution"><h3>没验到什么（如实记）</h3>
+    <p>它检的是<b>判定列与残差定义的内部自洽</b>，<b>不能当作对表数字的独立重验</b> —— 因为复核用的就是表自己的残差式。</p></div>
+</div>
+<div class="grid">
+  <div class="card"><h3>两条口径护栏（不改表）</h3>
+    <p>① 零阶保持取<b>半间隔</b>（ZOH 峰值可达 2×）　② <b>y_c 行的 ✓ 依赖评估点</b>（换驻留包络读法该行 4 格全 ✗）</p></div>
+  <div class="card good"><h3>顺带厘清的一件事</h3>
+    <p>表的残差判的是<b>慢数据链自己的贡献</b>，不是成像前的全部残余。另两项（窗内物理曲率底 → 归机上低阶校正；振动档整周期残余 → 归自聚焦）不在判定列里。</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 14 -->
+<section class="slide" id="slide-14" data-kind="main" aria-labelledby="title-14">
+<header>
+  <div class="kicker">阶段进展汇报 · {{date}} · 14 / 结论与后续</div>
+  <h1 id="title-14">现在到了哪一步，接下来做什么？</h1>
+</header>
+<p class="lead">论文方案已锁定（题目、章节骨架、口径、证据顺序），<b>只剩把数跑全、把字写出来。</b></p>
+<figure>
+  <!--C:plan-->
+  <figcaption><b>图 11</b>　后续证据与时间线。投稿窗口与挂飞实测同期（2027-03）—— <b>投稿时手上没有挂飞数据</b>，所以论证基座是解析预算 + 注入式自对照 + 文献锚 + 明写局限 + 一份挂飞可执行的验证清单。</figcaption>
+</figure>
+<div class="grid three">
+  <div class="card"><h3>四项剩余证据</h3><p>算力断言 · 两叉稳健性 · 报告更新 · 挂飞清单</p></div>
+  <div class="card"><h3>两个目标刊选项</h3><p>《遥测遥控》（CSTPCD 档，形态最合）为投稿目标；EI 档留作改投</p></div>
+  <div class="card"><h3>一条纪律</h3><p>决策记录已冻结；实跑只补数、不改决定</p></div>
+</div>
+<p class="takeaway">本次汇报的一句话落点：<b>「机上少求和 + 分叉」的价值不是省掉补偿，而是把补偿的相干长度缩短 132 倍 —— 且只限机上那一步；容差按粗图 / 细图 / 可忽略分三档，各有实测出处。</b></p>
+</section>
+
+<!-- ============================================================ 附录 -->
+<section class="slide" id="slide-15" data-kind="supplement" aria-labelledby="title-15">
+<header>
+  <div class="kicker">补充材料 · 不计入汇报页数 · 口径速查</div>
+  <h1 id="title-15">口径与术语速查（答疑备用）</h1>
+</header>
+<div class="table-wrap">
+<table>
+<thead><tr><th>符号 / 档</th><th>口径</th><th>数值</th><th>用在哪</th></tr></thead>
+<tbody>
+<tr><td class="num">λ/16</td><td>双程路差</td><td class="num">0.200 mm</td><td>R1 破坏判据（<span class="tag">ADR-0001/0002/0003</span>）</td></tr>
+<tr><td class="num">π/8</td><td>双程相位</td><td class="num">0.3927 rad</td><td>R1 = 可忽略档，分配表判定列</td></tr>
+<tr><td class="num">π/2</td><td>双程相位</td><td class="num">1.5708 rad</td><td>R3 = 细图档（双程路差 λ/4 = 0.801 mm）</td></tr>
+<tr><td class="num">2π–3π</td><td>双程相位</td><td class="num">6.283–9.425 rad</td><td>R2 = 粗图档</td></tr>
+<tr class="hi"><td class="num">λ/8</td><td>两种口径</td><td class="num">0.400 mm</td><td>作双程路差 ↔ π/4；作单程路差 ↔ π/2。⚠️ 引用时「双程 / 单程」不可省</td></tr>
+<tr><td class="num">W = L_e</td><td>预求和窗长</td><td class="num">4.00 m</td><td>同时是压缩旋钮与相干长度（<span class="tag">ADR-0004</span>）</td></tr>
+<tr><td class="num">T_coh</td><td>机上相干长度</td><td class="num">96.0 ms</td><td>= W / v_a；替 T_dwell = 12.70 s（132×）</td></tr>
+<tr><td class="num">S_γ^eff</td><td>跨航迹斜坡幅度</td><td class="num">1.4975 m/rad</td><td>门限曲线的主项（<span class="tag">ADR-0006</span>）</td></tr>
+</tbody>
+</table>
+</div>
+<div class="grid">
+  <div class="card caution"><h3>三条写作硬约束</h3>
+    <p>① 「机上」不可省　② 不写「分辨率更高 / 算法更优」　③ 不写「免补偿」<br>
+       <span>依据：地面细支路相干长度仍是整段驻留；数据量与分辨率在同一条等积线（点数 × 分辨率 ≈ 737 m·点）；免补偿已被判不成立。</span></p></div>
+  <div class="card"><h3>已被取代、不得复活的表述</h3>
+    <p>「4 m 窗口 = 运动误差惰性区」→ 应为「机上那一步的相干长度缩短」；<br>
+       「每窗 1–2 个参数」→ 应为「3–4 个实系数」；<br>
+       「粗图裂化点 ≈ 0.080 °/s」→ 实测无校正 ≈ 0.5 °/s。</p></div>
+</div>
+<div class="source">本次汇报的每个数字都可在仓库里追到出处：七篇决策记录（ADR-0001 ~ 0007）、论文 §0 口径页、以及三次实跑复核的说明文件与算例索引。图的绘制与数据装载是共享模块，重跑即自愈。</div>
+</section>
+
+</main>
+
+<div class="toolbar">
+  <button id="prev">← 上一页</button>
+  <button id="menu">目录</button>
+  <span class="current"></span>
+  <button id="overview">连续阅读</button>
+  <button id="print">打印主汇报</button>
+  <button id="next">下一页 →</button>
+</div>
+
+<div class="jump">
+  <div class="jump-box">
+    {{jumpButtons}}
+  </div>
+</div>
+
+<dialog><button>关闭放大</button><img alt="放大图"></dialog>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const mainSlides = slides.filter(s => s.dataset.kind !== 'supplement');
+const mainSet = new Set(mainSlides);
+let active = 0;
+const current = document.querySelector('.current');
+const bar = document.querySelector('.bar');
+const menu = document.querySelector('.jump');
+const dialog = document.querySelector('dialog');
+
+function go(n) {
+  active = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => s.classList.toggle('active', i === active));
+  const m = mainSet.has(slides[active]) ? mainSlides.indexOf(slides[active]) + 1 : null;
+  current.textContent = m ? `汇报 ${m} / ${mainSlides.length} · ← → 翻页` : `补充材料 · 不计入汇报页数`;
+  bar.style.width = m / mainSlides.length * 100 + '%';
+  history.replaceState(null, '', '#slide-' + (active + 1));
+  menu.classList.remove('open');
+  window.scrollTo(0, 0);
+  document.querySelector('#prev').disabled = active === 0;
+  document.querySelector('#next').disabled = active === slides.length - 1;
+}
+document.querySelector('#prev').onclick = () => go(active - 1);
+document.querySelector('#next').onclick = () => go(active + 1);
+document.querySelector('#menu').onclick = () => menu.classList.toggle('open');
+document.querySelector('#overview').onclick = () => {
+  document.body.classList.toggle('overview');
+  document.querySelector('#overview').textContent =
+    document.body.classList.contains('overview') ? '逐页模式' : '连续阅读';
+  window.scrollTo(0, 0);
+};
+document.querySelector('#print').onclick = () => print();
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(Number(b.dataset.go) - 1));
+menu.addEventListener('click', e => { if (e.target === menu) menu.classList.remove('open'); });
+
+document.querySelectorAll('figure img, figure svg').forEach(el => {
+  el.tabIndex = 0;
+  const zoom = () => {
+    const box = dialog;
+    const old = box.querySelector('svg, img');
+    const clone = el.cloneNode(true);
+    clone.style.cursor = 'default';
+    old.replaceWith(clone);
+    box.showModal();
+  };
+  el.onclick = zoom;
+  el.onkeydown = e => { if (e.key === 'Enter') zoom(); };
+});
+dialog.querySelector('button').onclick = () => dialog.close();
+document.addEventListener('keydown', e => {
+  if (dialog.open || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(active + 1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(active - 1); }
+  if (e.key === 'Escape') menu.classList.remove('open');
+});
+go(Number((location.hash.match(/slide-(\d+)/) || [])[1] || 1) - 1);
+</script>
+</body>
+</html>
