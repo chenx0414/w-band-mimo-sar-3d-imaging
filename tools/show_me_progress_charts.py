@@ -81,11 +81,14 @@ def box(x, y, w, h, lines, fill="#fff", stroke=None, fs_=13, bold_first=True, ra
     o = [f'<rect x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}" rx="{radius}" '
          f'fill="{fill}" stroke="{stroke}" stroke-width="1.6"/>']
     n = len(lines)
-    y0 = y + h / 2 - (n - 1) * 11 * SC / 1.6
+    step = 26 * SC / 1.6                      # 行距：跟随放大系数，避免两行贴死
+    y0 = y + h / 2 - (n - 1) * step / 2 + step / 3
     for i, t in enumerate(lines):
-        wgt = ' font-weight="700"' if (i == 0 and bold_first) else ""
-        col = C["primary"] if (i == 0 and bold_first) else C["muted"]
-        o.append(f'<text x="{x+w/2:.0f}" y="{y0+i*21*SC/1.6:.0f}" font-size="{fs(fs_)}" fill="{col}" '
+        first = (i == 0 and bold_first)
+        wgt = ' font-weight="700"' if first else ""
+        col = C["primary"] if first else C["muted"]
+        size = fs(fs_) if first else fs(fs_ * 0.86)   # 副行略小，两行不挤
+        o.append(f'<text x="{x+w/2:.0f}" y="{y0+i*step:.0f}" font-size="{size}" fill="{col}" '
                  f'text-anchor="middle"{wgt}>{t}</text>')
     return "".join(o)
 
