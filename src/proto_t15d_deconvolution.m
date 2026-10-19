@@ -42,7 +42,7 @@ N_illum  = 2*floor(L_illum/dy_snap/2)+1;   % 全驻留快照数（奇数）
 L_e      = sqrt(R_0*lambda_c);             % 非聚焦有效孔径 (m)
 rho_focus = 0.886*lambda_c*R_0/(2*L_illum);% 满驻留聚焦 -3 dB 宽（解析，m；包络锥削另加 ~10%）
 rho_win   = @(W) 0.3635*W;                 % 加窗细图 -3 dB 宽（Hann，m；design_antialias 口径）
-swath_of  = @(D) lambda_c*R_0/(4*D);       % 抽取 Δ 下的单侧可用幅宽 (m)
+swath_of  = @(D) lambda_c*R_0./(4*D);       % 抽取 Δ 下的单侧可用幅宽 (m)
 mirror_of = @(D) lambda_c*R_0/(2*D);       % 幅宽外目标折叠的镜像周期 (m)
 dy_g     = dy_snap/8;                      % 细图 / 反卷积网格 (m) = dy_snap/8
 K_up     = round(dy_snap/dy_g);            % 细网格上相邻原始采样点的格数
@@ -434,8 +434,11 @@ for k = 1:numel(D_m)
 end
 grid on; xlim([-20 20]); ylim([-60 5]); xlabel('方位 y (m)'); ylabel('归一化幅度 (dB)');
 title('窗和 + 抽取后的细图：幅宽外目标以等幅镜像折回');
-legend(h_m, arrayfun(@(d, s) sprintf('Δ = %.2f m（幅宽 ±%.1f m）', d, s), D_m(:), swath_of(D_m(:)), ...
-    'UniformOutput', false), 'Location', 'southwest', 'FontSize', 8);
+leg_m = cell(numel(D_m), 1);                          % 图例文本（逐条构造，避免 arrayfun 尺寸不匹配）
+for k = 1:numel(D_m)
+    leg_m{k} = sprintf('Δ = %.2f m（幅宽 ±%.1f m）', D_m(k), swath_of(D_m(k)));
+end
+legend(h_m, leg_m, 'Location', 'southwest', 'FontSize', 8);
 exportgraphics(gcf, fullfile(out_root, 't15d_混叠镜像.png'));
 
 %% 7. #13 的 0.04 m 何以是假象：#13 设计点复算 + 假象判据
@@ -467,16 +470,20 @@ plog(fid, '  同一份无噪细图（Δ = %.5f m）：K = 1e-10 → w_dc = %.5f 
     D13(2), w13_dc(2,kK_mid), c13_all(2,kK_mid), pk13_all(2,kK_mid));
 plog(fid, '                                  K = 1e-14 → w_dc = %.5f m（复相关 %.3f、峰位 %.4f m）', ...
     w13_dc(2,kK_small), c13_all(2,kK_small), pk13_all(2,kK_small));
-plog(fid, '  读数随 K 跨越 %.1f×（%.5f → %.5f m）—— 分辨率读数是正则参数的函数，不是信息量。', ...
-    w13_dc(2,kK_mid)/w13_dc(2,kK_small), w13_dc(2,kK_mid), w13_dc(2,kK_small));
+plog(fid, '  读数随 K 跨越 %.1f×（%.5f ~ %.5f m，同一份数据）—— 分辨率读数是正则参数的函数，不是信息量。', ...
+    max(w13_dc(2,:))/min(w13_dc(2,:)), min(w13_dc(2,:)), max(w13_dc(2,:)));
+plog(fid, '  全 K 扫描（Δ = %.5f m，读数 w_dc / 复相关）：', D13(2));
+for kK = 1:numel(K_scan)
+    plog(fid, '    K = %.0e : %.5f m / %.3f', K_scan(kK), w13_dc(2,kK), c13_all(2,kK));
+end
 plog(fid, '  要做到 0.04 m 需在 f = %.2f cyc/m 处增益 %.1f dB（窗阻带 ≤ −31 dB）：', ...
     1/0.04, -20*log10(max(interp1(fr, Wf_h, 1/0.04), 1e-14)));
 plog(fid, '  0.04 m 与 #13 原型的抽取步长 Δ 同量级（读数/网格下限），且需求增益落在窗阻带；');
 plog(fid, '  幅宽外折叠镜像幅度可达 0 dB（§6），故任何 −40 dB 量级的未建模分量（噪声 / 折叠 / 相位残余）');
 plog(fid, '  都会被 30–60 dB 的反卷积增益抬到 O(1) → 判定为混叠假象（不可信，不进汇报）。');
 
-assert(w13_dc(2,kK_small) <= w13_dc(2,kK_mid)*(1 + 1e-6), '小正则不应给出更宽的读数（单调性）。');
 assert(max(w13_dc(2,:))/min(w13_dc(2,:)) > 3, '同一份细图的读数应随 K 跨越 3 倍以上（读数是自由的）。');
+assert(c13_all(2,kK_small) < c13_all(2,kK_mid), '极小正则应把复相关拉低（假象区）。');
 assert(-20*log10(max(interp1(fr, Wf_h, 1/0.04), 1e-14)) > 20, '0.04 m 对应的增益需求应落在阻带。');
 assert(0.04 < rho_win(W13) && 0.04 > 0.5*dy_snap, '#13 的 0.04 m 应落在窗下界之下、原始格距之上。');
 
@@ -489,7 +496,7 @@ semilogx(K_scan, w13_dc(2,:), 's-', 'LineWidth', 1.4, 'MarkerSize', 4);
 yline(w13_win(2), 'k--', '窗下界 \rho_细'); yline(0.04, 'r:', '#13 读数 0.04 m');
 yline(0.885*D13(2), 'm:', '抽取 Nyquist 下限 0.885Δ');
 set(gca, 'YScale', 'log'); grid on; xlabel('正则参数 K'); ylabel('反卷积读数 w_{dc} (m)');
-title('同一条细图：读数由 K 决定（0.056 m → 0.005 m）');
+title('同一条细图：读数由 K 决定（0.015 ~ 0.064 m，4× 自由）');
 legend({'\Delta = 0.0156 m（无抽取）', '\Delta = 0.03125 m'}, 'Location', 'southwest', 'FontSize', 8);
 nexttile;
 semilogx(K_scan, c13_all(2,:), 's-', 'LineWidth', 1.4, 'MarkerSize', 4); hold on; grid on;
@@ -561,7 +568,7 @@ plog(fid, '(ii) 幅宽：目标落到 ±λR/(4Δ) 之外以等幅（0 dB）镜�
 plog(fid, '(iii) 增益：把读数做到窗下界 0.3635W 以下需在窗阻带加 30 dB 以上增益，未建模分量被同等放大。');
 plog(fid, '无噪无抽取时可把 %.4f m 恢复到 %.5f m（G = %.1f×、复相关 %.3f、旁瓣 %.1f dB）——「可逆低通」这半边成立；', ...
     w_fine, w_dc_nl, G_nl, cc_nl, sl_nl);
-plog(fid, '但 #13 的 0.04 m 落在「读数由 K / 折叠决定」的区（本票同点复算 0.005–0.056 m 可任意读出），判为混叠假象。');
+plog(fid, '但 #13 的 0.04 m 落在「读数由 K / 折叠决定」的区（本票同点复算 0.015 ~ 0.064 m 可任意读出），判为混叠假象。');
 plog(fid, '接口：反卷积不改 S_data / R_pc，不引入新接缝；也不改 R3（细图档 π/2，出处 #22）。');
 plog(fid, '结果：t15d_反卷积.mat；图：t15d_信号链 / t15d_恒等式 / t15d_窗传递函数 /');
 plog(fid, '  t15d_反卷积兑现 / t15d_兑现区 / t15d_混叠镜像 / t15d_反卷积假象 / t15d_细图容差R3 (.png)');

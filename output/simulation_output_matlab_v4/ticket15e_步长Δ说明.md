@@ -8,7 +8,7 @@ cd('<项目根>/src'); proto_t15e_step_delta
 ```
 
 结果：`t15e_step_delta.mat`（不提交）、`t15e_信号链.png`、`t15e_三方权衡.png`、`t15e_幅宽实测.png`、`t15e_运行日志.txt`（UTF-8，控制台输出原样留档）。
-纯计算耗时 **29.5 s**（含 MATLAB 启动约 37 s；本机无 PCT，串行）。
+纯计算耗时 **21.4 s**（含 MATLAB 启动约 37 s；本机无 PCT，串行）。
 
 ---
 

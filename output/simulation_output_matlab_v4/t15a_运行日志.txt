@@ -118,4 +118,4 @@ N_seg   D_seg(m)  Phi_seg/pi  | Hann:相干     Hann:非相干    Hann:比    Ha
    「增宽 <= 10%」只借 #22 的观测量定义，不构成跨对象套用。
 ⑤ 残余风险：段间相干所需的逐段相位估计误差未建模（运动误差属本票 carve-out）。
 
-纯计算耗时 26.3 s；日志（UTF-8）：D:\workspace\w频段-t15a\src\..\output\simulation_output_matlab_v4\t15a_运行日志.txt
+纯计算耗时 21.5 s；日志（UTF-8）：output/simulation_output_matlab_v4/t15a_运行日志.txt
