@@ -6,7 +6,8 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
-plt.rcParams['font.sans-serif'] = ['Heiti TC', 'Arial Unicode MS', 'Hiragino Sans GB', 'Songti SC']
+plt.rcParams['font.sans-serif'] = ['Heiti TC', 'Arial Unicode MS', 'Hiragino Sans GB', 'Songti SC',
+                                   'Microsoft YaHei', 'SimHei', 'SimSun']
 plt.rcParams['axes.unicode_minus'] = False
 
 HERE = os.path.dirname(os.path.abspath(__file__))

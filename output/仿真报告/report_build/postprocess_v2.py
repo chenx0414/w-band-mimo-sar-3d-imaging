@@ -20,7 +20,7 @@ from copy import deepcopy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import output.仿真报告.report_build.frontmatter_v2 as frontmatter_v2
+import frontmatter_v2
 
 from docx import Document
 from docx.shared import Pt, Cm

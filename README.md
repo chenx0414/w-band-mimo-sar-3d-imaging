@@ -265,7 +265,7 @@ preprocess_v2.py  →  pandoc  →  postprocess_v2.py  →  validate_order.py
 | 仿真 | MATLAB（实测 **R2022b**；用到 `exportgraphics`，需 R2020a+） | 主仿真、出图 |
 | 出图 | Python 3 + `numpy`、`matplotlib`、`scipy` | 阵列/补充分析图（`make_report_figs_*.py`） |
 | 出图 | Python 3 + `h5py` | 读取 v7.3 格式的 `.mat` 体数据 |
-| 报告 | `pandoc`（实测 3.9.0.2） | Markdown → docx |
+| 报告 | `pandoc`（实测 **3.12.1**（Windows，ticket #12 验证）；此前 3.9.0.2 亦可） | Markdown → docx |
 | 报告 | Python 3 + `python-docx`、`lxml` | docx 版式重排与校验 |
 | 字体 | 宋体、黑体、Times New Roman（Linux/macOS 需有中文字体） | 图表与报告版式 |
 
