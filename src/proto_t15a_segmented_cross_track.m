@@ -429,7 +429,7 @@ save(fullfile(out_root, 't15a_分段合成.mat'), 'R_scan', 'R_fine', 'R_prof', 
     'w3_A', 'pk_A', 'cr_A', 'sl_A', 'px_A', 'phi_A', 'gain_f', 'gain_u', 'w1_f', 'wT_f', ...
     'w1_u', 'wT_u', 'Seg_list', 'w3_cH', 'w3_nH', 'pk_nH', 'w3_cU', 'w3_nU', 'pk_nU', ...
     'w3_tH', 'w3_tU', 'D_ap', 'D_ap_tx', 'L_e', 'lambda_c', 'R_0', 'x_t', 'N_vpc');
-say(fid, '\n纯计算耗时 %.1f s；日志（UTF-8）：%s\n', toc(t_script), log_path);
+say(fid, '\n纯计算耗时 %.1f s；日志（UTF-8）：output/simulation_output_matlab_v4/t15a_运行日志.txt\n', toc(t_script));
 fclose(fid);
 
 %% 局部函数

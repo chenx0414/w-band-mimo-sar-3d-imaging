@@ -8,7 +8,7 @@ cd('<项目根>/src'); proto_t15a_segmented_cross_track
 ```
 
 结果：`t15a_系统模型.png`、`t15a_分段恢复.png`、`t15a_剖面对照.png`、`t15a_分辨率代价.png`、`t15a_失效点.png`、`t15a_运行日志.txt`（UTF-8，实测为准）、`t15a_分段合成.mat`（不提交）。
-实跑：纯计算 `26.3 s`（`-batch`，无 PCT）。
+实跑：纯计算 `21.5 s`（`-batch`，无 PCT）。
 
 ---
 
