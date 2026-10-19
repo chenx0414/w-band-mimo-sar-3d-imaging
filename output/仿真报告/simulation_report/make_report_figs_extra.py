@@ -3,7 +3,7 @@
 生成仿真报告补充分析图（不修改 MATLAB 主脚本）：
   04_三维点云三视图.png   由 三维分维处理结果.mat 的 cube 计算三个正交最大投影
   05_PRF可行区间.png      发射遮蔽（收发同频分时/接收静默）约束下的 PRF 可行区间
-  06_近似项相位误差预算.png 各模型近似项引入的相位误差与 lambda/8 判据对照
+  06_近似项相位误差预算.png 各模型近似项引入的相位误差与分层口径 R1/R3 对照
 运行： python make_report_figs_extra.py
 """
 import os
@@ -161,7 +161,7 @@ def fig_error_budget():
     items = [
         ("停走近似残差\n(脉冲内二次项)", 1.0e-3, True),
         ("跨航迹阵列二次相位\n(散焦分量，已去线性)", 0.22, False),
-        ("双基地\u2192单基地残差\n($\\Delta^2/4R$，$\\Delta\\leq1.5$ m)", 0.44, False),
+        ("双基地\u2192单基地残差\n($\\Delta^2/4R$，$\\Delta\\leq1.5$ m)", 0.221, False),
         ("方位向二次相位\n($x_p=6$ m)", 14.12, True),
         ("残余视频相位 RVP\n($\\Delta R=-3$ m)", 671.0, True),
     ]
@@ -173,9 +173,13 @@ def fig_error_budget():
     ypos = np.arange(len(items))
     colors = ["#4c9a52" if c else "#c0504d" for c in comp]
     ax.barh(ypos, vals, color=colors, alpha=0.82, log=True, height=0.62)
+    ax.axvline(np.pi / 8, color="#2f5597", ls=":", lw=1.5)
+    ax.text(np.pi / 8 * 0.90, -0.62,
+            r"R1 $\pi/8\approx0.393$ rad",
+            fontsize=9.5, ha="right", va="center", color="#2f5597")
     ax.axvline(np.pi / 2, color="k", ls="--", lw=1.5)
     ax.text(np.pi / 2 * 1.10, -0.62,
-            r"$\lambda/8$ 相位判据 $\pi/2\approx1.571$ rad",
+            r"R3 $\pi/2\approx1.571$ rad",
             fontsize=9.5, ha="left", va="center")
     ax.set_ylim(-0.9, len(items) - 0.35)
     for i, (v, c) in enumerate(zip(vals, comp)):
@@ -186,8 +190,8 @@ def fig_error_budget():
     ax.set_xlabel("相位误差幅值 (rad，对数坐标)")
     ax.set_xlim(5e-4, 1e4)
     ax.grid(axis="x", alpha=0.3)
-    ax.set_title("图 6-1  各模型近似项的相位误差与 $\\lambda/8$ 判据对照\n"
-                 "（绿色=已补偿/可忽略；红色=未建模或必须补偿）", fontsize=11.5)
+    ax.set_title("图 6-1  各模型近似项的相位误差与分层口径对照\n"
+                 "（R1 $\pi/8$：可忽略档；R3 $\pi/2$：细图档；绿色=已补偿/可忽略；红色=未建模或必须补偿）", fontsize=11.5)
     fig.tight_layout()
     fig.savefig(os.path.join(FIGDIR, "06_近似项相位误差预算.png"),
                 bbox_inches="tight")
