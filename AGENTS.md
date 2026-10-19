@@ -19,3 +19,19 @@ Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agen
 - **例外**：某次工作**确实**需要并行写入同一仓库时，可开短命的 `ticket/*` 或 `t<N>/*` 分支（或 worktree），**合并后立即删除**。
 
 > 依据：spec #20 的执行期曾四次重建 `integration/spec-20`，每次都让 `main` 落后若干个提交、需要人工快进。单线是这个仓库的最小摩擦解。
+
+## 仓库闸门
+
+- **提交前跑** `python tools/check_all.py`（已挂 pre-commit；急用 `git commit --no-verify`）。闸门**只收机械可判的检查** —— 判断题（口径措辞、叙事一致性、图好不好看）归 `/code-review`，不进闸门。
+- **冻结常量**在 `docs/constants.json`：改值必须同时改它，否则闸门会拦。
+- 每次「已修 / 已改」的声称，**紧跟一次带输出的命令**。
+
+## 导航
+
+| 想找什么 | 去哪 |
+|---|---|
+| 决策与判据（唯一权威） | `docs/adr/` + `GLOSSARY.md` |
+| 实跑读数与原型说明 | `output/simulation_output_matlab_v4/*.md` |
+| 论文（口径页 / 终稿 / 通稿核对） | `output/论文/`，入口 `README.md` |
+| HTML 产物的观看顺序 | `output/show-me/阅读地图.html` |
+| 任务与票 | GitHub issues（`gh issue list`） |

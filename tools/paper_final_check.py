@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import io
 import os
+import sys
 import re
 from collections import Counter
 
@@ -87,7 +88,7 @@ def md5(path: str) -> str:
     return h.hexdigest()
 
 
-def main() -> None:
+def main() -> int:
     text = io.open(FINAL, encoding='utf-8').read()
     main_text = text.split('## 附录 A')[0]
     app_text = text.split('## 附录 A')[1].split('## 参考文献')[0] if '## 附录 A' in text else ''
@@ -247,7 +248,10 @@ def main() -> None:
 
     io.open(os.path.join(PAPER, '通稿核对_机器报告.md'), 'w', encoding='utf-8').write('\n'.join(report))
     print('written', os.path.join(PAPER, '通稿核对_机器报告.md'))
+    verdict = [l for l in report if l.strip().startswith(('**PASS**', '**FAIL**'))]
+    print(verdict[-1] if verdict else '')
+    return 0 if ok else 1
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

@@ -23,6 +23,14 @@ import unicodedata
 import zlib
 from pathlib import Path
 
+# 控制台统一 UTF-8：Windows 默认 GBK，渲染表含 µ / ° 等字符会抛 UnicodeEncodeError，
+# 使本检查以非 0 退出、但原因不是校核失败（2026-10 retro 修）。
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
