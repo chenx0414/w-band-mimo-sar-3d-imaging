@@ -6,10 +6,9 @@
 <title>机上预求和窗口与位姿误差的联合设计 · W 波段机载 MIMO-SAR 三维成像</title>
 <style>
 /* ============================================================
-   学术汇报版式（communication-first）
-   白底 · 单一无衬线 · 三色（深蓝主 / 中蓝强调 / 警示红）·
-   每页一个 exhibit · action title 写结论 · figure 左 / 解读右 ·
-   正文 ≤ 40 词 · 引用标在页上 · 结论页压轴
+   页面版式
+   白底 · 单一无衬线 · 三色（深蓝主 / 中蓝强调 / 警示红）
+   每页一个图表 · 标题写结论 · 图左 / 解读右 · 出处标在页脚
    ============================================================ */
 :root{
   --primary:#1F4E79; --accent:#2E75B6; --alert:#B3261E;
@@ -38,9 +37,9 @@ h1.action em{font-style:normal;color:var(--alert)}
 .body.single{grid-template-columns:1fr}
 figure{margin:0}
 figure svg{display:block;width:100%;height:auto;max-height:60vh;cursor:zoom-in}
-aside .so-what{font-size:19px;line-height:1.5;margin:0 0 16px;padding-left:14px;
+aside .lead{font-size:19px;line-height:1.5;margin:0 0 16px;padding-left:14px;
   border-left:4px solid var(--accent)}
-aside .so-what strong{color:var(--primary)}
+aside .lead strong{color:var(--primary)}
 ul.bullets{margin:0;padding-left:1.1em;font-size:17px}
 ul.bullets li{margin:9px 0;line-height:1.5}
 ul.bullets li::marker{color:var(--accent)}
@@ -50,7 +49,7 @@ ul.bullets li::marker{color:var(--accent)}
 .src{margin-top:22px;padding-top:11px;border-top:1px solid var(--rule);
   font-size:13.5px;color:var(--muted);line-height:1.6}
 
-/* ---------- 表格 exhibit ---------- */
+/* ---------- 表格 ---------- */
 table{width:100%;border-collapse:collapse;font-size:16px;margin:0}
 th{text-align:left;font-weight:700;color:var(--primary);background:var(--wash);
   border-bottom:1.5px solid var(--rule)}
@@ -131,32 +130,32 @@ dialog::backdrop{background:#20303Ccc}
 <!-- ============================================================ 01 封面 -->
 <section class="slide cover" id="slide-1" data-kind="main" data-sec="封面">
   <div class="crumb"><b>W 波段机载稀疏 MIMO-SAR 三维成像</b><span class="sp"></span><span>阶段进展汇报 · {{date}}</span></div>
-  <h1>机上预求和窗口同时决定压缩量与补偿难度</h1>
-  <p class="subtitle">W 波段机载下视稀疏 MIMO-SAR 三维成像的<b>窗口–位姿联合设计</b>：把压缩与运动补偿变成同一个自由度，并给出可检验的指标分配。</p>
+  <h1>机上预求和窗口与位姿误差的联合设计</h1>
+  <p class="subtitle">面向 W 波段机载下视稀疏 MIMO-SAR 三维成像：机上压缩与运动补偿由同一个预求和窗长决定，据此给出可核对的指标分配。</p>
   <div class="meta">
     <b>汇报人</b>　程子（研究生）<br>
     <b>形式</b>　阶段进展汇报 · 面向导师与课题组<br>
-    <b>一句话结论</b>　压缩与校正不是两件事，是同一个旋钮的两个面
+    <b>本阶段结论</b>　预求和窗长同时约束机上压缩比与运动相干长度，二者不能分开设计
   </div>
   <figure><!--C:system--></figure>
-  <div class="src">图注：系统链路与本文的着力点（第二段）。全部参数与口径见附录 A1。</div>
+  <div class="src">图注：系统链路与本报告讨论的环节（第二段）。全部参数与口径见附录 A1。</div>
 </section>
 
 <!-- ============================================================ 02 问题 -->
 <section class="slide" id="slide-2" data-kind="main" data-sec="问题">
   <div class="crumb"><b>S1 · 问题</b><span class="sp"></span><span>2 / 13</span></div>
-  <h1 class="action">把机上数据压 100 倍，成像质量会不会被一起压掉？</h1>
-  <p class="sub">W 波段重频高、数据量大，机上必须压缩才能实时下传。压缩必然损失东西 —— 问题是损失什么、损失多少。</p>
+  <h1 class="action">机上必须压缩下传，需要先确定这一步对成像质量的影响</h1>
+  <p class="sub">W 波段重频高、数据量大，机上必须压缩才能实时下传。压缩必然有代价，需要确定其形式与量级。</p>
   <div class="body">
     <figure><!--C:problem--></figure>
     <aside>
-      <p class="so-what">压缩与分辨率的关系是<b>等积</b>的：点数 × 分辨率 ≈ 常数，此消彼长，没有免费的午餐。</p>
+      <p class="lead">下传点数与分辨率近似<b>等积</b>：点数 × 分辨率 ≈ 常数，提高压缩比必然改变分辨率。</p>
       <ul class="bullets">
-        <li>所以本文不谈「分辨率更高」</li>
-        <li>真正的风险在另一条链：<b>运动误差</b></li>
-        <li>压缩会缩短相干时间，而相干时间正是补偿的难度</li>
+        <li>因此本报告不主张「分辨率更高」</li>
+        <li>需要关注的是另一条链：<b>运动误差</b></li>
+        <li>压缩缩短相干时间，而相干时间决定运动补偿的难度</li>
       </ul>
-      <p class="aside-note">这是本次汇报要回答的唯一问题。已有工作把压缩当抗混叠手段，没有人问过它对补偿难度的影响。</p>
+      <p class="aside-note">已有工作把机上窗主要当作抗混叠与压缩的孔径参数；本报告关心它对运动补偿难度的影响。</p>
     </aside>
   </div>
   <div class="src">出处：等积线读数见两叉架构实跑（v5）；先例划界见附录 A3。</div>
@@ -165,18 +164,18 @@ dialog::backdrop{background:#20303Ccc}
 <!-- ============================================================ 03 研究问题 -->
 <section class="slide" id="slide-3" data-kind="main" data-sec="问题">
   <div class="crumb"><b>S1 · 问题</b><span class="sp"></span><span>3 / 13</span></div>
-  <h1 class="action">关键假设：压缩旋钮与补偿难度可能是<em>同一个旋钮</em></h1>
-  <p class="sub">如果成立，压缩就不只是「少传数据」，而是可设计的东西；如果不成立，本文只剩工程优化。</p>
+  <h1 class="action">窗长 W 同时决定机上压缩比与运动<em>相干长度</em></h1>
+  <p class="sub">若这一点成立，窗长就不只是数据率参数，而是运动补偿的设计自由度；若不成立，问题退化为单纯的工程优化。</p>
   <div class="body">
     <figure><!--C:coupling--></figure>
     <aside>
-      <p class="so-what">机上进行滑窗求和时，<b>窗长 W 在频域是压缩旋钮，在时域是相干长度</b>。</p>
+      <p class="lead">机上滑窗求和中，<b>窗长 W 在频域决定压缩比，在时域决定相干长度</b>。</p>
       <ul class="bullets">
-        <li>W 定压缩比、下传点数、细图分辨率</li>
-        <li>W 同时定运动模型必须有效的时长 T_coh = W/v_a</li>
-        <li>取 W = √(Rλ) ≈ 4 m 时，两者同时被静态判据钉住</li>
+        <li>W 决定压缩比、下传点数与细图分辨率</li>
+        <li>W 同时决定运动模型的有效时长 T_coh = W/v_a</li>
+        <li>取 W = √(Rλ) ≈ 4 m 时，静态判据同时约束二者</li>
       </ul>
-      <p class="aside-note">这就是本文的「耦合」。⚠️ 缩短 132× 只发生在机上那一步 —— 地面细支路的相干长度仍是整段驻留。</p>
+      <p class="aside-note">注意：132× 的缩短只发生在机上那一步；地面细支路的相干长度仍是整段驻留。</p>
     </aside>
   </div>
   <div class="src">出处：ADR-0004（耦合形式）；静态判据 L_e = √(Rλ) 见 ADR-0001。</div>
@@ -185,18 +184,18 @@ dialog::backdrop{background:#20303Ccc}
 <!-- ============================================================ 04 方法 -->
 <section class="slide" id="slide-4" data-kind="main" data-sec="方法">
   <div class="crumb"><b>S2 · 方法</b><span class="sp"></span><span>4 / 13</span></div>
-  <h1 class="action">误差源划成三层，被排除的那一层必须写出来</h1>
-  <p class="sub">三层边界决定了后面所有指标只在这个定义域内成立。这一页是方法，不是结果。</p>
+  <h1 class="action">误差源分三层：刚体建模、时序假设、阵元级排除</h1>
+  <p class="sub">三层边界决定后续所有指标的定义域。本页为方法说明，不含结果。</p>
   <div class="body">
     <figure><!--C:layers--></figure>
     <aside>
-      <p class="so-what">纳入五参数刚体误差；时序层作为<b>假设段</b>；阵元级显式<b>排除并明写</b>。</p>
+      <p class="lead">纳入五参数刚体误差；时序层作为<b>假设段</b>；阵元级显式<b>排除并写明</b>。</p>
       <ul class="bullets">
         <li>刚体：阵列中心三维偏差 + yaw + roll</li>
         <li>pitch 惰性由「严格共线」松弛为「关于阵列轴反对称」</li>
-        <li>阵元级形变不建模 —— 但要引文献说明它的量级</li>
+        <li>阵元级形变不建模，但需引文献说明其量级</li>
       </ul>
-      <p class="aside-note">原来当作卖点的「24 时隙 TDMA 耦合」，经量级核算后降级为假设条目。</p>
+      <p class="aside-note">说明：该层原先作为耦合点列出，经量级核算后降为假设条目，不单独建模。</p>
     </aside>
   </div>
   <div class="src">出处：ADR-0002（三层边界与 pitch 惰性）；文献 RS 2023 / JMW 2023。</div>
@@ -205,18 +204,18 @@ dialog::backdrop{background:#20303Ccc}
 <!-- ============================================================ 05 结果① -->
 <section class="slide" id="slide-5" data-kind="main" data-sec="结果">
   <div class="crumb"><b>S3 · 结果 ①</b><span class="sp"></span><span>5 / 13</span></div>
-  <h1 class="action">「飞 4 米误差很小、可以直接求和」<em>不成立</em>：保守包络整条在门限之上</h1>
-  <p class="sub">把判据写成一条曲线之后，这件事就不能再靠经验判断了。</p>
+  <h1 class="action">窗内免补偿不成立：保守包络整条在门限之上，超 <em>2–3 个数量级</em></h1>
+  <p class="sub">判据写成 A_q,max(f, T_win) 曲线后，该结论可以直接对照，不再依赖经验判断。</p>
   <div class="body">
     <figure><!--C:threshold--></figure>
     <aside>
-      <p class="so-what">免补偿所需精度比实际可达到的严 <b>2–3 个数量级</b>。</p>
+      <p class="lead">免补偿门限（A_q,max 曲线）在保守包络下方 <b>2–3 个数量级</b>，机动档与振动档均如此。</p>
       <ul class="bullets">
-        <li>门限不是单点，是 A_q,max(f, T) 一条曲线</li>
+        <li>门限是一条曲线 A_q,max(f, T)，不是单点值</li>
         <li>姿态率 6.3 °/s 时窗内累积 0.6°，相位绕约 10 圈</li>
-        <li>窗内求和自相消 → 粗图不可逆地塌</li>
+        <li>窗内求和自相消，粗图退化且不可恢复</li>
       </ul>
-      <p class="aside-note">这不是「精度差一点」，是结构性的。所以论文里不写「免补偿」。</p>
+      <p class="aside-note">差距是结构性的，不是精度余量问题；论文中不使用「免补偿」这一表述。</p>
     </aside>
   </div>
   <div class="src">出处：ADR-0003 §2/§4（门限曲线与保守包络）；量级复核见 ADR-0004 §2。</div>
@@ -225,18 +224,18 @@ dialog::backdrop{background:#20303Ccc}
 <!-- ============================================================ 06 结果② -->
 <section class="slide" id="slide-6" data-kind="main" data-sec="结果">
   <div class="crumb"><b>S3 · 结果 ②</b><span class="sp"></span><span>6 / 13</span></div>
-  <h1 class="action">既然要补偿，机上只需要<em>3–4 个实系数</em>，粗图就保得住</h1>
-  <p class="sub">这条把「机上算力」这个卖点从口头断言变成了可检验的结论。</p>
+  <h1 class="action">机上每窗只需 <em>3–4 个实系数</em>，粗图即可保住</h1>
+  <p class="sub">校正参数的阶数直接决定机上每窗的运算量，需要给出可核对的界。</p>
   <div class="body">
     <figure><!--C:loworder--></figure>
     <aside>
-      <p class="so-what">无校正的裂化点是 0.5 °/s；加了跨航迹线性项后推到 7.5 °/s，4 参数 ≳12.6 °/s。</p>
+      <p class="lead">无校正的裂化点是 0.5 °/s；加了跨航迹线性项后推到 7.5 °/s，4 参数 ≳12.6 °/s。</p>
       <ul class="bullets">
-        <li>「1–2 个参数」的字面说法不成立</li>
-        <li>线性项<b>必须含跨航迹</b> —— 沿航迹线性对姿态误差无效</li>
+        <li>1–2 个参数的表述不成立</li>
+        <li>线性项<b>必须含跨航迹项</b>；沿航迹线性对姿态误差基本无效</li>
         <li>均覆盖保守包络 6.28 °/s</li>
       </ul>
-      <p class="aside-note">结论改写为：机上每窗只加 O(1) 校正，主算力（全参数匹配滤波）本来就在地面。</p>
+      <p class="aside-note">机上每窗只需 O(1) 量级的校正；全参数匹配滤波仍在地面完成。</p>
     </aside>
   </div>
   <div class="src">出处：ticket #18 实跑（低阶窗口校正保真度，同一算例契约下逐档对照）。</div>
@@ -245,18 +244,18 @@ dialog::backdrop{background:#20303Ccc}
 <!-- ============================================================ 07 结果③ -->
 <section class="slide" id="slide-7" data-kind="main" data-sec="结果">
   <div class="crumb"><b>S3 · 结果 ③</b><span class="sp"></span><span>7 / 13</span></div>
-  <h1 class="action">「够不够」不能用一个门限回答：粗图、细图、可忽略是<em>三档</em></h1>
-  <p class="sub">这是本次工作里最容易被忽略、但最容易出错的一处。</p>
+  <h1 class="action">容差分<em>三档</em>：可忽略 π/8、细图 π/2、粗图 2π–3π</h1>
+  <p class="sub">三档对应不同的观测量与阈值，引用时必须指明档位。</p>
   <div class="body">
     <figure><!--C:ladder--></figure>
     <aside>
-      <p class="so-what">同一个残余相位，对粗图、细图、「看不出退化」是三个问题，差 <b>4 倍到 24 倍</b>。</p>
+      <p class="lead">同一残余相位，对应「可忽略」「细图不散焦」「粗图不裂」三个判据，阈值相差 <b>4–24 倍</b>。</p>
       <ul class="bullets">
-        <li>R1 = π/8：可忽略档，进指标分配表的判定列</li>
+        <li>R1 = π/8：可忽略档，用作分配表的判定列</li>
         <li>R3 = π/2：细图实测（不散焦）</li>
         <li>R2 = 2π–3π：粗图实测（不裂）</li>
       </ul>
-      <p class="aside-note">硬规则：一条结论只引用一档，并写明是哪一档。混用会得出互相矛盾的结论。</p>
+      <p class="aside-note">引用规则：一条结论只对应一档并写明档位；混用会得到互相矛盾的结论。</p>
     </aside>
   </div>
   <div class="src">出处：R1 = ADR-0001/0002；R2 = ticket #18；R3 = ticket #22。三档有序性见论文 §0.2。</div>
@@ -265,18 +264,18 @@ dialog::backdrop{background:#20303Ccc}
 <!-- ============================================================ 08 结果④ -->
 <section class="slide" id="slide-8" data-kind="main" data-sec="结果">
   <div class="crumb"><b>S3 · 结果 ④</b><span class="sp"></span><span>8 / 13</span></div>
-  <h1 class="action">选型要求：<em>POS 管低频，残余自聚焦管高频</em></h1>
-  <p class="sub">这是论文里最像「设计要求与指标分配」的一页，也是目标刊最认的形态。</p>
+  <h1 class="action">位姿精度与上送率的指标分配：低频由 <em>POS</em> 承担、高频由<em>残余自聚焦</em>承担</h1>
+  <p class="sub">判定列取保守档 R1，因此表内结论是保守下界，给出的是分配方案。</p>
   <div class="body">
     <figure><!--C:alloc--></figure>
     <aside>
-      <p class="so-what">判定列取保守档 R1，所以整张表是<b>保守下界</b> —— 结论是「分配」，不是「不达标」。</p>
+      <p class="lead">敏感度主导项：姿态块由<b>跨航迹斜坡 γ</b> 主导，位置块由<b>垂直分量 z_c</b> 主导。</p>
       <ul class="bullets">
-        <li>姿态块由跨航迹斜坡主导；位置块由垂直 z_c 主导</li>
-        <li>z_c 的预算比 RTK 严 500× → 单列「须窗口校正」</li>
-        <li>唯一达标格依赖「零阶保持取半间隔」这条口径，已写明</li>
+        <li>✓ 表示该档位下的残差落在 R1 门限内</li>
+        <li>位置块 x_c / y_c 在 100 Hz 档达标，姿态块需 1000 Hz</li>
+        <li>振动档（A = 0.05°）在四个上送率档位下均不达标</li>
       </ul>
-      <p class="aside-note">上送率 ≳600 Hz 是<b>链路指标</b>，不是 POS 器件指标 —— 这一点必须在文中区分。</p>
+      <p class="aside-note">≳600 Hz 的上送率是<b>链路指标</b>，不是 POS 器件指标，二者需在文中区分。</p>
     </aside>
   </div>
   <div class="src">出处：ADR-0007（指标分配形式与表）；判定列逐格实跑复核见附录 A2。</div>
@@ -285,18 +284,18 @@ dialog::backdrop{background:#20303Ccc}
 <!-- ============================================================ 09 结果⑤ -->
 <section class="slide" id="slide-9" data-kind="main" data-sec="结果">
   <div class="crumb"><b>S3 · 结果 ⑤</b><span class="sp"></span><span>9 / 13</span></div>
-  <h1 class="action">地面细处理那一侧的容差，原本是唯一没人量过的空白</h1>
-  <p class="sub">三档里缺的那一档，这次补上了。</p>
+  <h1 class="action">细图容差 R3 = π/2，判据为 <em>−3 dB 主瓣增宽 ≤ 10%</em></h1>
+  <p class="sub">三档中此前唯一没有实测量化的一档，本次补齐。</p>
   <div class="body">
     <figure><!--C:fine--></figure>
     <aside>
-      <p class="so-what">细图的容差 = 残余双程相位 <b>π/2</b>，判据是主瓣增宽 ≤ 10%。</p>
+      <p class="lead">细图档的观测量与粗图不同：用 <b>−3 dB 主瓣增宽</b>，不用复相关。</p>
       <ul class="bullets">
         <li>π/2 处：增宽 +7.9%、峰值损失 −0.82 dB</li>
         <li>π 处：增宽 +103% → 判散焦</li>
-        <li>判据与 R1 / R2 <b>不同类</b>（粗图的复相关判据搬来会失效）</li>
+        <li>与 R1 / R2 <b>不同类</b>：粗图的复相关判据改用在此档会失效</li>
       </ul>
-      <p class="aside-note">R3 比 R1 宽 4 倍、比粗图严约 5 倍 —— 三档至此齐备且有序。</p>
+      <p class="aside-note">三档至此齐备且有序：R1 π/8 &lt; R3 π/2 &lt; R2 2π–3π。</p>
     </aside>
   </div>
   <div class="src">出处：ticket #22 实跑（细图容差定界）；口径换算见论文 §0.1。</div>
@@ -305,16 +304,16 @@ dialog::backdrop{background:#20303Ccc}
 <!-- ============================================================ 10 结果⑥ -->
 <section class="slide" id="slide-10" data-kind="main" data-sec="结果">
   <div class="crumb"><b>S3 · 结果 ⑥</b><span class="sp"></span><span>10 / 13</span></div>
-  <h1 class="action">这些数字不是推出来的：注入误差到成像的闭环已跑通且可复现</h1>
-  <p class="sub">评审最会问「你的仿真可信吗」，这一页是回答。</p>
+  <h1 class="action">注入误差到成像的闭环已跑通，关闭注入可<em>逐位复现</em>基线</h1>
+  <p class="sub">闭环的作用是让后续每条数字性结论都能落到同一套算例上。</p>
   <div class="body">
     <figure><!--C:m0--></figure>
     <aside>
-      <p class="so-what">注入关闭时<b>逐位复现</b>原基线 —— 这条是后续一切改动的护栏。</p>
+      <p class="lead">注入关闭时<b>逐位复现</b>原基线，后续改动均以此为对照。</p>
       <ul class="bullets">
         <li>同一算例的误差前 / 误差后自对照</li>
         <li>未补偿时保守包络算例把像完全打散（复相关 0.002–0.21）</li>
-        <li>同一套算例被后续三张验证票共用，不各造一套</li>
+        <li>后续三张验证票据共用同一套算例，不再另造</li>
       </ul>
       <p class="aside-note">评价指标固定四项：三维分辨率、PSLR、定位误差、图像熵。</p>
     </aside>
@@ -325,12 +324,12 @@ dialog::backdrop{background:#20303Ccc}
 <!-- ============================================================ 11 讨论 -->
 <section class="slide" id="slide-11" data-kind="main" data-sec="讨论">
   <div class="crumb"><b>S4 · 讨论</b><span class="sp"></span><span>11 / 13</span></div>
-  <h1 class="action">哪些是实测、哪些是解析、哪些<em>还没有实证</em> —— 分开写</h1>
-  <p class="sub">这一页主动把局限摊开，是审稿人最先检查的地方。</p>
+  <h1 class="action">证据分级：已实测、解析自洽、<em>未实证</em></h1>
+  <p class="sub">未实证的三条在本报告中不作为结论使用。</p>
   <div class="body">
     <figure><!--C:grading--></figure>
     <aside>
-      <p class="so-what">三条「未实证」写在明处，不当作结论使用。</p>
+      <p class="lead">已实测项均可回溯到 ticket 实跑；解析项只有闭式与内部自洽检查。</p>
       <ul class="bullets">
         <li>细图容差依赖「整段相干」口径</li>
         <li>阵元级误差显式排除、未建模</li>
@@ -345,18 +344,18 @@ dialog::backdrop{background:#20303Ccc}
 <!-- ============================================================ 12 结论 -->
 <section class="slide" id="slide-12" data-kind="main" data-sec="结论">
   <div class="crumb"><b>S5 · 结论</b><span class="sp"></span><span>12 / 13</span></div>
-  <h1 class="action">压缩与校正共享同一个自由度：这是本文的主张，也是可检验的形式</h1>
-  <p class="sub">主张只有落在「机上那一步」上才成立，否则会退化成两个并列卖点。</p>
+  <h1 class="action">压缩与校正在窗长上耦合：这是本报告的主张</h1>
+  <p class="sub">该主张限定在机上那一步；地面细支路的相干长度不受影响。</p>
   <div class="body">
     <figure><!--C:conclusion--></figure>
     <aside>
-      <p class="so-what">窗长 W 同时是压缩旋钮与运动相干长度；取 W = √(Rλ) ≈ 4 m，机上补偿退化为窗口内低阶校正。</p>
+      <p class="lead">窗长 W 同时是压缩旋钮与运动相干长度；取 W = √(Rλ) ≈ 4 m，机上补偿退化为窗口内低阶校正。</p>
       <ul class="bullets">
         <li>可检验：全长轨迹建模 vs 逐窗低阶校正的残余相位对照</li>
         <li>可检验：扫 γ̇ 的粗图裂化点应落在实测值上</li>
         <li>三档口径各自有实测出处</li>
       </ul>
-      <p class="aside-note">论文题目与章节骨架已锁定；剩余四项为执行项，不再有待决问题。</p>
+      <p class="aside-note">论文题目与章节骨架已锁定；剩余四项均为执行项，无待决问题。</p>
     </aside>
   </div>
   <div class="src">出处：ADR-0004 §4（论文主张的逐字措辞）；三档口径见论文 §0.2。</div>
@@ -365,18 +364,18 @@ dialog::backdrop{background:#20303Ccc}
 <!-- ============================================================ 13 后续 -->
 <section class="slide" id="slide-13" data-kind="main" data-sec="结论">
   <div class="crumb"><b>S5 · 结论</b><span class="sp"></span><span>13 / 13</span></div>
-  <h1 class="action">接下来只剩四项执行：算力、稳健性、报告、挂飞清单</h1>
-  <p class="sub">不再是「要不要做」，而是「按这个顺序做完」。</p>
+  <h1 class="action">后续四项工作：算力核算、两叉稳健性、报告更新、挂飞清单</h1>
+  <p class="sub">方案已锁定，四项均为执行项，无待决问题。</p>
   <div class="body">
     <figure><!--C:plan--></figure>
     <aside>
-      <p class="so-what">2027-03 既是投稿窗口，也是挂飞开始 —— <b>投稿时手上没有实测数据</b>。</p>
+      <p class="lead">2027-03 既是投稿窗口，也是挂飞开始；<b>投稿时手上没有实测数据</b>。</p>
       <ul class="bullets">
         <li>算力断言：机上每窗复乘加次数的解析式 + 实测</li>
         <li>两叉稳健性：分段合成 / 三维耦合 / 杂波 / 步长</li>
         <li>报告按节点更新一次；挂飞清单要能逐项打勾</li>
       </ul>
-      <p class="aside-note">纪律：七篇决策记录已冻结；实跑只补数、不改决定。</p>
+      <p class="aside-note">七篇决策记录已冻结；后续实跑只补数据，不修改决定。</p>
     </aside>
   </div>
   <div class="src">出处：spec #20 决定 5（剩余证据清单与顺序）。</div>
@@ -386,15 +385,15 @@ dialog::backdrop{background:#20303Ccc}
 <section class="slide" id="slide-14" data-kind="ref" data-sec="参考文献">
   <div class="crumb"><b>后置 · 参考文献与划界</b><span class="sp"></span><span>不计入汇报页数</span></div>
   <h1 class="action">本文相对已有工作的位置</h1>
-  <p class="sub">机理同源的部分不回避；差异写清楚。</p>
+  <p class="sub">机理同源之处不回避，差异逐条写明。</p>
   <div class="body single">
     <div class="table-wrap">
     <table>
       <thead><tr><th style="width:22%">对象</th><th style="width:30%">它做了什么</th><th style="width:30%">本文不同之处</th><th style="width:18%">对本报告的作用</th></tr></thead>
       <tbody>
-        <tr><td>NASA presumming / JPL AzPF</td><td>把机上窗和当抗混叠与压缩的孔径参数</td><td>不把窗当孔径参数，而把它当<b>运动相干长度</b>；由此给出窗口–位姿的联合设计</td><td>机理同源，须显式划界</td></tr>
+        <tr><td>NASA presumming / JPL AzPF</td><td>把机上窗当作抗混叠与压缩的孔径参数</td><td>不把窗当孔径参数，而把它当<b>运动相干长度</b>；由此给出窗口–位姿的联合设计</td><td>机理同源，须显式划界</td></tr>
         <tr><td>LA-MIMO SAR Tomography（TGRS 2022）</td><td>地面 Ku 波段、5 参数自聚焦、3-D SVME</td><td>W 波段机载下视、有慢数据链路、把判据展开成<b>指标分配曲线</b></td><td>误差模型基座</td></tr>
-        <tr><td>《合成孔径定位中的运动误差分析与补偿》（2026-03）</td><td>三维运动误差 + INS + PGA，<b>仅仿真</b>、被动定位</td><td>主动下视三维成像；有阵列维与 TDMA；有指标分配</td><td>目标刊直接先例，必须划界</td></tr>
+        <tr><td>《合成孔径定位中的运动误差分析与补偿》（2026-03）</td><td>三维运动误差 + INS + PGA，<b>仅仿真</b>、被动定位</td><td>主动下视三维成像；有阵列维与 TDMA；有指标分配</td><td>目标刊直接先例，需划界</td></tr>
         <tr><td>RS 2023 / JMW 2023</td><td>阵元级柔性形变 / 安装与相位中心偏差</td><td>本文<b>显式排除</b>并引其量级说明</td><td>排除项的依据</td></tr>
       </tbody>
     </table>
@@ -406,7 +405,7 @@ dialog::backdrop{background:#20303Ccc}
 <!-- ============================================================ 附录 -->
 <section class="slide" id="slide-15" data-kind="supplement" data-sec="附录">
   <div class="crumb"><b>附录 A1 · 口径速查</b><span class="sp"></span><span>答疑备用</span></div>
-  <h1 class="action">所有数字的口径都在这一页</h1>
+  <h1 class="action">全部数值的口径与用途</h1>
   <div class="body single">
     <div class="table-wrap">
     <table>
@@ -429,7 +428,7 @@ dialog::backdrop{background:#20303Ccc}
 
 <section class="slide" id="slide-16" data-kind="supplement" data-sec="附录">
   <div class="crumb"><b>附录 A2 · 判定表复核</b><span class="sp"></span><span>答疑备用</span></div>
-  <h1 class="action">分配表逐格验过：28 格与判定列 0 不一致</h1>
+  <h1 class="action">分配表逐格复核：28 格与判定列零不一致</h1>
   <div class="body single">
     <div class="table-wrap">
     <table>
@@ -451,7 +450,7 @@ dialog::backdrop{background:#20303Ccc}
 
 <section class="slide" id="slide-17" data-kind="supplement" data-sec="附录">
   <div class="crumb"><b>附录 A3 · 写作与口径护栏</b><span class="sp"></span><span>答疑备用</span></div>
-  <h1 class="action">三条硬约束与三条不得复活的表述</h1>
+  <h1 class="action">写作硬约束与已作废表述</h1>
   <div class="body single">
     <div class="table-wrap">
     <table>

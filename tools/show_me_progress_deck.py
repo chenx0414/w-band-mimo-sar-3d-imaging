@@ -19,6 +19,11 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+# Windows 控制台常为 GBK，标点如 U+2212 会让 print 直接报错；只降级不可编码字符。
+try:
+    sys.stdout.reconfigure(errors="replace")
+except (AttributeError, OSError):
+    pass
 from show_me_charts import SHOW  # noqa: E402
 from show_me_progress_charts import (  # noqa: E402
     chart_alloc, chart_conclusion, chart_coupling, chart_fine, chart_grading, chart_ladder,
@@ -31,7 +36,7 @@ HTML = SHOW / "项目进展_决策与复核.html"
 
 
 def build_jump(html):
-    """按页序生成目录；条目文本 = 该页的 action title。"""
+    """按页序生成目录；条目文本 = 该页标题。"""
     rows = []
     for m in re.finditer(
             r'<section class="slide[^"]*" id="slide-(\d+)" data-kind="(\w+)" data-sec="([^"]*)">'
@@ -79,17 +84,18 @@ def main():
     if left:
         sys.exit(f"仍有未替换的占位符：{sorted(set(left))}")
 
-    n_main = len(re.findall(r'data-kind="main"', html))
-    n_ref = len(re.findall(r'data-kind="ref"', html))
-    n_supp = len(re.findall(r'data-kind="supplement"', html))
+    sec_kind = r'<section class="slide[^"]*" id="slide-\d+" data-kind="%s"'
+    n_main = len(re.findall(sec_kind % "main", html))
+    n_ref = len(re.findall(sec_kind % "ref", html))
+    n_supp = len(re.findall(sec_kind % "supplement", html))
     n_svg = html.count("<svg ")
     n_slots = sum(1 for s in re.findall(r'<section class="slide[^"]*"', html))
-    if n_slots != n_svg + 2:      # 2 页是表格 exhibit（参考文献、附录 A2/A3 用表，另计）
+    if n_slots != n_svg + 2:      # 2 页是表格页（参考文献、附录 A2/A3 用表，另计）
         pass
     HTML.write_text(html, encoding="utf-8")
     print(f"已生成 {HTML}  ({len(html)/1024:.1f} kB)")
     print(f"  正文 {n_main} 页 · 后置 {n_ref} 页 · 答疑附录 {n_supp} 页 · SVG 图 {n_svg} 张")
-    # ghost deck test：只打印 action titles
+    # ghost deck test：只读标题应能读出整个论证
     print("  —— ghost deck（只读标题应能读出整个论证）——")
     for m in re.finditer(r'<h1[^>]*>(.*?)</h1>', html, re.S):
         t = re.sub(r'<[^>]+>', '', m.group(1))

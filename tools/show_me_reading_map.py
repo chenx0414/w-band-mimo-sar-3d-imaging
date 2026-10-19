@@ -32,8 +32,8 @@ PATH1 = dict(id="path1", status="now", title="路径一 · 结论线",
              sub="先建立全貌，再看正式版", tint="", items=[
     dict(no="1", path="output/show-me/项目进展_决策与复核.html", mins=20,
          title="项目进展 · 决策与复核",
-         why="翻页版，{deck_pages_progress}，**面向别人的学术汇报版式**（action title 写结论、每页一个图表、"
-             "figure 左 / 解读右、引用标在页脚）：从「压缩会不会压掉质量」讲到「一篇可以动笔的论文」"
+         why="翻页版，{deck_pages_progress}，每页一个图表、标题写结论、出处标在页脚："
+             "从机上压缩与成像质量的关系讲到论文题目与后续执行项"
              "—— 三档容差口径 R1/R2/R3 与三条写作硬约束。只读标题即可读出完整论证。"),
     dict(no="2", path="output/show-me/两叉架构_阶段汇报.html", mins=15,
          title="两叉架构 · 阶段汇报",
@@ -211,7 +211,7 @@ def fill(t: str) -> str:
 
 def md_bold(t: str) -> str:
     """把数据里写的 **粗体** 转成 <strong>，免得数据字符串被 HTML 标签淹没。"""
-    return re.sub(r"\*\*(.+?)\*\*", r"<strong></strong>", t)
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
 
 
 def stat_of(rel: str):

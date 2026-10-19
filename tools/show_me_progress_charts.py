@@ -130,9 +130,9 @@ def chart_system():
         if i < 3:
             o.append(arrow(x + bw + 5, y + 56, x + bw + gap - 6, y + 56, col))
     o.append(note(24, 34, "W 波段 · 150 MHz · 下视稀疏 MIMO-SAR", C["primary"], size=14, bold=True))
-    o.append(note(956, 34, "本报告的窗口 = 第二段", C["muted"], anchor="end", size=13))
+    o.append(note(956, 34, "本报告讨论的环节：第二段", C["muted"], anchor="end", size=13))
     o.append(arrow(300, 258, 300, 180, C["alert"], dash="7 5"))
-    o.append(note(308, 290, "窗口长度同时决定：压缩多少 · 补偿多难", C["alert"], size=14, bold=True))
+    o.append(note(308, 290, "窗口长度同时决定压缩比与相干长度", C["alert"], size=14, bold=True))
     return svg(w, h, "系统总览", o)
 
 
@@ -156,13 +156,12 @@ def chart_problem():
     o.append(note(bx[0] + 86, bx[1] + 58, "下传数据量", C["accent"], size=14, bold=True))
     o.append(f'<polyline points="{bx[0]+70},{bx[1]+95} {bx[0]+330},{bx[1]+95} {bx[0]+620},{bx[1]+95}" '
              f'fill="none" stroke="{C["alert"]}" stroke-width="4" stroke-dasharray="9 6"/>')
-    o.append(note(bx[0] + 86, bx[1] + 132, "成像质量 ?", C["alert"], size=14, bold=True))
-    o.append(note(bx[0] + 700, bx[1] + 210, "?", C["alert"], size=64, bold=True))
-    o.append(note(bx[0] + 748, bx[1] + 150, "这一步会不会", C["alert"], size=14, bold=True))
-    o.append(note(bx[0] + 748, bx[1] + 176, "把质量一起压掉？", C["alert"], size=14, bold=True))
-    o.append(note(bx[0] + 748, bx[1] + 250, "· 压缩与分辨率是等积的", C["muted"], size=12.5))
-    o.append(note(bx[0] + 748, bx[1] + 274, "· 但运动误差是另一回事", C["muted"], size=12.5))
-    return svg(w, h, "问题：压缩会不会压掉质量", o)
+    o.append(note(bx[0] + 86, bx[1] + 132, "成像质量", C["alert"], size=14, bold=True))
+    o.append(note(bx[0] + 700, bx[1] + 150, "这一步对成像质量的", C["alert"], size=14, bold=True))
+    o.append(note(bx[0] + 700, bx[1] + 176, "影响需定量回答", C["alert"], size=14, bold=True))
+    o.append(note(bx[0] + 700, bx[1] + 214, "· 压缩与分辨率近似等积", C["muted"], size=12.5))
+    o.append(note(bx[0] + 700, bx[1] + 238, "· 运动误差是另一条链", C["muted"], size=12.5))
+    return svg(w, h, "问题：压缩与成像质量的取舍", o)
 
 
 # ================================================================ 3 · 耦合假设（W 的双重身份）
@@ -170,7 +169,7 @@ def chart_coupling():
     """W 的双重身份（ADR-0004 §1）：132× = T_dwell / T_win = 12.70 s / 96.0 ms"""
     w, h = W_MAIN, 442
     o = [defs()]
-    o.append(box(320, 26, 340, 84, ["窗长 W = L_e = √(Rλ) ≈ 4.00 m", "机上预求和的唯一旋钮"],
+    o.append(box(320, 26, 340, 84, ["窗长 W = L_e = √(Rλ) ≈ 4.00 m", "机上预求和的窗长参数"],
                  fill="#EAF1F8", stroke=C["primary"], fs_=15))
     o.append(box(30, 176, 400, 124, ["① 频域 · 压缩旋钮", "下传点数 1/N", "细图 ρ ≈ 0.3635 W"],
                  fill="#F7FAFD", stroke=C["accent"], fs_=14))
@@ -180,9 +179,9 @@ def chart_coupling():
     o.append(arrow(408, 116, 250, 170, C["accent"]))
     o.append(arrow(572, 116, 730, 170, C["accent"]))
     o.append(f'<line x1="30" y1="330" x2="950" y2="330" stroke="{C["rule"]}"/>')
-    o.append(note(490, 362, "两者共享同一个自由度 —— 这就是「耦合」", C["primary"],
+    o.append(note(490, 362, "两者由同一个窗长 W 控制，不能分开设计", C["primary"],
                   anchor="middle", size=17, bold=True))
-    o.append(note(490, 396, "⚠️「缩短 132×」只限机上那一步；地面细支路的相干长度仍是整段驻留",
+    o.append(note(490, 396, "132× 的缩短只发生在机上那一步；地面细支路的相干长度仍是整段驻留",
                   C["alert"], anchor="middle", size=13))
     return svg(w, h, "窗口 W 的双重身份", o)
 
@@ -284,9 +283,9 @@ def chart_alloc():
         y += 38
     o.append(note(24, y + 34, "z_c 的预算比 RTK 垂直精度严 500× → 单列「须窗口校正」，不参档位判定",
                   C["alert"], size=13))
-    o.append(note(24, y + 62, "唯一达标格（导航级 + 1000 Hz）依赖「零阶保持取半间隔」这条口径 —— 已写明",
+    o.append(note(24, y + 62, "唯一达标格（导航级 + 1000 Hz）依赖「零阶保持取半间隔」口径，已在表中写明",
                   C["muted"], size=12.5))
-    return svg(w, h, "往数据精度与上送率指标分配表", o)
+    return svg(w, h, "位姿精度与上送率指标分配表", o)
 
 
 # ================================================================ 7 · 低阶校正保真度
@@ -360,7 +359,7 @@ def chart_ladder():
                   anchor="middle", size=12.5))
     o.append(note(_sx(6.1, xlim, bx), bx[1] + 74, "细图实测", C["primary"], anchor="middle", size=12.5))
     o.append(note(_sx(10.6, xlim, bx), bx[1] + 74, "粗图实测 2π–3π", C["focal"], anchor="middle", size=12.5))
-    o.append(note(490, 60, "同一个残差，对三个问题有三个门槛 —— 混用会得出相反结论",
+    o.append(note(490, 60, "同一残余相位对应三个判据，混用会得出矛盾结论",
                   C["primary"], anchor="middle", size=16, bold=True))
     return svg(w, h, "三档容差口径", o)
 
@@ -387,13 +386,13 @@ def chart_fine():
     o.append(note(_sx(1.0, xlim, bx) - 10, _sy(2.03, ylim, bx) + 26, "π：增宽 +103% → 判散焦",
                   C["muted"], anchor="end", size=12.5))
     o.append(f'<rect x="646" y="74" width="310" height="196" rx="8" fill="#F7FAFD" stroke="{C["accent"]}"/>')
-    o.append(note(660, 104, "判据与 R1 / R2 都不同类", C["primary"], size=14, bold=True))
+    o.append(note(660, 104, "判据与 R1 / R2 不同类", C["primary"], size=14, bold=True))
     o.append(note(660, 134, "观测量 = 细图 −3 dB 主瓣增宽", C["ink"], size=13))
     o.append(note(660, 158, "阈值 = ≤ 10%", C["ink"], size=13))
     o.append(note(660, 182, "R3 = 残余双程相位 π/2", C["ink"], size=13))
     o.append(note(660, 206, "   （双程路差 λ/4 = 0.801 mm）", C["muted"], size=12.5))
-    o.append(note(660, 240, "粗图 corr=0.5 判据搬来会落在", C["muted"], size=12.5))
-    o.append(note(660, 262, "1.91π，与粗图几乎同类 → 区分不开", C["muted"], size=12.5))
+    o.append(note(660, 240, "若改用粗图 corr=0.5 判据，临界落在", C["muted"], size=12.5))
+    o.append(note(660, 262, "1.91π，与粗图档重合，无法区分", C["muted"], size=12.5))
     return svg(w, h, "细图容差 R3", o)
 
 
@@ -433,9 +432,9 @@ def chart_m0(cases):
             o.append(note(cx, y2 + 20, f"{v:g}", C["ink"], anchor="middle", size=12))
             o.append(note(cx, 352, names[cid], C["muted"], anchor="middle", size=12))
     o.append(f'<rect x="946" y="74" width="0" height="0"/>')
-    o.append(note(30, 400, "未补偿时保守包络算例把像打散：跨航迹波束被姿态误差移出数十个波束宽",
+    o.append(note(30, 400, "未补偿时保守包络算例的像被打散，跨航迹波束被姿态误差移出数十个波束宽",
                   C["alert"], size=14, bold=True))
-    o.append(note(30, 428, "闭环的价值 = 注入关闭时逐位复现基线，且同一套算例可被后续三张验证票共用",
+    o.append(note(30, 428, "闭环自对照：注入关闭时逐位复现基线；同一套算例供后续三张验证票共用",
                   C["ink"], size=13))
     return svg(w, h, "M0 闭环自对照", o)
 
@@ -471,7 +470,7 @@ def chart_grading():
             lines.append(line)
             for m, ln in enumerate(lines):
                 o.append(note(x + 36, yy + m * 22, ln, C["ink"], size=13))
-    o.append(note(490, 420, "报告的自评：三条「未实证」写在明处，不当作结论使用", C["primary"],
+    o.append(note(490, 420, "三条未实证项在本报告中不作为结论使用", C["primary"],
                   anchor="middle", size=15, bold=True))
     return svg(w, h, "证据分级", o)
 
@@ -492,9 +491,9 @@ def chart_conclusion():
         o.append(arrow(490, 138, x + 138, 186, C["muted"], wdt=2))
         o.append(box(x, 186, 276, 116, [t] + sub, fill="#F7FAFD", stroke=col, fs_=14))
     o.append(f'<line x1="60" y1="330" x2="920" y2="330" stroke="{C["rule"]}"/>')
-    o.append(note(490, 366, "论文题目已定：机上预求和窗口与位姿误差的联合设计",
+    o.append(note(490, 366, "论文题目：机上预求和窗口与位姿误差的联合设计",
                   C["primary"], anchor="middle", size=16, bold=True))
-    o.append(note(490, 396, "章节目录与证据清单已锁定；剩余四项为执行项，无待决问题",
+    o.append(note(490, 396, "章节目录与证据清单已锁定；剩余四项均为执行项",
                   C["ink"], anchor="middle", size=13.5))
     return svg(w, h, "结论结构", o)
 
@@ -518,10 +517,8 @@ def chart_plan():
                           bold=(k == 0)))
     o.append(note(end, y - 40, "2027-03 · 挂飞实测开始 · 投稿窗口", C["alert"], anchor="end",
                   size=14, bold=True))
-    o.append(box(24, 44, 300, 92, ["本次汇报：成果与边界", "剩余四项均为执行，不再有决策"],
+    o.append(box(24, 44, 300, 92, ["阶段成果", "指标分配表 + 三档口径 + 闭环复核"],
                  fill="#EAF1F8", stroke=C["primary"], fs_=14))
-    o.append(note(30, 330, "投稿时手上没有挂飞数据 —— 论证基座 = 解析预算 + 注入式自对照 + 文献锚 + 明写局限 + 挂飞清单",
+    o.append(note(30, 330, "投稿时无挂飞数据；论证基座 = 解析预算 + 注入式自对照 + 文献锚 + 明写局限 + 挂飞清单",
                   C["primary"], size=14, bold=True))
-    o.append(note(30, 362, "七篇决策记录已冻结；实跑只补数、不改决定（这是保证内部一致性的纪律）",
-                  C["ink"], size=13))
     return svg(w, h, "后续与时间线", o)
