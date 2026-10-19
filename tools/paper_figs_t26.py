@@ -108,7 +108,7 @@ print(f"W={W:.4f} m, T_win={T_WIN*1e3:.2f} ms, "
 print("saved output/论文/figs/fig8_门限曲线.png")
 
 # ── 图 5：误差源三层边界（关系图）+ 一阶投影的跨航迹结构 ──────────────────
-fig2, (ax_lay, ax_ramp) = plt.subplots(1, 2, figsize=(12.4, 4.4),
+fig_lay, (ax_lay, ax_ramp) = plt.subplots(1, 2, figsize=(12.4, 4.4),
                                         gridspec_kw={"width_ratios": [1.25, 1.0]})
 
 # (a) 三层关系图（非空间系统用关系图表达，ADR-0002）
@@ -141,27 +141,32 @@ ax_lay.text(5, 1.6, "一条结论只引用一档（R1 / R2 / R3）", ha="center"
             fontsize=10, color="#B3261E")
 ax_lay.set_title("(a) 误差源三层边界与出口", fontsize=12)
 
-# (b) S_q^eff 的跨航迹结构：γ 线性斜坡 vs z_c 公共项
+# (b) S_q^eff 的跨航迹结构：偏离阵列均值的一阶投影（同量纲：m / 单位参数）
 x_v = np.linspace(0.0, S_GAM, 200)                     # VPC 相对位置示意 (m)
-dR_gam = 2.0 * (x_v - S_GAM / 2.0)                     # ∂ΔR₂/∂γ = 2x_v 的偏离 (m/rad)
-ax_ramp.plot(x_v, dR_gam, color="#1F4E79", lw=2.4,
+dev_gam = 2.0 * (x_v - S_GAM / 2.0)                    # γ 投影相对阵列均值的偏离 (m/单位)
+ax_ramp.plot(x_v, dev_gam, color="#1F4E79", lw=2.4,
              label=r"$\gamma$：偏离均值的跨航迹斜坡")
-ax_ramp.axhline(S_Z, color="#B3261E", lw=2.4, ls="--",
-                label=r"$z_c$：公共项（偏离均值 $=0$）")
-ax_ramp.axhline(S_GAM / 2.0, color="#9AA7B4", lw=1.0, ls=":")
-ax_ramp.annotate(f"$S_\\gamma^{{\\rm eff}}=L_v={S_GAM:.4f}$ m/rad",
-                 xy=(S_GAM, S_GAM / 2.0), xytext=(0.35 * S_GAM, 1.15),
-                 color="#1F4E79", fontsize=10,
+ax_ramp.axhline(0.0, color="#B3261E", lw=2.4, ls="--",
+                label=r"$x_c,\,y_c,\,z_c$：公共项（偏离均值 $=0$）")
+ax_ramp.annotate(f"峰值 $S_\\gamma^{{\\rm eff}}=L_v={S_GAM:.4f}$ m/rad",
+                 xy=(S_GAM, S_GAM), xytext=(0.03, 0.95),
+                 textcoords="axes fraction", ha="left", va="top",
+                 color="#1F4E79", fontsize=9.5,
                  arrowprops=dict(arrowstyle="->", color="#1F4E79", lw=1.1))
+ax_ramp.text(0.03, 0.06,
+             "公共项绝对投影：$S_z^{\\rm eff}=2.0$ m/m\n"
+             "$S_x^{\\rm eff}=2.58\\times10^{-3}$, $S_y^{\\rm eff}=1.0\\times10^{-3}$",
+             transform=ax_ramp.transAxes, fontsize=8.3, color="#B3261E",
+             ha="left", va="bottom")
 ax_ramp.set_xlabel(r"虚拟相位中心位置 $x_v$ / m")
-ax_ramp.set_ylabel(r"一阶投影 $\partial\Delta R_2/\partial q$ / (m/rad)")
-ax_ramp.set_title("(b) $S_q^{\\rm eff}$：$\\gamma$ 是斜坡、$z_c$ 是公共项")
-ax_ramp.set_ylim(-1.9, 2.4)
+ax_ramp.set_ylabel(r"偏离阵列均值的一阶投影 / (m / 单位参数)")
+ax_ramp.set_title("(b) $S_q^{\\rm eff}$：$\\gamma$ 是斜坡、其余是公共项")
+ax_ramp.set_ylim(-1.9, 1.9)
 ax_ramp.grid(True, ls=":", alpha=0.45)
-ax_ramp.legend(fontsize=9, loc="upper left")
+ax_ramp.legend(fontsize=9, loc="lower right")
 
-fig2.suptitle("误差源边界与跨航迹斜坡：低阶窗口校正必须含跨航迹线性项", fontsize=12.5)
-fig2.tight_layout(rect=(0, 0, 1, 0.95))
-fig2.savefig("output/论文/figs/fig5_误差源三层与斜坡.png", dpi=160)
-plt.close(fig2)
+fig_lay.suptitle("误差源边界与跨航迹斜坡：低阶窗口校正必须含跨航迹线性项", fontsize=12.5)
+fig_lay.tight_layout(rect=(0, 0, 1, 0.95))
+fig_lay.savefig("output/论文/figs/fig5_误差源三层与斜坡.png", dpi=160)
+plt.close(fig_lay)
 print("saved output/论文/figs/fig5_误差源三层与斜坡.png")
