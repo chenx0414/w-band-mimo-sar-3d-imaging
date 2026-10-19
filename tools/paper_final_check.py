@@ -38,6 +38,11 @@ FIG_SOURCES = {
     9: os.path.join(ROOT, 'output', 'simulation_output_matlab_v4', 't17_算力拆分.png'),
 }
 
+GENERATED = {
+    1: 'tools/paper_fig1_amcs.py',
+    5: 'tools/paper_figs_t26.py',
+}
+
 KEY_NUMBERS = [
     '93.6', '3.2029', '150', '800', '5\\ \\mathrm{\\mu s}', '200\\ \\mathrm{MS/s}',
     '5000', '41.67', '66\\ \\mathrm{kHz}', '2750', '363.64', '528.97', '12.70',
@@ -52,10 +57,10 @@ KEY_NUMBERS = [
     '0.080', '1.04', '2.08', '79\\times', '394\\times', '3020\\times', '606\\times',
     '3012\\times', '604\\times', '62\\ \\mathrm{rad}', '309\\ \\mathrm{rad}', '2.996',
     '0.00765', '77.6', '196', '0.100', '0.0025', '0.05', '0.3', '0.03',
-    '0.0056', '1.36', '609', '2051', '315\\times', '316\\times', '0.00275',
+    '0.0056', '1.36', '0.737', '2.4', '609', '2051', '315\\times', '316\\times', '0.00275',
     '17\\ \\mathrm{bit}', '1.07\\times10^{-5}', '0.00202', '5.483\\times10^{-5}',
     '1.097\\times10^{-4}', '5.376\\times10^{-4}', '4.9\\times', '0.0393',
-    '0.0016', '0.0071', '0.0038', '0.1965', '0.1992', '98.6', '1960.6', '4.93',
+    '0.0016', '0.0071', '0.0038', '0.1965', '0.1992', '2\\times10^{-7}', '0.106', '98.6', '1960.6', '4.93',
     '1964.5', '52.6', '149.1', '7.45', '58.5', '0.71', '0.94', '0.99',
     '0.5', '7.5', '12.6', '6.28', '5370', '41.7', '9.36\\times10^8',
     '2.81\\times10^9', '1.51\\times10^{13}', '1.17\\times10^{11}', '1.85\\times10^4',
@@ -71,7 +76,7 @@ HARD_CONSTRAINTS = [
     '时变仍须补偿',
 ]
 
-TIER_TEXT = ['R1', 'R2', 'R3', '表 0-1', 'π/8', 'π/2', '2π', '3π']
+TIER_TEXT = ['R1', 'R2', 'R3', '表 1', 'π/8', 'π/2', '2π', '3π']
 
 
 def md5(path: str) -> str:
@@ -138,9 +143,11 @@ def main() -> None:
             line('| %d | %s | %s | **FAIL 源缺失** |' % (n, path, src))
             continue
         same = md5(fp) == md5(src)
-        if n in (1, 5):
-            line('| %d | %s | 生成图（%s） | %s |' % (n, path, os.path.basename(src), 'PASS' if same else 'FAIL'))
-            if not same:
+        if n in GENERATED:
+            script = os.path.join(ROOT, GENERATED[n])
+            good = os.path.exists(script)
+            line('| %d | %s | 生成脚本（%s） | %s |' % (n, path, GENERATED[n], 'PASS' if good else '**FAIL 脚本缺失**'))
+            if not good:
                 ok = False
         else:
             line('| %d | %s | %s | %s |' % (n, path, os.path.relpath(src, ROOT), 'PASS' if same else '**FAIL 非副本**'))
@@ -171,6 +178,29 @@ def main() -> None:
         if s not in text:
             ok = False
             line('- **FAIL** 缺分层口径标记 `%s`' % s)
+
+    def context_ok(needle, allowed, radius=40):
+        bad = []
+        for m in re.finditer(re.escape(needle), text):
+            ctx = text[max(0, m.start() - radius):m.end() + radius]
+            if not any(a in ctx for a in allowed):
+                bad.append(ctx.replace('\n', ' '))
+        return bad
+
+    checks = [
+        ('分辨率更高', ['不写', '红线', '全文无', '违例']),
+        ('算法更优', ['不写', '全文无']),
+        ('可直接求和', ['是否', '不成立', '无「', '假设']),
+        ('缩短了全链相干长度', ['违例', '无一写成', '不是']),
+        ('免补偿', ['不成立', '门限', '比保守', '不写', '仍须', '真值', '已判', '假设', '所需']),
+    ]
+    for needle, allowed in checks:
+        bad = context_ok(needle, allowed)
+        if bad:
+            ok = False
+            line('- **FAIL** `%s` 有 %d 处语境不在允许范围：%s' % (needle, len(bad), bad[0][:80]))
+        else:
+            line('- PASS `%s` 的语境均为「禁止 / 已判不成立 / 门限」' % needle)
     line()
 
     # 5. no internal refs

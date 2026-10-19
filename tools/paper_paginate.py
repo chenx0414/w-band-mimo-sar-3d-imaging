@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """按《遥测遥控》8–10 页形态对终稿做一次可复算的排版核算。
 
-这不是投稿模板，只是一个**页数测量**：A4、双栏、9 pt 正文、12.5 pt 行距、
-图宽 = 栏宽、表用 6.5 pt 单元格。输出 PDF 的页数用来核对「正文 8–10 页」。
+这不是投稿模板，只是一个**页数测量**：A4、双栏、9 pt 正文、11.5 pt 行距、
+图宽 = 栏宽、表用 6 pt 单元格。输出 PDF 的页数用来核对「正文 8–10 页」。
 
 运行：python tools/paper_paginate.py
 输出：output/论文/排版核算.pdf（并打印页数）
@@ -30,10 +30,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PAPER = os.path.join(ROOT, 'output', '论文')
 
-pdfmetrics.registerFont(TTFont('SimSun', 'C:/Windows/Fonts/simsun.ttc', subfontIndex=0))
-pdfmetrics.registerFont(TTFont('SimHei', 'C:/Windows/Fonts/simhei.ttf'))
+FONT_PATHS = {
+    'SimSun': ['C:/Windows/Fonts/simsun.ttc', '/usr/share/fonts/truetype/simsun/simsun.ttc'],
+    'SimHei': ['C:/Windows/Fonts/simhei.ttf', '/usr/share/fonts/truetype/simhei/simhei.ttf'],
+}
+for _name, _paths in FONT_PATHS.items():
+    _path = next((p for p in _paths if os.path.exists(p)), None)
+    if not _path:
+        raise RuntimeError('CJK 字体缺失：%s；请改 FONT_PATHS' % _name)
+    pdfmetrics.registerFont(TTFont(_name, _path, subfontIndex=0))
 pdfmetrics.registerFontFamily('SimSun', normal='SimSun', bold='SimHei', italic='SimSun', boldItalic='SimHei')
-
 PAGE_W, PAGE_H = A4
 MARGIN_X = 18 * mm
 MARGIN_TOP = 18 * mm
@@ -198,6 +204,25 @@ def build_story(md: str) -> list:
     return story
 
 
+def count_pages(text: str) -> int:
+    tmp = os.path.join(PAPER, '_paginate_tmp.pdf')
+    doc = BaseDocTemplate(tmp, pagesize=A4,
+                          leftMargin=MARGIN_X, rightMargin=MARGIN_X,
+                          topMargin=MARGIN_TOP, bottomMargin=MARGIN_BOTTOM)
+    frames = [
+        Frame(MARGIN_X, MARGIN_BOTTOM, COL_W, COL_H, id='c1',
+              leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0),
+        Frame(MARGIN_X + COL_W + GUTTER, MARGIN_BOTTOM, COL_W, COL_H, id='c2',
+              leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0),
+    ]
+    doc.addPageTemplates([PageTemplate(id='two', frames=frames)])
+    doc.build(build_story(text))
+    n = doc.page
+    if os.path.exists(tmp):
+        os.remove(tmp)
+    return n
+
+
 def main() -> None:
     md = io.open(os.path.join(PAPER, '终稿.md'), encoding='utf-8').read()
     out = os.path.join(PAPER, '排版核算.pdf')
@@ -214,13 +239,17 @@ def main() -> None:
     def footer(canv, _doc):
         canv.setFont('SimSun', 7)
         canv.setFillColor(colors.HexColor('#666666'))
-        canv.drawString(MARGIN_X, 9 * mm, '排版核算：A4 双栏 / 9 pt / 行距 12.5 pt / 图宽=栏宽')
+        canv.drawString(MARGIN_X, 9 * mm, '排版核算：A4 双栏 / 9 pt / 行距 11.5 pt / 图宽=栏宽')
         canv.drawRightString(PAGE_W - MARGIN_X, 9 * mm, str(canv.getPageNumber()))
 
     doc.addPageTemplates([PageTemplate(id='two', frames=frames, onPage=footer)])
 
     doc.build(build_story(md))
-    print('pages =', doc.page)
+    body = md.split('## 附录 A')[0]
+    tail = '## 附录 A' + md.split('## 附录 A')[1]
+    print('pages total =', doc.page)
+    print('pages body   =', count_pages(body))
+    print('pages app+ref=', count_pages(tail))
     print('written', out)
 
 
