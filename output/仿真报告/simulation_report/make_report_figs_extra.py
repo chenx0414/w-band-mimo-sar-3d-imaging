@@ -179,7 +179,7 @@ def fig_error_budget():
             fontsize=9.5, ha="right", va="center", color="#2f5597")
     ax.axvline(np.pi / 2, color="k", ls="--", lw=1.5)
     ax.text(np.pi / 2 * 1.10, -0.62,
-            r"R3 $\pi/2\approx1.571$ rad",
+            r"ADR-0001 静态门限 $\pi/2\approx1.571$ rad",
             fontsize=9.5, ha="left", va="center")
     ax.set_ylim(-0.9, len(items) - 0.35)
     for i, (v, c) in enumerate(zip(vals, comp)):
@@ -190,8 +190,8 @@ def fig_error_budget():
     ax.set_xlabel("相位误差幅值 (rad，对数坐标)")
     ax.set_xlim(5e-4, 1e4)
     ax.grid(axis="x", alpha=0.3)
-    ax.set_title("图 6-1  各模型近似项的相位误差与分层口径对照\n"
-                 "（R1 $\pi/8$：可忽略档；R3 $\pi/2$：细图档；绿色=已补偿/可忽略；红色=未建模或必须补偿）", fontsize=11.5)
+    ax.set_title("各模型近似项的相位误差与分层口径对照\n"
+                 "（点线 R1 $\pi/8$ 可忽略档；虚线 ADR-0001 静态门限 $\pi/2$；绿色=已补偿/可忽略；红色=未建模或必须补偿）", fontsize=11.5)
     fig.tight_layout()
     fig.savefig(os.path.join(FIGDIR, "06_近似项相位误差预算.png"),
                 bbox_inches="tight")
