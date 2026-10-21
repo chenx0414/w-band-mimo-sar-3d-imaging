@@ -26,8 +26,8 @@ except (AttributeError, OSError):
     pass
 from show_me_charts import SHOW  # noqa: E402
 from show_me_progress_charts import (  # noqa: E402
-    chart_alloc, chart_conclusion, chart_coupling, chart_fine, chart_grading, chart_ladder,
-    chart_layers, chart_loworder, chart_m0, chart_plan, chart_problem, chart_system,
+    chart_alloc, chart_conclusion, chart_coupling, chart_fine, chart_ladder,
+    chart_layers, chart_loworder, chart_m0, chart_problem, chart_system,
     chart_threshold, load_case_index,
 )
 
@@ -67,9 +67,7 @@ def main():
         "<!--C:alloc-->": chart_alloc(),
         "<!--C:fine-->": chart_fine(),
         "<!--C:m0-->": chart_m0(cases),
-        "<!--C:grading-->": chart_grading(),
         "<!--C:conclusion-->": chart_conclusion(),
-        "<!--C:plan-->": chart_plan(),
     }
     missing = [k for k in slots if k not in html]
     if missing:
@@ -90,7 +88,7 @@ def main():
     n_supp = len(re.findall(sec_kind % "supplement", html))
     n_svg = html.count("<svg ")
     n_slots = sum(1 for s in re.findall(r'<section class="slide[^"]*"', html))
-    if n_slots != n_svg + 2:      # 2 页是表格页（参考文献、附录 A2/A3 用表，另计）
+    if n_slots != n_svg + 2:      # 2 页是表格页（参考文献、附录 A1 用表，另计）
         pass
     HTML.write_text(html, encoding="utf-8")
     print(f"已生成 {HTML}  ({len(html)/1024:.1f} kB)")

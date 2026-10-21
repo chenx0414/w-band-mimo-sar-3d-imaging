@@ -33,7 +33,7 @@ PATH1 = dict(id="path1", status="now", title="路径一 · 结论线",
     dict(no="1", path="output/show-me/项目进展_决策与复核.html", mins=20,
          title="项目进展 · 决策与复核",
          why="翻页版，{deck_pages_progress}，每页一个图表、标题写结论、出处标在页脚："
-             "从机上压缩与成像质量的关系讲到论文题目与后续执行项"
+             "从机上压缩与成像质量的关系讲到论文题目与主张"
              "—— 三档容差口径 R1/R2/R3 与三条写作硬约束。只读标题即可读出完整论证。"),
     dict(no="2", path="output/show-me/两叉架构_阶段汇报.html", mins=15,
          title="两叉架构 · 阶段汇报",
