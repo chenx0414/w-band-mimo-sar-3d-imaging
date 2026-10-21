@@ -93,3 +93,6 @@ output/protocol/
 *.mp3
 *.wav
 *.aac
+
+# ---------- 临时探查目录（不进仓库） ----------
+.scratch/
