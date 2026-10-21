@@ -16,7 +16,7 @@
     2  冻结常量：禁用字面量不得出现（docs/constants.json）
     3  内部引用完整性：提到的 docs/adr 与仓库内 .md 路径必须存在
     4  图件可重生成覆盖（WARN，不拦）
-    5  既有自检：paper_final_check / l3_icd / protocol_conformance_check
+    5  既有自检：paper_final_check / l3_icd / protocol_conformance_check / 投稿版编译
 """
 from __future__ import annotations
 
@@ -203,6 +203,17 @@ def run_script(name: str, cmd: list[str], cwd: str | None = None, skip_if: str |
             f"退出码 {p.returncode}；stdout 末行：{tail_s}；stderr 末行：{last_err[-1] if last_err else '—'}")
 
 
+def check_tex_build() -> None:
+    """6 · 投稿版能否编出来（XeLaTeX 不在则 SKIP，不算失败）。"""
+    import shutil
+    if not shutil.which("xelatex") and not os.path.exists(
+            r"C:\Users\13427\AppData\Local\Programs\MiKTeX\miktex\bin\x64\xelatex.exe"):
+        add("SKIP", "6 · 投稿版编译", "未找到 xelatex（MiKTeX），跳过；需 ar: winget install MiKTeX.MiKTeX")
+        return
+    run_script("投稿版编译", [sys.executable, "tools/paper_build_tex.py"],
+               skip_if="output/论文/终稿.md")
+
+
 def main() -> int:
     print("=" * 72)
     print("仓库闸门 · tools/check_all.py")
@@ -217,6 +228,7 @@ def main() -> int:
     run_script("paper_final_check", [py, "tools/paper_final_check.py"])
     run_script("l3_icd 自检", [py, "tools/protocol/l3_icd.py"])
     run_script("protocol_conformance_check", [py, "tools/protocol/protocol_conformance_check.py"])
+    check_tex_build()
 
     order = {"FAIL": 0, "WARN": 1, "SKIP": 2, "PASS": 3}
     for level, name, detail in sorted(results, key=lambda r: (order[r[0]], r[1])):
