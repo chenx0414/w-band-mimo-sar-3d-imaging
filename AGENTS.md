@@ -31,6 +31,7 @@ Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agen
 | 想找什么 | 去哪 |
 |---|---|
 | 决策与判据（唯一权威） | `docs/adr/` + `GLOSSARY.md` |
+| 当前执行线（组会 2026-10-20 后） | GitHub issue #29 + `docs/adr/0008` / `0009` |
 | 实跑读数与原型说明 | `output/simulation_output_matlab_v4/*.md` |
 | 论文（口径页 / 终稿 / 通稿核对） | `output/论文/`，入口 `README.md` |
 | HTML 产物的观看顺序 | `output/show-me/阅读地图.html` |
