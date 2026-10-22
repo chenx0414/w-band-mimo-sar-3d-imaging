@@ -86,6 +86,10 @@ w_x  = 0.5 - 0.5*cos(2*pi*(x_v-min(x_v))/(max(x_v)-min(x_v)));
 % 目标场景
 if STAGE == "single"
     tgt_s = [x_t, y_t, z_t, 1.0];
+elseif STAGE == "multi2"
+    tgt_s = [x_t, -4.0, z_t, 1.0
+             x_t,  0.0, z_t, 0.8
+              8.0, 4.0, z_t, 0.6];
 else
     tgt_s = [x_t, -4.0, z_t, 1.0
              x_t,  0.0, z_t, 0.8
@@ -102,6 +106,47 @@ assert(abs(L_e - 4.001) < 0.01, 'L_e 应约为 4.001 m。');
 assert(abs(L_e/4 - 1.0) < 0.01, 'W = L_e 时名义细图分辨率应为 1.0 m。');
 logf(fid, 'λ = %.4f mm | R_0 = %.3f m | L_e = %.3f m | 驻留 %.2f m / %d 快照\n', ...
     lambda_c*1e3, R_0, L_e, L_illum, N_ap);
+
+% 绘图：AMCS 三维系统模型（目标横向偏移放大显示；非等比示意）
+K_zoom = 60;                                % 目标横向偏移放大倍数
+p_tgt  = [tgt_s(:,1)*K_zoom, tgt_s(:,2)*K_zoom, tgt_s(:,3)];  % 目标显示位置 [x,y,z] (m)
+L_ico  = 0.020 * H_p;                       % 飞机图标长度尺度 (m)
+V_jet  = [1,0,0; -.7,.12,0; -.7,-.12,0; -.15,0,0; -.45,.8,0; -.45,-.8,0; ...
+          -.6,0,0; -.9,.38,0; -.9,-.38,0; -.55,0,0; -.9,0,.4; -.9,0,0];
+F_jet  = [1,2,3; 4,5,6; 7,8,9; 10,11,12];
+V_jet  = [-V_jet(:,2), V_jet(:,1), V_jet(:,3)] * L_ico;
+figure('Name', 'AMCS 三维系统模型（#34 点目标）', 'Color', 'w', 'Position', [80,80,1180,780]);
+hold on;
+patch([-60, 60, 60, -60], [-L_illum/2, -L_illum/2, L_illum/2, L_illum/2], H_p*[1,1,1,1], ...
+    [0.85,0.91,0.85], 'FaceAlpha', 0.35, 'EdgeColor', 'none', 'HandleVisibility', 'off');
+h_path = plot3(zeros(2,1), [-L_illum/2; L_illum/2], [0; 0], '-', ...
+    'Color', [0.10,0.35,0.70], 'LineWidth', 1.8);
+quiver3(0, L_illum/5, 0, 0, L_illum/9, 0, 0, 'Color', [0.10,0.35,0.70], ...
+    'LineWidth', 2, 'MaxHeadSize', 0.8, 'HandleVisibility', 'off');
+h_jet = patch('Vertices', V_jet, 'Faces', F_jet, 'FaceColor', [0.20,0.35,0.50], ...
+    'EdgeColor', [0.10,0.15,0.20]);
+h_arr = plot3(x_v*K_zoom, zeros(numel(x_v),1), zeros(numel(x_v),1), '.', ...
+    'Color', [0.55,0.20,0.65], 'MarkerSize', 4);
+h_tgt = plot3(p_tgt(:,1), p_tgt(:,2), p_tgt(:,3), 'p', 'MarkerSize', 16, ...
+    'MarkerFaceColor', [0.90,0.25,0.15], 'MarkerEdgeColor', 'k');
+h_los = plot3([0, p_tgt(1,1)], [0, p_tgt(1,2)], [0, p_tgt(1,3)], '-', ...
+    'Color', [0.85,0.25,0.15], 'LineWidth', 1.6);
+h_aux = plot3([0,0,0], [0,0,-L_illum/6], [0,H_p,H_p], '--', ...
+    'Color', [0.35,0.35,0.35], 'LineWidth', 1.2);
+plot3(0, 0, 0, '^', 'MarkerSize', 10, 'MarkerFaceColor', [0.20,0.35,0.50], ...
+    'MarkerEdgeColor', 'k', 'HandleVisibility', 'off');
+text(0, -L_illum/2+40, 500, '飞机（图标放大）');
+text(0, L_illum/4, 700, '航向 v_a');
+text(p_tgt(1,1)+15, p_tgt(1,2), p_tgt(1,3), '目标（横向偏移放大 60 倍）');
+text(0, L_illum/8, H_p/2, sprintf('H_p = %.1f km', H_p/1e3));
+xlabel('x：跨航迹 / MIMO 阵列 (m)'); ylabel('y：方位向 / 沿航迹 (m)');
+zlabel('z：距离向 / 斜距（向下为正）(m)');
+title('AMCS 三维系统模型：方位两叉 × 跨航迹 576 VPC × 点目标');
+legend([h_jet, h_path, h_tgt, h_los, h_aux, h_arr], ...
+    {'飞机', '航线', '目标', '斜距视线', '高度/地距辅助线', 'VPC 阵列 x'}, ...
+    'Location', 'northeastoutside');
+axis equal; view(35, 44); set(gca, 'ZDir', 'reverse'); grid on; box on;
+drawnow; print(gcf, '-dpng', '-r150', fullfile(out_dir, 't34_系统模型.png'));
 
 %% 2. 回波 + 机上预求和
 S = echo_2d(tgt_s, y_ap, x_v, D_az, lambda_c, k_c, R_ref);
@@ -152,16 +197,16 @@ assert(abs(x_fi - tgt_s(1,1)) <= 0.25, '精图 x 峰值偏离目标超过 0.25 m
 assert(abs(y_fi - tgt_s(1,2)) <= 0.25, '精图 y 峰值偏离目标超过 0.25 m');
 assert(abs(wy_fi/(0.3635*W_k) - 1) <= 0.10, '精图 -3 dB 宽偏离 0.3635W 超过 10%');
 
-if STAGE == "multi"
+if STAGE ~= "single"
     logf(fid, '\n多点目标峰值与局部 -3 dB 宽（精图）：\n');
     for p = 1:size(tgt_s,1)
         xp = tgt_s(p,1); yp = tgt_s(p,2);
         ixs = find(abs(x_g - xp) <= 1);
         iys = find(abs(y_g - yp) <= 1.5);
         sub = abs(I_fi(ixs, iys));
-        [~, j] = max(sub(:)); [jj, ii] = ind2sub(size(sub), j);
-        xp_hat = x_g(ixs(jj)); yp_hat = y_g(iys(ii));
-        w_local = psf_width(y_g(iys), I_fi(ixs(jj), iys));
+        [~, idx_peak] = max(sub(:)); [idx_row, idx_col] = ind2sub(size(sub), idx_peak);
+        xp_hat = x_g(ixs(idx_row)); yp_hat = y_g(iys(idx_col));
+        w_local = psf_width(y_g(iys), I_fi(ixs(idx_row), iys));
         logf(fid, '  目标 %d：真值 (%6.2f,%6.2f)，峰值 (%6.2f,%6.2f)，偏差 (%.2f,%.2f) m，局部 -3 dB 宽 %.2f m\n', ...
             p, xp, yp, xp_hat, yp_hat, abs(xp_hat-xp), abs(yp_hat-yp), w_local);
         assert(abs(xp_hat-xp) <= 0.25 && abs(yp_hat-yp) <= 0.25, ...
@@ -210,12 +255,12 @@ fprintf('结果已写入 %s\n', out_dir);
 function p = coarse_az(c, y_c, y_q, L_e)
 % COARSE_AZ 单通道非聚焦粗图：L_e 窗和（Hann 形权重，不做相位补偿）。
 p = zeros(numel(y_q), 1);
-for i = 1:numel(y_q)
-    d  = y_c - y_q(i);
+for idx_q = 1:numel(y_q)
+    d  = y_c - y_q(idx_q);
     ww = 0.5 + 0.5*cos(pi*d/(L_e/2));
     ww(abs(d) > L_e/2) = 0;
     if ~any(ww); continue; end
-    p(i) = sum(ww .* c) / sum(ww);
+    p(idx_q) = sum(ww .* c) / sum(ww);
 end
 end
 
@@ -272,10 +317,10 @@ db = max(db, -60);
 end
 
 function [pk, xp, yp, wx, wy] = peak_metrics(I, x_g, y_g)
-[~, j] = max(abs(I(:))); [ix, iy] = ind2sub(size(I), j);
-xp = x_g(ix); yp = y_g(iy); pk = abs(I(ix,iy));
-wx = psf_width(x_g, I(:,iy));
-wy = psf_width(y_g, I(ix,:));
+[~, idx_peak] = max(abs(I(:))); [idx_x, idx_y] = ind2sub(size(I), idx_peak);
+xp = x_g(idx_x); yp = y_g(idx_y); pk = abs(I(idx_x,idx_y));
+wx = psf_width(x_g, I(:,idx_y));
+wy = psf_width(y_g, I(idx_x,:));
 end
 
 function w3 = psf_width(y, p)
