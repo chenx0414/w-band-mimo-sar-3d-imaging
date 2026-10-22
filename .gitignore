@@ -51,6 +51,9 @@ codegen/
 **/simulation_output_matlab*/*.mat
 **/simulation_output_matlab*/*/*.mat
 
+# ---------- #34 点目标原型数据（可重生成） ----------
+output/t34_point/*.mat
+
 # ---------- 通信协议对接产物（由 .mat 生成，可重新生成） ----------
 output/protocol/
 
