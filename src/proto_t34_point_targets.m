@@ -71,6 +71,7 @@ z_t = H_p - 3.0;
 x_t = -5.0;
 y_t = 2.5;
 R_0 = sqrt(x_t^2 + z_t^2);
+R_c = H_p;                 % 成像参考斜距（场景中心，不读目标真值 x_t）
 L_e = sqrt(R_0*lambda_c);
 
 % 收发阵列（跨航迹 x，576 VPC）
@@ -111,8 +112,8 @@ D_k = W_k/4;
 [C, kk] = chain_1d(S, W_k, D_k, dy_snap);
 y_c = y_ap(kk);
 n_win = 2*round(W_k/2/dy_snap) + 1;
-logf(fid, '窗长 %d 点（%.3f m），抽取步长 %.3f m，下传 %d 点（压缩 %.1f×）\n', ...
-    n_win, W_k, D_k, numel(kk), N_ap/numel(kk));
+logf(fid, '窗长 %d 点（首末间隔 %.3f m；设计 W=%.3f m），抽取步长 %.3f m，下传 %d 点（压缩 %.1f×）\n', ...
+    n_win, (n_win-1)*dy_snap, W_k, D_k, numel(kk), N_ap/numel(kk));
 
 %% 3. 成像网格
 x_g  = (-20:0.5:20).';                       % 跨航迹 (m)
@@ -122,16 +123,16 @@ y_g  = (-8:0.25:8).';                        % 方位 (m)
 I_co = zeros(numel(x_g), numel(y_g));
 for v = 1:numel(x_v)
     p_v = coarse_az(C(:,v), y_c, y_g, L_e);
-    ax  = w_x(v)*exp(-1i*2*k_c*x_v(v)*x_g/R_0);
+    ax  = w_x(v)*exp(1i*2*k_c*(sqrt((x_v(v)-x_g).^2 + z_t^2) - R_c));
     I_co = I_co + ax * p_v.';
 end
 
 %% 5. 精图：逐通道方位 ω-k + 跨航迹导向
 I_fi = zeros(numel(x_g), numel(y_g));
 for v = 1:numel(x_v)
-    [y_v, p_v] = omegak_az(C(:,v), y_c, R_0, k_c, 8);
+    [y_v, p_v] = omegak_az(C(:,v), y_c, R_c, k_c, 8);
     p_v = interp1(y_v, p_v, y_g, 'linear', 0);
-    ax  = w_x(v)*exp(-1i*2*k_c*x_v(v)*x_g/R_0);
+    ax  = w_x(v)*exp(1i*2*k_c*(sqrt((x_v(v)-x_g).^2 + z_t^2) - R_c));
     I_fi = I_fi + ax * p_v.';
 end
 
@@ -143,8 +144,13 @@ logf(fid, '粗图：全局峰值 (x=%.2f, y=%.2f) m；-3 dB 宽 x=%.2f m, y=%.2f
     x_co, y_co, wx_co, wy_co);
 logf(fid, '精图：全局峰值 (x=%.2f, y=%.2f) m；-3 dB 宽 x=%.2f m, y=%.2f m\n', ...
     x_fi, y_fi, wx_fi, wy_fi);
-logf(fid, '名义细图分辨率 W/4 = %.3f m（与方案 0.9375 m 同口径）；-3 dB 宽 = %.2f × 0.3635W（Hann 窗展宽）\n', ...
+logf(fid, '名义细图分辨率 W/4 = %.3f m（与方案 0.9375 m 同口径；W/4 与抽取步长 Δ 同值但含义不同）；-3 dB 宽 = %.2f × 0.3635W（Hann 窗展宽）\n', ...
     W_k/4, wy_fi/(0.3635*W_k));
+
+% 回归断言：峰值位置与主瓣宽度（首版平面波导向的 0.5 m 偏置会在这里被截住）
+assert(abs(x_fi - tgt_s(1,1)) <= 0.25, '精图 x 峰值偏离目标超过 0.25 m');
+assert(abs(y_fi - tgt_s(1,2)) <= 0.25, '精图 y 峰值偏离目标超过 0.25 m');
+assert(abs(wy_fi/(0.3635*W_k) - 1) <= 0.10, '精图 -3 dB 宽偏离 0.3635W 超过 10%');
 
 if STAGE == "multi"
     logf(fid, '\n多点目标峰值与局部 -3 dB 宽（精图）：\n');
@@ -158,6 +164,8 @@ if STAGE == "multi"
         w_local = psf_width(y_g(iys), I_fi(ixs(jj), iys));
         logf(fid, '  目标 %d：真值 (%6.2f,%6.2f)，峰值 (%6.2f,%6.2f)，偏差 (%.2f,%.2f) m，局部 -3 dB 宽 %.2f m\n', ...
             p, xp, yp, xp_hat, yp_hat, abs(xp_hat-xp), abs(yp_hat-yp), w_local);
+        assert(abs(xp_hat-xp) <= 0.25 && abs(yp_hat-yp) <= 0.25, ...
+            sprintf('目标 %d 的精图峰值偏离真值超过 0.25 m', p));
     end
 end
 
