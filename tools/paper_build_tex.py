@@ -33,6 +33,22 @@ PDF_OUT = os.path.join(PAPER, '投稿版.pdf')
 
 MIKTEX_BIN = r'C:\Users\13427\AppData\Local\Programs\MiKTeX\miktex\bin\x64'
 
+
+def find_xelatex() -> tuple[str, str]:
+    """定位 xelatex，返回 (可执行文件, 其所在目录)。
+
+    先认 PATH（macOS 的 MacTeX/TinyTeX、Linux 的 TeX Live 都走这条），
+    再退回 Windows 上的 MiKTeX 安装目录；两处都没有才报错。
+    """
+    exe = shutil.which('xelatex')
+    if exe:
+        return exe, os.path.dirname(exe)
+    win = os.path.join(MIKTEX_BIN, 'xelatex.exe')
+    if os.path.exists(win):
+        return win, MIKTEX_BIN
+    raise SystemExit('未找到 xelatex：装一个 TeX 发行版（macOS: MacTeX / TinyTeX；'
+                     'Windows: MiKTeX），或把它的 bin 目录加进 PATH')
+
 # ---------------------------------------------------------------- 行内转换
 
 GREEK = set('αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΞΠΣΦΨΩ')
@@ -101,7 +117,7 @@ def sanitize_math(s: str) -> str:
 
 
 def fix_math(s: str) -> str:
-    """\mathrm/\rm 包住中文时把 CJK 段拆成 \text（xeCJK 不允许 CJK 进 \mathrm）。"""
+    r"""\mathrm/\rm 包住中文时把 CJK 段拆成 \text（xeCJK 不允许 CJK 进 \mathrm）。"""
     def _split(inner: str, cmd: str) -> str:
         parts, buf, cur = [], '', None
         for ch in inner:
@@ -682,10 +698,11 @@ def main() -> None:
     io.open(TEX, 'w', encoding='utf-8').write(tex)
     print('wrote', TEX)
 
+    xelatex, xelatex_dir = find_xelatex()
     env = dict(os.environ)
-    env['PATH'] = MIKTEX_BIN + os.pathsep + env.get('PATH', '')
+    env['PATH'] = xelatex_dir + os.pathsep + env.get('PATH', '')
     for k in range(2):
-        r = subprocess.run([os.path.join(MIKTEX_BIN, 'xelatex.exe'), '-interaction=nonstopmode', '-halt-on-error',
+        r = subprocess.run([xelatex, '-interaction=nonstopmode', '-halt-on-error',
                             os.path.basename(TEX)], cwd=BUILD, env=env,
                            capture_output=True, text=True, encoding='utf-8', errors='replace')
         print('xelatex pass', k + 1, '->', r.returncode)

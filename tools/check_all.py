@@ -142,10 +142,25 @@ ADR_RE = re.compile(r"docs/adr/(\d{4})-")
 MD_PATH_RE = re.compile(r"(?<![\w/])((?:docs|output|src|tools|文献)/[\w\-./\u4e00-\u9fff]+?\.(?:md|mat|m|py|json|pdf))(?![\w])")
 
 
+def gitignored(rel: str) -> bool:
+    """该路径是否被 `.gitignore` 排除 —— 即「生成物」（.mat / output/protocol/ / 投稿版.pdf）。
+
+    生成物允许被正文引用而不要求已生成（它由脚本重跑产生，不入库）；
+    不在此列的缺失路径仍是死链。
+    """
+    try:
+        p = subprocess.run(["git", "check-ignore", "-q", "--no-index", rel],
+                           cwd=ROOT, capture_output=True)
+    except OSError:
+        return False
+    return p.returncode == 0
+
+
 def check_references() -> None:
     adr_dir = os.path.join(ROOT, "docs", "adr")
     adr_ids = {f[:4] for f in os.listdir(adr_dir)} if os.path.isdir(adr_dir) else set()
     dead = []
+    generated = set()
     for rel in walk_live():
         for i, ln in lines(rel):
             for num in ADR_RE.findall(ln):
@@ -154,12 +169,19 @@ def check_references() -> None:
             for path in MD_PATH_RE.findall(ln):
                 if path.startswith("文献/"):
                     continue
-                if not os.path.exists(os.path.join(ROOT, path)):
-                    dead.append(f"{rel}:{i}  路径不存在：{path}")
+                if os.path.exists(os.path.join(ROOT, path)):
+                    continue
+                if gitignored(path):
+                    generated.add(path)
+                    continue
+                dead.append(f"{rel}:{i}  路径不存在：{path}")
+    tail = (f"；另有 {len(generated)} 处指向 gitignore 生成物（不要求入库）："
+            + "、".join(sorted(generated))) if generated else ""
     if dead:
         add("FAIL", "3 · 引用完整性", "\n      ".join(sorted(set(dead))))
     else:
-        add("PASS", "3 · 引用完整性", f"{len(adr_ids)} 张 ADR 与全部仓库内路径均存在")
+        add("PASS", "3 · 引用完整性",
+            f"{len(adr_ids)} 张 ADR 与全部仓库内路径均存在{tail}")
 
 
 # ---------------------------------------------------------------- 4  图件可重生成
@@ -204,12 +226,34 @@ def run_script(name: str, cmd: list[str], cwd: str | None = None, skip_if: str |
 
 
 def check_tex_build() -> None:
-    """6 · 投稿版能否编出来（XeLaTeX 不在则 SKIP，不算失败）。"""
+    """投稿版能否编出来。
+
+    两道环境门（都算 SKIP，不算失败）：
+      - 找不到 `xelatex`（PATH 优先，Windows MiKTeX 目录兜底）；
+      - TeX 装得上但缺 `ctexart.cls` —— BasicTeX / 精简 TeX Live 的典型状态。
+    两门都过、编译仍挂，才是仓库回归，报 FAIL。
+    """
     import shutil
-    if not shutil.which("xelatex") and not os.path.exists(
-            r"C:\Users\13427\AppData\Local\Programs\MiKTeX\miktex\bin\x64\xelatex.exe"):
-        add("SKIP", "6 · 投稿版编译", "未找到 xelatex（MiKTeX），跳过；需 ar: winget install MiKTeX.MiKTeX")
+
+    xelatex = shutil.which("xelatex") or (
+        r"C:\Users\13427\AppData\Local\Programs\MiKTeX\miktex\bin\x64\xelatex.exe"
+        if os.path.exists(r"C:\Users\13427\AppData\Local\Programs\MiKTeX\miktex\bin\x64\xelatex.exe")
+        else None)
+    if not xelatex:
+        add("SKIP", "6 · 投稿版编译",
+            "未找到 xelatex，跳过；需装 TeX 发行版（macOS: MacTeX / Windows: MiKTeX）并加进 PATH")
         return
+
+    kpsewhich = shutil.which("kpsewhich") or os.path.join(os.path.dirname(xelatex), "kpsewhich")
+    if not os.path.exists(kpsewhich):
+        add("SKIP", "6 · 投稿版编译", "未找到 kpsewhich，无法确认 ctex 是否在位，跳过")
+        return
+    cls = subprocess.run([kpsewhich, "ctexart.cls"], capture_output=True, text=True)
+    if not (cls.stdout or "").strip():
+        add("SKIP", "6 · 投稿版编译",
+            "TeX 缺 ctexart.cls（BasicTeX 默认不含），跳过；需 sudo tlmgr install ctex fandol xecjk zhnumber")
+        return
+
     run_script("投稿版编译", [sys.executable, "tools/paper_build_tex.py"],
                skip_if="output/论文/终稿.md")
 
@@ -254,7 +298,9 @@ def main() -> int:
     py = sys.executable
     run_script("paper_final_check", [py, "tools/paper_final_check.py"])
     run_script("l3_icd 自检", [py, "tools/protocol/l3_icd.py"])
-    run_script("protocol_conformance_check", [py, "tools/protocol/protocol_conformance_check.py"])
+    run_script("protocol_conformance_check",
+               [py, "tools/protocol/protocol_conformance_check.py"],
+               skip_if="output/simulation_output_matlab_v3/第三版_长驻留子孔径提取结果.mat")
     check_tex_build()
 
     order = {"FAIL": 0, "WARN": 1, "SKIP": 2, "PASS": 3}

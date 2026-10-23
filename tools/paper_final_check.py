@@ -152,7 +152,9 @@ def main() -> int:
             if not good:
                 ok = False
         else:
-            line('| %d | %s | %s | %s |' % (n, path, os.path.relpath(src, ROOT), 'PASS' if same else '**FAIL 非副本**'))
+            # 报告是入库文件：路径一律用 `/`，否则 Windows 跑一次、macOS 跑一次就会来回抖
+            src_rel = os.path.relpath(src, ROOT).replace("\\", "/")
+            line('| %d | %s | %s | %s |' % (n, path, src_rel, 'PASS' if same else '**FAIL 非副本**'))
             if not same:
                 ok = False
     line()
