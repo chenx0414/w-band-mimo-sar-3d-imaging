@@ -214,11 +214,38 @@ def check_tex_build() -> None:
                skip_if="output/论文/终稿.md")
 
 
+def check_secrets() -> None:
+    """0 · 敏感信息：docs/ 下不得出现「密码 / 口令 / wifi + 6 位以上数字」模式。"""
+    pat = re.compile(r"(?:密码|口令|wifi|wi-?fi|网络).{0,20}?\d{6,}", re.I)
+    hits = []
+    docs = os.path.join(ROOT, "docs")
+    for dirpath, dirnames, filenames in os.walk(docs):
+        dirnames[:] = [d for d in dirnames if d not in {"__pycache__", ".git"}]
+        for fn in filenames:
+            if not fn.lower().endswith((".md", ".txt", ".srt", ".py", ".json")):
+                continue
+            full = os.path.join(dirpath, fn)
+            rel = os.path.relpath(full, ROOT).replace("\\", "/")
+            try:
+                fh = open(full, encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            with fh:
+                for i, ln in enumerate(fh, 1):
+                    if pat.search(ln):
+                        hits.append(f"{rel}:{i}  疑似明文口令（值已隐去）")
+    if hits:
+        add("FAIL", "0 · 敏感信息", chr(10).join(hits))
+    else:
+        add("PASS", "0 · 敏感信息", "docs/ 下未发现「密码 / 口令 / wifi + 长数字」模式")
+
+
 def main() -> int:
     print("=" * 72)
     print("仓库闸门 · tools/check_all.py")
     print("=" * 72)
 
+    check_secrets()
     check_phase_prefactor()
     check_constants()
     check_references()
