@@ -35,12 +35,23 @@ set(groot, 'defaultAxesFontSize', 11);
 %% 0. 开关与输出目录
 STAGE = string(getenv('T34_STAGE'));
 if strlength(STAGE) == 0; STAGE = "single"; end
-W_k     = 4.001;             % 求和窗长 W (m)，设计点 W = L_e
+W_env   = getenv('T34_W');   % 可选环境变量：W=1 做对照
+if isempty(W_env)
+    W_k = 4.001;             % 求和窗长 W (m)，设计点 W = L_e
+else
+    W_k = str2double(W_env); % 对照窗长 (m)
+end
+if abs(W_k - 4.001) > 1e-6
+    wtag = sprintf('_W%.2f', W_k);  % 非设计点的文件后缀
+else
+    wtag = '';
+end
+tag = sprintf('%s%s', STAGE, wtag);  % 本次产物标签
 SNR_dB  = 30;                % 归一化回波信噪比 (dB)
 script_dir = fileparts(mfilename('fullpath'));
 out_dir = fullfile(script_dir, '..', 'output', 't34_point');
 if ~isfolder(out_dir); mkdir(out_dir); end
-fid = fopen(fullfile(out_dir, sprintf('t34_%s_运行日志.txt', STAGE)), 'w', 'n', 'UTF-8');
+fid = fopen(fullfile(out_dir, sprintf('t34_%s_运行日志.txt', tag)), 'w', 'n', 'UTF-8');
 logf(fid, '=== #34 点目标 → 多点目标：不补偿粗图 + 地面精图 ===\n');
 logf(fid, 'STAGE = %s | W = %.3f m | SNR = %d dB\n', STAGE, W_k, SNR_dB);
 
@@ -86,6 +97,10 @@ w_x  = 0.5 - 0.5*cos(2*pi*(x_v-min(x_v))/(max(x_v)-min(x_v)));
 % 目标场景
 if STAGE == "single"
     tgt_s = [x_t, y_t, z_t, 1.0];
+elseif STAGE == "slice3d"
+    tgt_s = [x_t, -4.0, z_t, 1.0
+             x_t,  0.0, z_t, 0.8
+              8.0, 4.0, z_t, 0.6];
 elseif STAGE == "multi2"
     tgt_s = [x_t, -4.0, z_t, 1.0
              x_t,  0.0, z_t, 0.8
@@ -162,7 +177,8 @@ logf(fid, '窗长 %d 点（首末间隔 %.3f m；设计 W=%.3f m），抽取步�
 
 %% 3. 成像网格
 x_g  = (-20:0.5:20).';                       % 跨航迹 (m)
-y_g  = (-8:0.25:8).';                        % 方位 (m)
+dy_plot = min(0.25, W_k/16);                  % 方位绘图步长 (m)
+y_g  = (-8:dy_plot:8).';                     % 方位 (m)
 
 %% 4. 粗图：逐通道 L_e 窗和 + 跨航迹导向（不补偿方位相位）
 I_co = zeros(numel(x_g), numel(y_g));
@@ -221,7 +237,7 @@ hold on; plot(tgt_s(:,2), tgt_s(:,1), 'w+', 'MarkerSize', 10, 'LineWidth', 1.2);
 xlabel('方位向 y (m)'); ylabel('跨航迹 x (m)');
 title({sprintf('不补偿粗图（W=%.2f m，-3 dB x=%.2f / y=%.2f m）', W_k, wx_co, wy_co), ...
     '视场 x±20 m / y±8 m'});
-drawnow; print(fig, '-dpng', '-r150', fullfile(out_dir, sprintf('t34_%s_粗图.png', STAGE)));
+drawnow; print(fig, '-dpng', '-r150', fullfile(out_dir, sprintf('t34_%s_粗图.png', tag)));
 
 fig = figure('Name', 't34 精图', 'Color', 'w', 'Position', [60 60 980 520]);
 imagesc(y_g, x_g, db_norm(I_fi), [-40 0]); axis xy; colorbar; colormap(turbo);
@@ -229,7 +245,7 @@ hold on; plot(tgt_s(:,2), tgt_s(:,1), 'w+', 'MarkerSize', 10, 'LineWidth', 1.2);
 xlabel('方位向 y (m)'); ylabel('跨航迹 x (m)');
 title({sprintf('地面精图（W=%.2f m，名义 %.2f m，-3 dB x=%.2f / y=%.2f m）', W_k, W_k/4, wx_fi, wy_fi), ...
     '视场 x±20 m / y±8 m'});
-drawnow; print(fig, '-dpng', '-r150', fullfile(out_dir, sprintf('t34_%s_精图.png', STAGE)));
+drawnow; print(fig, '-dpng', '-r150', fullfile(out_dir, sprintf('t34_%s_精图.png', tag)));
 
 % 方位剖面对照（在精图峰值 x 处）
 [~, ix_fi] = min(abs(x_g - x_fi));
@@ -241,9 +257,59 @@ xline(y_t, 'r:', '目标');
 grid on; xlabel('方位向 y (m)'); ylabel('归一化幅度 (dB)');
 legend('粗图', '精图', 'Location', 'southwest');
 title(sprintf('方位剖面：粗图 %.2f m / 精图 %.2f m（-3 dB；精图名义 %.2f m）', wy_co, wy_fi, W_k/4));
-drawnow; print(fig, '-dpng', '-r150', fullfile(out_dir, sprintf('t34_%s_剖面对照.png', STAGE)));
+drawnow; print(fig, '-dpng', '-r150', fullfile(out_dir, sprintf('t34_%s_剖面对照.png', tag)));
 
-save(fullfile(out_dir, sprintf('t34_%s.mat', STAGE)), ...
+% 三维切片：距离维用解析距离 PSF 合成（分维处理，不是全三维 BP）
+if STAGE == "slice3d"
+    z_gate = z_t + (-2:0.25:2).';
+    dR_t = sqrt(tgt_s(1,1)^2 + tgt_s(1,2)^2 + tgt_s(1,3)^2) - R_ref;
+    prof = range_psi((z_gate - R_ref) - dR_t, N_b, B_r, c_0, w_t);
+    prof = prof / max(abs(prof));
+    cube_fi = I_fi .* reshape(prof, 1, 1, []);
+    cube_co = I_co .* reshape(prof, 1, 1, []);
+    db3 = 20*log10(max(abs(cube_fi)/max(abs(cube_fi(:))), 1e-12));
+    db3 = max(db3, -60);
+
+    [~, idx_tx] = min(abs(x_g - tgt_s(1,1)));
+    [~, idx_ty] = min(abs(y_g - tgt_s(1,2)));
+    [~, idx_tz] = min(abs(z_gate - z_t));
+
+    fig = figure('Name', 't34 三正交切片', 'Color', 'w', 'Position', [60 60 1280 420]);
+    tiledlayout(1, 3, 'TileSpacing', 'compact', 'Padding', 'compact');
+    nexttile;
+    imagesc(y_g, x_g, db3(:,:,idx_tz), [-40 0]); axis xy; colorbar; colormap(turbo);
+    xlabel('y (m)'); ylabel('x (m)'); title('x-y @ z_t');
+    nexttile;
+    imagesc(z_gate, x_g, squeeze(db3(:,idx_ty,:)), [-40 0]); axis xy; colorbar; colormap(turbo);
+    xlabel('z (m)'); ylabel('x (m)'); title('x-z @ y_t');
+    nexttile;
+    imagesc(z_gate, y_g, squeeze(db3(idx_tx,:,:)), [-40 0]); axis xy; colorbar; colormap(turbo);
+    xlabel('z (m)'); ylabel('y (m)'); title('y-z @ x_t');
+    drawnow; print(fig, '-dpng', '-r150', fullfile(out_dir, sprintf('t34_%s_三正交.png', tag)));
+
+    [X3, Y3, Z3] = ndgrid(x_g, y_g, z_gate);
+    mask = db3 >= -3;
+    fig = figure('Name', 't34 三维点云', 'Color', 'w', 'Position', [60 60 900 700]);
+    scatter3(X3(mask), Y3(mask), Z3(mask), 12, Z3(mask), 'filled');
+    colorbar; colormap(turbo); grid on; box on;
+    xlabel('x (m)'); ylabel('y (m)'); zlabel('z (m)'); set(gca, 'ZDir', 'reverse');
+    title('三维体阈值图（-3 dB 以上，颜色 = z）');
+    drawnow; print(fig, '-dpng', '-r150', fullfile(out_dir, sprintf('t34_%s_点云.png', tag)));
+
+    w_z = psf_width(z_gate, squeeze(cube_fi(idx_tx, idx_ty, :)));
+    logf(fid, '三维切片：目标 (x,y) 处距离 -3 dB 宽 %.2f m（名义 %.3f m，Hann 理论 %.2f m）\n', ...
+        w_z, rho_z, 1.437*rho_z);
+    assert(abs(w_z/(1.437*rho_z) - 1) <= 0.10, '距离 -3 dB 宽偏离 Hann 理论超过 10%');
+    save(fullfile(out_dir, sprintf('t34_%s.mat', tag)), ...
+        'I_co', 'I_fi', 'cube_co', 'cube_fi', 'x_g', 'y_g', 'z_gate', ...
+        'tgt_s', 'W_k', 'L_e', 'lambda_c', 'R_0', 'x_t', 'y_t', 'z_t');
+    logf(fid, '\n结果已写入 %s\n', out_dir);
+    fclose(fid);
+    fprintf('结果已写入 %s\n', out_dir);
+    return;
+end
+
+save(fullfile(out_dir, sprintf('t34_%s.mat', tag)), ...
     'I_co', 'I_fi', 'x_g', 'y_g', 'tgt_s', 'W_k', ...
     'L_e', 'lambda_c', 'R_0', 'x_t', 'y_t', 'z_t', 'wy_co', 'wy_fi');
 
@@ -333,6 +399,20 @@ if isempty(il) || isempty(ir) || il >= i0 || ir <= i0
     w3 = NaN; return;
 end
 w3 = abs(interp1(Adb(ir-1:ir), y(ir-1:ir), -3) - interp1(Adb(il:il+1), y(il:il+1), -3));
+end
+
+function psi = range_psi(delta, N_b, B_r, c_0, w_t)
+% RANGE_PSI 去斜距离压缩解析响应（Hann 加权 Dirichlet 核），取自 v4。
+beta = 2*pi*B_r/((N_b-1)*c_0);
+phi  = 2*pi/(N_b-1);
+a = 2*beta*delta;
+psi = (0.5*Sdir(a, N_b) - 0.25*Sdir(a+phi, N_b) - 0.25*Sdir(a-phi, N_b))/sum(w_t);
+end
+
+function s = Sdir(a, N_b)
+% SDIR 有限几何级数 sum_{n=0}^{N-1} exp(1i*a*n) 的闭式。
+s = exp(1i*a*(N_b-1)/2) .* (N_b*sinc_l(a*N_b/(2*pi))./sinc_l(a/(2*pi)));
+s(a == 0) = N_b;
 end
 
 function logf(fid, fmt, varargin)
