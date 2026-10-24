@@ -16,7 +16,7 @@
     2  冻结常量：禁用字面量不得出现（docs/constants.json）
     3  内部引用完整性：提到的 docs/adr 与仓库内 .md 路径必须存在
     4  图件可重生成覆盖（WARN，不拦）
-    5  既有自检：paper_final_check / l3_icd / protocol_conformance_check / 投稿版编译
+    5  既有自检：paper_final_check / paper_a_check / l3_icd / protocol_conformance_check / 投稿版编译
 """
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ LIVE_GLOBS = [
 ]
 SKIP_DIRS = {".git", ".agents", "文献", "node_modules", "__pycache__"}
 # 按设计含「禁用字面量」的文件：检查器自身（作为模式）与常量表（作为登记）
-SELF_FILES = {"tools/check_all.py", "docs/constants.json"}
+SELF_FILES = {"tools/check_all.py", "tools/paper_a_check.py", "docs/constants.json"}
 
 results: list[tuple[str, str, str]] = []   # (level, name, detail)
 
@@ -297,6 +297,7 @@ def main() -> int:
 
     py = sys.executable
     run_script("paper_final_check", [py, "tools/paper_final_check.py"])
+    run_script("paper_a_check", [py, "tools/paper_a_check.py"])
     run_script("l3_icd 自检", [py, "tools/protocol/l3_icd.py"])
     run_script("protocol_conformance_check",
                [py, "tools/protocol/protocol_conformance_check.py"],
