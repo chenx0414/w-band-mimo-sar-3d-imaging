@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仿真阶段收口 · W 波段机载 MIMO-SAR 三维成像</title>
+<style>
+/* ============================================================
+   页面版式
+   白底 · 单一无衬线 · 三色（深蓝主 / 中蓝强调 / 警示红）
+   每页一个图表 · 标题写结论 · 图左 / 解读右 · 出处标在页脚
+   ============================================================ */
+:root{
+  --primary:#1F4E79; --accent:#2E75B6; --alert:#B3261E;
+  --ink:#20303C; --muted:#5A6673; --rule:#D6DEE6; --wash:#F7FAFD;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);
+  font:19px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI","PingFang SC","Noto Sans CJK SC",Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+a{color:var(--accent);text-underline-offset:3px}
+
+/* ---------- 页 ---------- */
+.slide{display:none;max-width:1440px;margin:0 auto;padding:0 56px 112px;min-height:100vh}
+.slide.active{display:block}
+.crumb{display:flex;align-items:baseline;gap:14px;padding:22px 0 0;font-size:14px;
+  letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--rule);padding-bottom:12px}
+.crumb b{color:var(--primary);font-weight:700;letter-spacing:.04em}
+.crumb .sp{flex:1}
+h1.action{font-size:31px;line-height:1.34;font-weight:700;color:var(--primary);
+  margin:26px 0 0;max-width:24em;letter-spacing:.005em}
+h1.action em{font-style:normal;color:var(--alert)}
+.sub{margin:14px 0 0;font-size:17px;color:var(--muted);max-width:30em}
+
+/* ---------- 正文两栏：figure 左 / 解读右 ---------- */
+.body{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:40px;margin-top:26px;align-items:start}
+.body.single{grid-template-columns:1fr}
+figure{margin:0}
+figure svg{display:block;width:100%;height:auto;max-height:60vh;cursor:zoom-in}
+aside .lead{font-size:19px;line-height:1.5;margin:0 0 16px;padding-left:14px;
+  border-left:4px solid var(--accent)}
+aside .lead strong{color:var(--primary)}
+ul.bullets{margin:0;padding-left:1.1em;font-size:17px}
+ul.bullets li{margin:9px 0;line-height:1.5}
+ul.bullets li::marker{color:var(--accent)}
+.aside-note{margin-top:18px;font-size:14px;color:var(--muted);line-height:1.6}
+
+/* ---------- 出处（页上引用） ---------- */
+.src{margin-top:22px;padding-top:11px;border-top:1px solid var(--rule);
+  font-size:13.5px;color:var(--muted);line-height:1.6}
+
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;font-size:16px;margin:0}
+th{text-align:left;font-weight:700;color:var(--primary);background:var(--wash);
+  border-bottom:1.5px solid var(--rule)}
+td,th{padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14.5px}
+tr.hi td{background:#FDF3F2}
+.tag{display:inline-block;font-size:13px;padding:1px 9px;border-radius:999px;
+  border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
+.tag.ok{color:var(--primary);border-color:#A9C3DC;background:#F2F7FC}
+.tag.bad{color:var(--alert);border-color:#E0B4B0;background:#FDF3F2}
+
+/* ---------- 封面 ---------- */
+.cover{padding-top:28px}
+.cover .eyebrow{font-size:14px;letter-spacing:.14em;color:var(--muted)}
+.cover h1{font-size:38px;line-height:1.26;color:var(--primary);margin:14px 0 0;max-width:22em}
+.cover .subtitle{font-size:19px;color:var(--ink);margin:12px 0 0;max-width:32em}
+.cover figure{margin-top:30px}
+/* 封面只有标题 + 图：图按容器宽度铺满，只在视口过矮时由高度兜底 */
+.cover figure svg{max-height:min(62vh, 520px)}
+
+/* ---------- 目录 ---------- */
+.toc{columns:2;column-gap:44px;margin-top:22px;font-size:16px}
+.toc a{display:block;padding:7px 0;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--rule)}
+.toc a b{color:var(--primary);font-weight:600}
+.toc a small{color:var(--muted)}
+
+/* ---------- 工具条 ---------- */
+.toolbar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;
+  padding:10px 24px;background:#fffffff2;backdrop-filter:blur(8px);
+  border-top:1px solid var(--rule);z-index:10}
+.toolbar button{border:1px solid var(--rule);border-radius:6px;background:#fff;
+  padding:6px 14px;font-size:14px;color:var(--primary)}
+.toolbar button:disabled{opacity:.4;cursor:default}
+.toolbar .current{flex:1;text-align:center;font-size:13.5px;color:var(--muted)}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);z-index:11;transition:width .18s}
+.jump{position:fixed;inset:0;display:none;place-items:center;background:#1F4E7966;z-index:20}
+.jump.open{display:grid}
+.jump-box{width:780px;max-width:92vw;max-height:84vh;overflow:auto;background:#fff;
+  padding:26px;border-radius:10px}
+.jump-box button{display:block;width:100%;text-align:left;background:var(--wash);
+  border:0;border-radius:6px;margin:6px 0;padding:9px 14px;font-size:15.5px;color:var(--ink)}
+dialog{width:96vw;max-width:1520px;max-height:96vh;border:0;padding:12px;background:#fff;border-radius:8px}
+dialog svg{width:100%;height:auto}
+dialog button{position:sticky;top:0;float:right;padding:6px 14px}
+dialog::backdrop{background:#20303Ccc}
+.overview .slide{display:block;border-bottom:1px solid var(--rule);min-height:0}
+.overview .toolbar{position:sticky}
+.overview .progress{display:none}
+@media(max-width:900px){
+  .slide{padding:0 20px 130px}
+  h1.action{font-size:24px}.cover h1{font-size:30px}
+  .body{grid-template-columns:1fr;gap:22px}
+  .toc{columns:1}
+  table{font-size:14px}td,th{padding:8px}
+  .toolbar{gap:6px;padding:8px;flex-wrap:wrap}
+  .toolbar .current{order:-1;flex-basis:100%}
+}
+@media print{
+  .slide{display:block;min-height:0;padding:16px 22px;break-after:page}
+  .toolbar,.jump,.progress,dialog{display:none}
+  .slide[data-kind="supplement"]{display:none}
+  h1.action{font-size:20pt}.cover h1{font-size:26pt}
+  .src,.aside-note{font-size:9pt}
+  figure,table,aside{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="progress"></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5"
+    orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5A6673"/></marker></defs>
+</svg>
+<main>
+<!-- ============================================================ 01 封面 -->
+<section class="slide cover" id="slide-1" data-kind="main" data-sec="封面">
+  <div class="crumb"><b>W 波段机载稀疏 MIMO-SAR 三维成像</b><span class="sp"></span><span>阶段收口汇报 · {{date}}</span></div>
+  <h1>仿真阶段收口：不补偿出不了粗图，补到 4–5 块能出</h1>
+  <p class="subtitle">惯导精度 → 补偿量 → 补偿后残余 → 散焦，四段都有读数；瓶颈不是上送率。</p>
+  <figure><!--C:loop--></figure>
+  <div class="src">出处：#38 §2 · #39 §3/§4 · #35 §3 / §8 · ADR-0011 §1。全部读数为本机实跑（MATLAB R2021b / NumPy 成像链，对 #34 校验 &lt;1%）。</div>
+</section>
+
+<!-- ============================================================ 02 端点 -->
+<section class="slide" id="slide-2" data-kind="main" data-sec="端点">
+  <div class="crumb"><b>S1 · 端点</b><span class="sp"></span><span>2 / 7</span></div>
+  <h1 class="action">不补偿出不了粗图：通用包络超出 <em>12.5×</em>（roll）/ <em>202×</em>（垂直）</h1>
+  <p class="sub">判据用 #34 的粗图口径：复相关 corr ≥ 0.5 且峰值落在一个粗分辨单元内。六行同一套算例。</p>
+  <div class="body single">
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:34%">算例</th><th class="num">corr</th><th class="num">峰值偏移 (m)</th><th class="num">−3 dB 增宽 x / y</th><th>读数</th></tr></thead>
+      <tbody>
+        <tr><td>不补偿 · roll <span class="tag">1°@1 Hz</span></td><td class="num">0.000</td><td class="num">+45.0, −6.8</td><td class="num">+0.2%, −8.5%</td><td><span class="tag bad">粗图散掉</span></td></tr>
+        <tr><td>不补偿 · 垂直 <span class="tag">0.5 m@1 Hz</span></td><td class="num">0.001</td><td class="num">0.0, −10.5</td><td class="num">0.0%, −27.8%</td><td><span class="tag bad">粗图散掉</span></td></tr>
+        <tr><td>补偿 4 块 · <span class="tag">ε_γ̇ = 0.080 °/s</span></td><td class="num">1.000</td><td class="num">0.0, 0.0</td><td class="num">0.0%, 0.0%</td><td><span class="tag ok">与理想一致</span></td></tr>
+        <tr><td>完整 · 4 块 roll + <span class="tag">ε = 0.080 °/s</span></td><td class="num">0.988</td><td class="num">+1.0, 0.0</td><td class="num">+0.6%, +0.1%</td><td><span class="tag ok">能出</span></td></tr>
+        <tr class="hi"><td>完整 · 5 块 垂直 + <span class="tag">ε = 0.5 mm/s</span></td><td class="num">0.775</td><td class="num">0.0, +1.0</td><td class="num">0.0%, −10.2%</td><td><span class="tag">过 corr，但残余仍 7.05 rad</span></td></tr>
+        <tr><td>补偿 4 块 · <span class="tag">ε_γ̇ = 6.283 °/s</span>（包络）</td><td class="num">0.419</td><td class="num">0.0, 0.0</td><td class="num">+210.3%, −27.2%</td><td><span class="tag bad">不够</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="src">出处：#35 §3（10 组算例，全部取最坏运动相位；本票 .py 实跑约 150 次成像）。判据：#34（corr ≥ 0.5 + 峰值一单元）。<b>先验惯导档位</b>；#36 到位后替换。</div>
+</section>
+
+<!-- ============================================================ 03 差在哪 -->
+<section class="slide" id="slide-3" data-kind="main" data-sec="差在哪">
+  <div class="crumb"><b>S2 · 差在哪</b><span class="sp"></span><span>3 / 7</span></div>
+  <h1 class="action">差在垂直位置 <em>z</em>：96 ms 窗内它的敏感度是 x 的 <em>775×</em>，roll 跨航迹斜坡次之</h1>
+  <p class="sub">corr = 0.5 的交点换算成「门限档的几倍」，一眼能读「还差多少精度」。</p>
+  <div class="body">
+    <figure><!--C:ladder--></figure>
+    <aside>
+      <p class="lead">不补偿能忍 <b>6.3×</b> / <b>15×</b> 门限档，包络给到 <b>79×</b> / <b>3021×</b>。</p>
+      <ul class="bullets">
+        <li>补偿后能忍 <b>58×</b>（姿态）/ <b>14×</b>（垂直）—— 姿态几乎全解决，<b>垂直没解决</b></li>
+        <li>垂直项顶到包络的 <b>1/202</b>，是唯一真正卡住的自由度</li>
+        <li>yaw / pitch 不进门限：<code>S_γ/S_α = 1945</code></li>
+      </ul>
+      <p class="aside-note">垂直档不是「多补一块就好」：5 块残余 7.05 rad = 1.12×2π，要 τ³ / 缩窗 / 自聚焦。</p>
+    </aside>
+  </div>
+  <div class="src">出处：ADR-0011 §4（反推表）；#38 §7（3014×R1 / 78.8×R1）；#39 §6（垂直档 7.05 rad）。门限档 = 0.080 °/s · 1.04 mm/s（ADR-0003 §3）。<b>先验档位</b>。</div>
+</section>
+
+<!-- ============================================================ 04 为什么 -->
+<section class="slide" id="slide-4" data-kind="main" data-sec="机理">
+  <div class="crumb"><b>S3 · 机理</b><span class="sp"></span><span>4 / 7</span></div>
+  <h1 class="action">窗内相位缠绕随段长线性长：96 ms 就到 <em>3.1×10³×π/8</em>，位置项占 97.5%</h1>
+  <p class="sub">同一个量纲对齐 π/8 与 2π —— 这是主任要求改的分析单元：一个积累段内的双程相位缠绕。</p>
+  <div class="body">
+    <figure><!--C:wrap--></figure>
+    <aside>
+      <p class="lead">三项共同作用：姿态 + 位置，用 W 波段波长统一换算成相位。</p>
+      <ul class="bullets">
+        <li><b>几何走动</b> 1249 λ 属名义模型，被成像几何吸收（#34 峰值落在真值即证据）</li>
+        <li><b>偏差位移</b>才是破坏相干的量；位置项在 96 ms 已 1183 rad</li>
+        <li>8 / 16 / 32 个脉冲只占 <b>0.33 / 0.67 / 1.33</b> 个快照 —— 只能作通用对照</li>
+      </ul>
+      <p class="aside-note">单边口径（偏离阵列均值）。峰峰 = 2× 单边：姿态 61.9 rad ≈ 9.85 圈。</p>
+    </aside>
+  </div>
+  <div class="src">出处：#38 §1（口径定义）· §7（三项读数）· §10（指向航向的放松）；ADR-0009 §1。PRF 两套并列（本机 66 kHz / 主任口述 1.6–2.0 kHz，差 41×）。</div>
+</section>
+
+<!-- ============================================================ 05 补偿 -->
+<section class="slide" id="slide-5" data-kind="main" data-sec="补偿">
+  <div class="crumb"><b>S4 · 补偿</b><span class="sp"></span><span>5 / 7</span></div>
+  <h1 class="action">补偿把判据从「真实运动」搬到「惯导误差」；<em>上送率不是杠杆</em></h1>
+  <p class="sub">四块实系数 = 惯导五个窗内统计量各投一块基函数（闭式）。判据形式不变，对象变了。</p>
+  <div class="body">
+    <figure><!--C:channels--></figure>
+    <aside>
+      <p class="lead">ε 与 Δt <b>不是相乘关系</b>：四条通道互不重叠。</p>
+      <ul class="bullets">
+        <li>Ⅰ 带内率误差 <b>1:1</b> 进系数，与 Δt 无关 → 提高上送率救不了它</li>
+        <li>Ⅱ 与 Ⅲ 是同一个抖动的两种算法，同口径差 <b>23×</b></li>
+        <li>Ⅳ 零阶保持靠「逐脉冲多项式施加」在设计上消掉</li>
+        <li>实测：<code>Δt ≤ 24 ms</code> 成像读数不动；瓶颈是 <b>δt</b>（姿态 ≤1.22 ms / 位置 ≤16 µs）</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="src">出处：#39 §3（闭式）· §6（四通道）；#35 §8.1 / §8（Δt 与 δt）；ADR-0010 §1/§5（f_c = 1/(2Δt)，分工线取成像级 f_eff ≈ 2.92 Hz）。</div>
+</section>
+
+<!-- ============================================================ 06 要定的三件事 -->
+<section class="slide" id="slide-6" data-kind="main" data-sec="要定的">
+  <div class="crumb"><b>S5 · 要定的</b><span class="sp"></span><span>6 / 7</span></div>
+  <h1 class="action">三件判断题，需要主任定</h1>
+  <p class="sub">前两件不定，下一阶段的范围就没法写；第三件不定，方法篇的主张句也就不稳。</p>
+  <div class="body single">
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:6%">#</th><th style="width:28%">要定的</th><th>为什么在这时候定</th></tr></thead>
+      <tbody>
+        <tr class="hi"><td class="num">1</td><td><b>粗图交付按哪把尺子</b></td><td>垂直档 5 块残余 <code>7.05 rad</code>（1.12×2π），但 <code>corr = 0.775</code> 过。按成像判据算过、按相位档算不过 —— 这一条决定「粗图能不能交」</td></tr>
+        <tr><td class="num">2</td><td><b>几公里数据 / 抽一段匀速</b></td><td>26:36 主任提过这个目标，范围确认时未答。要点是：它进不进下一阶段？进，就按「逐段判平稳 + 抽段成像」设计</td></tr>
+        <tr><td class="num">3</td><td><b>W = L_e 的支点</b></td><td>组合判据是「保守预算」还是「物理必要条件」；设计目标是不是「压缩优先」（<code>W_max</code> 的 7.3% 分辨率差价要不要换回来）</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="src">出处：第 1 条见 #35 §3 / §10.4 与 ADR-0011 §2；第 2 条见纪要 26:36–27:05；第 3 条见篇 A 简单稿 §3.3（另附，请批注）。</div>
+</section>
+
+<!-- ============================================================ 07 没做的 -->
+<section class="slide" id="slide-7" data-kind="main" data-sec="没做的">
+  <div class="crumb"><b>S6 · 没做的</b><span class="sp"></span><span>7 / 7</span></div>
+  <h1 class="action">五项没做，没有一项是「忘了做」</h1>
+  <p class="sub">两项等答复、一项等数据、两项已排除 —— 逐条写清归谁，免得下次重算一遍。</p>
+  <div class="body single">
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:44%">没做的</th><th style="width:16%">归谁</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>几公里长航迹 / 抽一段匀速成像</td><td>待主任答</td><td>26:36 主任提过目标，范围确认时未答 → 未纳入本轮</td></tr>
+        <tr><td>真实惯导代入（逐航段判平稳）</td><td>等师姐</td><td>#36 已开票；数据到位只换输入行，判据不变</td></tr>
+        <tr><td>振动档自聚焦（f &gt; f_eff）</td><td>技术缺口</td><td>多项式基对 10 周期以上的振动无能为力，只能交残余自聚焦</td></tr>
+        <tr><td>连续场景 / 杂波 / 三轴逐体素</td><td>主任已排除</td><td>2026-10-22 明确「先点目标，再多点目标」</td></tr>
+        <tr><td>大误差段的多目标示例</td><td>技术缺口</td><td>目前只有单目标示例；「大误差段单独处理」缺一个多点算例</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="src">出处：与 #35 §10、#39 §10 的覆盖率缺口逐条一致；阶段划分见 #29（阶段 0+1 = 本报告，阶段 2 = #36，阶段 3 = 挂飞）。</div>
+</section>
+
+<!-- ============================================================ 后置：口径与划界 -->
+<section class="slide" id="slide-8" data-kind="ref" data-sec="口径与划界">
+  <div class="crumb"><b>后置 · 口径与划界</b><span class="sp"></span><span>不计入汇报页数</span></div>
+  <h1 class="action">这张表里的每个数，都带三个坐标</h1>
+  <p class="sub">跨票引用数值必须带口径三元组：段长 / 单边或峰峰 / PRF 或率（ADR-0009 §6）。</p>
+  <div class="body single">
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:30%">读数</th><th class="num" style="width:16%">值</th><th style="width:26%">口径三元组</th><th>出处</th></tr></thead>
+      <tbody>
+        <tr><td>姿态项缠绕 @ 本机窗</td><td class="num">78.8×R1</td><td>96.0 ms · 单边 · 66 kHz</td><td>#38 §7</td></tr>
+        <tr><td>位置项缠绕 @ 本机窗</td><td class="num">3014×R1</td><td>96.0 ms · 单边 · 垂直 0.5 m@1 Hz</td><td>#38 §7</td></tr>
+        <tr><td>补偿后残余（门限档）</td><td class="num">1.00×π/8</td><td>96.0 ms · 单边 · 带内率误差</td><td>#39 §4 / #35 §8</td></tr>
+        <tr><td>不补偿能忍（roll / 垂直）</td><td class="num">0.50 °/s · 15.6 mm/s</td><td>corr=0.5 · 最坏运动相位 · 4 m 窗和</td><td>#35 §3/§8</td></tr>
+        <tr><td>补偿后能忍（roll / 垂直）</td><td class="num">4.6 °/s · 14.7 mm/s</td><td>corr=0.5 · 4 块 · 同上链路</td><td>#35 §8</td></tr>
+        <tr class="hi"><td>垂直档 5 块残余</td><td class="num">7.05 rad</td><td>96.0 ms · 全窗峰峰 · 5 块拟合后</td><td>#39 §10 / #35 §3</td></tr>
+        <tr><td>通道 Ⅱ / Ⅲ 之比</td><td class="num">23×</td><td>同口径 C1 · 0.05°@100 Hz</td><td>#35 §8.1（40× 是混口径，已作废）</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="src">数值相同但链路不同的必须声明「不可互替」：#18 的 0.5 °/s 与 #35 的 0.50 °/s 是不同链路（平面波导向 + 逐窗低阶校正 vs 精确球面波 + 4 m 窗和）。</div>
+</section>
+
+<!-- ============================================================ 附录 -->
+<section class="slide" id="slide-9" data-kind="supplement" data-sec="附录">
+  <div class="crumb"><b>附录 A1 · 口径速查</b><span class="sp"></span><span>答疑备用</span></div>
+  <h1 class="action">全部数值的口径与用途</h1>
+  <div class="body single">
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>符号 / 档</th><th>口径</th><th class="num">数值</th><th>用在哪</th></tr></thead>
+      <tbody>
+        <tr><td class="num">π/8</td><td>双程相位</td><td class="num">0.393 rad</td><td>R1 可忽略档 · 判据比对一律用单边</td></tr>
+        <tr><td class="num">π/2</td><td>双程相位</td><td class="num">1.571 rad</td><td>R3 细图档（主瓣增宽 ≤10%）</td></tr>
+        <tr><td class="num">2π</td><td>双程相位</td><td class="num">6.283 rad</td><td>粗图相干极限（#18 的 2π–3π 只适用于非聚焦粗图）</td></tr>
+        <tr><td class="num">λ_W</td><td>W 波段波长</td><td class="num">3.2029 mm</td><td>姿态 / 位置两项共用的相位换算</td></tr>
+        <tr><td class="num">W = L_e</td><td>预求和窗长</td><td class="num">4.001 m</td><td>同时是压缩旋钮与相干长度</td></tr>
+        <tr><td class="num">T_win</td><td>本机相干窗</td><td class="num">96.0 ms</td><td>= W/v_a；264 快照 / 6336 发射脉冲</td></tr>
+        <tr><td class="num">门限档</td><td>π/8 反解的率</td><td class="num">0.080 °/s · 1.04 mm/s</td><td>本报告的「1×」基准</td></tr>
+        <tr><td class="num">S_γ^eff</td><td>跨航迹斜坡幅度</td><td class="num">1.4975 m/rad</td><td>= L_v；单边口径</td></tr>
+        <tr><td class="num">S_z</td><td>垂直位置双程敏感度</td><td class="num">2.00 m/m</td><td>垂直项主因</td></tr>
+        <tr><td class="num">f_eff</td><td>成像级分工线</td><td class="num">2.92 Hz</td><td>f &lt; 它归惯导，f &gt; 它归自聚焦（roll 1° 定幅）</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="src">波长取项目基准 3.2029 mm（c 用真值）。单边 = 偏离阵列均值的最坏投影；峰峰 = 阵列两端之差 = 2× 单边。全部读数见 docs/adr/0009–0011。</div>
+</section>
+
+</main>
+
+<div class="toolbar">
+  <button id="prev">← 上一页</button>
+  <button id="menu">目录</button>
+  <span class="current"></span>
+  <button id="overview">连续阅读</button>
+  <button id="print">打印 / PDF</button>
+  <button id="next">下一页 →</button>
+</div>
+
+<div class="jump"><div class="jump-box">{{jumpButtons}}</div></div>
+<dialog><button>关闭</button><svg viewBox="0 0 10 10"></svg></dialog>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const numbered = slides.filter(s => s.dataset.kind === 'main');   // 只有 main 计入页数
+const inDeck = new Set(slides.filter(s => s.dataset.kind !== 'supplement'));
+let active = 0;
+const cur = document.querySelector('.current');
+const bar = document.querySelector('.progress');
+const menu = document.querySelector('.jump');
+const dlg = document.querySelector('dialog');
+
+function go(n){
+  active = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s,i) => s.classList.toggle('active', i === active));
+  const s = slides[active];
+  if (numbered.includes(s)) {
+    const k = numbered.indexOf(s) + 1;
+    cur.textContent = `${s.dataset.sec} · 汇报 ${k} / ${numbered.length} — ← → 翻页`;
+    bar.style.width = k / numbered.length * 100 + '%';
+  } else {
+    cur.textContent = `${s.dataset.sec} · 后置页（不计入汇报页数）`;
+    bar.style.width = '100%';
+  }
+  history.replaceState(null, '', '#slide-' + (active + 1));
+  menu.classList.remove('open');
+  window.scrollTo(0,0);
+  document.querySelector('#prev').disabled = active === 0;
+  document.querySelector('#next').disabled = active === slides.length - 1;
+}
+document.querySelector('#prev').onclick = () => go(active - 1);
+document.querySelector('#next').onclick = () => go(active + 1);
+document.querySelector('#menu').onclick = () => menu.classList.toggle('open');
+document.querySelector('#overview').onclick = () => {
+  document.body.classList.toggle('overview');
+  document.querySelector('#overview').textContent =
+    document.body.classList.contains('overview') ? '逐页模式' : '连续阅读';
+  window.scrollTo(0,0);
+};
+document.querySelector('#print').onclick = () => print();
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(Number(b.dataset.go) - 1));
+menu.addEventListener('click', e => { if (e.target === menu) menu.classList.remove('open'); });
+
+document.querySelectorAll('figure svg').forEach(el => {
+  el.tabIndex = 0;
+  const zoom = () => {
+    const old = dlg.querySelector('svg');
+    const clone = el.cloneNode(true);
+    clone.style.cursor = 'default';
+    old.replaceWith(clone);
+    dlg.showModal();
+  };
+  el.onclick = zoom;
+  el.onkeydown = e => { if (e.key === 'Enter') zoom(); };
+});
+dlg.querySelector('button').onclick = () => dlg.close();
+document.addEventListener('keydown', e => {
+  if (dlg.open || ['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(active + 1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(active - 1); }
+  if (e.key === 'Escape') menu.classList.remove('open');
+});
+go(Number((location.hash.match(/slide-(\d+)/) || [])[1] || 1) - 1);
+</script>
+</body>
+</html>
