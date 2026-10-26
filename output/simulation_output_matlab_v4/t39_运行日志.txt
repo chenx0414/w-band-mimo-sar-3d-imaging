@@ -1,5 +1,5 @@
 === #39 惯导时间序列 → 窗内 3–4 个实系数的映射 ===
-执行：MATLAB · macOS · src/proto_t39_ins_to_coeff.m
+执行：MATLAB R2021b · macOS · src/proto_t39_ins_to_coeff.m
 λ = 3.2029 mm | 2π/λ = 1961.711 rad/m | W = 4.0006 m | T_win = 96.0149 ms | 1/T_win = 10.415 Hz
 基线 L_v = S_γ^eff = 1.4975 m | S_z = 2 | S_x = 0.00258 | S_y = 0.00102 | S_α^eff = 0.00077 | VPC = 576
 注：本日志与图由本 .m 直接产出；tools/t39_ins_to_coeff_mirror.py 是同构镜像（同批断言，可交叉复跑）。

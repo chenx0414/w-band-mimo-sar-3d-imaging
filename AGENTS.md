@@ -24,9 +24,11 @@ Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agen
 
 - **提交前跑** `python tools/check_all.py`（已挂 pre-commit；急用 `git commit --no-verify`）。闸门**只收机械可判的检查** —— 判断题（口径措辞、叙事一致性、图好不好看）归 `/code-review`，不进闸门。
 - **冻结常量**在 `docs/constants.json`：改值必须同时改它，否则闸门会拦。
+- **MATLAB 可用**：`cd src && matlab -batch "<脚本名不带 .m>"`（`matlab` 入口 `~/.local/bin/matlab` → 实装 `/Volumes/wangsr/MATLAB_R2021b.app`）。
+  跑得通就优先真跑；**依赖 `/Volumes/wangsr` 保持挂载**，掉盘时退回 `tools/t*_mirror.py` 并在日志里写明。
 - **执行凭据**：`#34` 起的交付运行日志，前 4 行必须有一行 `执行：<MATLAB|Octave|Python镜像|未执行|未登记> · <平台> · <脚本>`。
-  本机跑不了 MATLAB 时写 `执行：未执行（读数由 <镜像脚本> 产生）`，并在票面注明谁在哪台机器补跑。
-  闸门**只验「说清楚了」，不验「跑没跑」** —— 本机没有 MATLAB，验「跑没跑」必然假阳性，假阳性会被绕过。
+  MATLAB 跑的就写 `执行：MATLAB R<版本> · macOS · src/<脚本>.m`；只能用镜像时写 `执行：Python镜像 …（对应 .m 未在本机跑）`。
+  闸门**只验「说清楚了」，不验「跑没跑」**：MATLAB 在挂载卷上，把「跑没跑」做成红会假阳性，而假阳性会被绕过。
 - 每次「已修 / 已改」的声称，**紧跟一次带输出的命令**。
 - **跨票引用数值**必须带口径三元组（段长 / 单边或峰峰 / PRF 或率），倍数还要分别写分子分母的口径 ——
   见 `docs/adr/0009` §6。判定归 `/code-review` 的 Standards 轴（看到 `N×` 就回问三元组），不进闸门。

@@ -66,7 +66,7 @@ assert(abs(T_win/T_snap - 264) < 0.1, '窗内应约 264 个快照。');
 assert(rate_run > 0 && rate_vib > rate_mob, '姿态率档位序错。');
 
 logf('=== #38 积累段相位缠绕核算：8/16/32 脉冲 × 姿态/位置/W 波段 ===\n');
-logf('执行：MATLAB · macOS · src/proto_t38_seg_phase_wrap.m\n');   % 执行凭据（AGENTS.md）
+logf('执行：MATLAB R2021b · macOS · src/proto_t38_seg_phase_wrap.m\n');   % 执行凭据（AGENTS.md）
 logf('λ = %.4f mm | 2π/λ = %.3f rad/m | v_a = %.4f m/s | R_0 = %.3f m | W = %.4f m\n', ...
     lambda_c*1e3, k_lam, v_a, R_0, W_k);
 logf('T_win = %.4f ms | PRI = %.4f µs | T_snap = %.4f µs = %.0f 脉冲 | 窗内 %.1f 快照 / %.0f 脉冲\n', ...

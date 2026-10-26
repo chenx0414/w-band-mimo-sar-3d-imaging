@@ -303,9 +303,12 @@
 # 镜像（任意机器）
 python3 tools/t39_ins_to_coeff_mirror.py
 
-# 权威脚本（本机 MATLAB R2021b，走外置卷）
-cd src && /Volumes/wangsr/MATLAB_R2021b.app/bin/matlab -batch "proto_t39_ins_to_coeff"
+# 权威脚本（本机 MATLAB R2021b；`matlab` 已入 PATH）
+cd src && matlab -batch "proto_t39_ins_to_coeff"
 ```
+
+> `matlab` 是 `~/.local/bin/matlab` 的入口，实装在 `/Volumes/wangsr/MATLAB_R2021b.app`。
+> **依赖 `/Volumes/wangsr` 保持挂载**；掉盘时这条命令会失败，改用上面的镜像。
 
 | 文件 | 内容 |
 |---|---|

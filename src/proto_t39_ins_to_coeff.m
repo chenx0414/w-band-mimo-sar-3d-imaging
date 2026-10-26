@@ -85,7 +85,7 @@ assert(abs(eps_z_run - 6.53e-3) < 1e-4, '同缠绕量的垂直率应约 6.53 mm/
 assert(cond(basis_mat(T_grid, CHI, T_win, 4)) < 100, '4 列基函数的设计矩阵条件数过大。');
 
 logf('=== #39 惯导时间序列 → 窗内 3–4 个实系数的映射 ===\n');
-logf('执行：MATLAB · macOS · src/proto_t39_ins_to_coeff.m\n');   % 执行凭据（AGENTS.md）
+logf('执行：MATLAB R2021b · macOS · src/proto_t39_ins_to_coeff.m\n');   % 执行凭据（AGENTS.md）
 logf('λ = %.4f mm | 2π/λ = %.3f rad/m | W = %.4f m | T_win = %.4f ms | 1/T_win = %.3f Hz\n', ...
     lambda_c*1e3, k_lam, W_k, T_win*1e3, 1/T_win);
 logf('基线 L_v = S_γ^eff = %g m | S_z = %g | S_x = %g | S_y = %g | S_α^eff = %g | VPC = %d\n', ...

@@ -360,9 +360,12 @@ ADR-0009 §2 要求两组容差分开写。本票由 `π/8` / `π/2` 反解（�
 # 镜像（任意机器）
 python3 tools/t38_phase_wrap_mirror.py
 
-# 权威脚本（本机 MATLAB R2021b，走外置卷）
-cd src && /Volumes/wangsr/MATLAB_R2021b.app/bin/matlab -batch "proto_t38_seg_phase_wrap"
+# 权威脚本（本机 MATLAB R2021b；`matlab` 已入 PATH）
+cd src && matlab -batch "proto_t38_seg_phase_wrap"
 ```
+
+> `matlab` 是 `~/.local/bin/matlab` 的入口，实装在 `/Volumes/wangsr/MATLAB_R2021b.app`。
+> **依赖 `/Volumes/wangsr` 保持挂载**；掉盘时这条命令会失败，改用上面的镜像。
 
 | 文件 | 内容 |
 |---|---|
