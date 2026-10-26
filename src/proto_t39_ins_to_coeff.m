@@ -85,11 +85,12 @@ assert(abs(eps_z_run - 6.53e-3) < 1e-4, '同缠绕量的垂直率应约 6.53 mm/
 assert(cond(basis_mat(T_grid, CHI, T_win, 4)) < 100, '4 列基函数的设计矩阵条件数过大。');
 
 logf('=== #39 惯导时间序列 → 窗内 3–4 个实系数的映射 ===\n');
+logf('执行：MATLAB · macOS · src/proto_t39_ins_to_coeff.m\n');   % 执行凭据（AGENTS.md）
 logf('λ = %.4f mm | 2π/λ = %.3f rad/m | W = %.4f m | T_win = %.4f ms | 1/T_win = %.3f Hz\n', ...
     lambda_c*1e3, k_lam, W_k, T_win*1e3, 1/T_win);
 logf('基线 L_v = S_γ^eff = %g m | S_z = %g | S_x = %g | S_y = %g | S_α^eff = %g | VPC = %d\n', ...
     S_gam_sa, S_z, S_x, S_y, S_alp_sa, N_v);
-logf('注：本日志与图由 tools/t39_ins_to_coeff_mirror.py 同步镜像；本 .m 为权威脚本（逐式同构、断言同源）。\n');
+logf('注：本日志与图由本 .m 直接产出；tools/t39_ins_to_coeff_mirror.py 是同构镜像（同批断言，可交叉复跑）。\n');
 
 %% 2. 系统模型：(a) 三维场景 + (b) 窗内相位面
 L_v    = S_gam_sa;                         % 实际 VPC 跨度，= 姿态项基线 (m)
@@ -181,7 +182,10 @@ c_cf   = [k_lam*S_z*z_bar, ...                % c_0 ← 窗内垂直位置均值
           k_lam*S_gam_sa*g_bar, ...           % c_2 ← 窗内 roll 均值
           k_lam*S_gam_sa*g_dot*T_win/2, ...   % c_3 ← 窗内 roll 角速率
           k_lam*S_z*a_z*T_win^2/8].';         % c_4 ← 窗内垂直加速度
-assert(max(abs(c_ls - c_cf)) < 1e-9*max(1, max(abs(c_cf))), '闭式系数与最小二乘不一致。');
+ls_err = max(abs(c_ls - c_cf));                                             % 闭式 vs 最小二乘的最大偏差 (rad)
+ls_tol = 1e-9*max(1, max(abs(c_cf)));                                        % 相对 1e-9（ADR-0010 §1）
+assert(ls_err < ls_tol, sprintf('闭式系数与最小二乘不一致：max|Δ| = %.3e rad，容差 %.3e rad（比值 %.1f×）。', ...
+    ls_err, ls_tol, ls_err/ls_tol));
 c_name = {'c_0 · 1', 'c_1 · τ', 'c_2 · χ', 'c_3 · τχ', 'c_4 · τ²'};
 c_src  = {'窗内垂直位置均值 z̄', '窗内垂直速度 v_z', '窗内 roll 均值 γ̄', ...
           '窗内 roll 角速率 γ̇', '窗内垂直加速度 a_z'};
@@ -523,20 +527,22 @@ legend(h_bar, tier_name, 'Location', 'northeast', 'FontSize', 8.5, 'NumColumns',
 subplot(1, 2, 2);
 hold on;
 idx_show = [2 3 4];                        % 3p / 4p / 5p
-for idx_s = 1:3
-    plot([1 2], [tier_c1(idx_show(idx_s), 1), tier_c2(idx_show(idx_s), 1)], 'o-', ...
+h_show = gobjects(1, numel(idx_show));     % 只把这 3 条线收进图例（否则 π/8 参考线会以 data1 混进去）
+for idx_s = 1:numel(idx_show)
+    h_show(idx_s) = plot([1 2], [tier_c1(idx_show(idx_s), 1), tier_c2(idx_show(idx_s), 1)], 'o-', ...
          'LineWidth', 1.8, 'MarkerSize', 7, 'Color', tier_col(idx_show(idx_s), :), ...
          'DisplayName', sprintf('%s（C1/C2 = %.2f）', tier_name{idx_show(idx_s)}, ...
          tier_c1(idx_show(idx_s),1)/tier_c2(idx_show(idx_s),1)));
 end
 set(gca, 'YScale', 'log');
-plot([0.9 2.1], [R1 R1], '--', 'Color', [0.20 0.60 0.30], 'LineWidth', 1.4);
+h_r1 = plot([0.9 2.1], [R1 R1], '--', 'Color', [0.20 0.60 0.30], 'LineWidth', 1.4, ...
+            'DisplayName', '\pi/8（R1 图：粗图可忽略档）');
 text(1.02, R1*1.2, 'π/8', 'Color', [0.20 0.60 0.30], 'FontSize', 9);
 set(gca, 'XTick', [1 2], 'XTickLabel', {'C1 段内变化 (#38 口径)', 'C2 窗内去均值单边'});
 ylabel('残余双程相位 (rad，对数)');
 title('(b) 两个口径：τ 型恒差 2×、τ² 型差 1.5×（实测比值标在图例）');
 grid on; xlim([0.9 2.1]);
-legend('Location', 'center left', 'FontSize', 9);
+legend([h_show, h_r1], 'Location', 'west', 'FontSize', 9);   % 显式传句柄：'center left' 不是合法 Location
 print(gcf, fullfile(out_dir, 't39_映射与残差.png'), '-dpng', '-r150');
 close(gcf);
 
@@ -605,8 +611,11 @@ function B = basis_mat(t, chi, T_win, n_b)
 % 基函数列序 = {1, τ, χ, τχ, τ², τ²χ}；行 = (慢时刻, 阵元) 展开
 n_t   = numel(t);                               % 慢时刻数
 n_v   = numel(chi);                             % 阵元数
-tau_v = kron(t(:) * 2 / T_win, ones(n_v, 1));   % τ 展开（t 最快）
-chi_v = kron(ones(n_t, 1), chi(:));             % χ 展开
+% 行序必须与 `phi(:)` 一致：MATLAB 列主序 ⇒ 同一阵元内 t 变化最快、χ 最慢。
+% 反过来（t 慢、χ 快）会让 `B \ phi(:)` 拟合错位的行，并让 `recon_phase` 的 reshape 错位 ——
+% 相位面本身没问题，是「行」与「量」没对齐；本文件 §3 的闭式 vs 最小二乘断言就是为抓它写的。
+tau_v = kron(ones(n_v, 1), t(:) * 2 / T_win);   % τ 展开（t 最快）
+chi_v = kron(chi(:), ones(n_t, 1));             % χ 展开（χ 最慢）
 one_v = ones(n_t * n_v, 1);                     % 常数项
 B = [one_v, tau_v, chi_v, tau_v .* chi_v, tau_v.^2, tau_v.^2 .* chi_v];
 B = B(:, 1:n_b);

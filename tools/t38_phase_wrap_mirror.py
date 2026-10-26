@@ -90,7 +90,7 @@ assert abs(T_WIN / T_SNAP - 264) < 0.1
 
 log("=== #38 积累段相位缠绕核算：8/16/32 脉冲 × 姿态/位置/W 波段 ===")
 # 执行凭据（`AGENTS.md`）：读数由哪条链、在哪台机器跑出，前 4 行内必须说清楚
-log("执行：未执行（.m 仅静态检查）· macOS · 读数由 tools/t38_phase_wrap_mirror.py 产生")
+log("执行：Python镜像 · macOS · tools/t38_phase_wrap_mirror.py（对应 .m 已在 MATLAB 实跑，2026-10-26 对账一致）")
 log(f"λ = {LAM*1e3:.4f} mm | 2π/λ = {K_LAM:.3f} rad/m | v_a = {V_A:.4f} m/s | "
     f"R_0 = {R_0:.3f} m | W = {W_K:.4f} m")
 log(f"T_win = {T_WIN*1e3:.4f} ms | PRI = {T_PRI*1e6:.4f} µs | "

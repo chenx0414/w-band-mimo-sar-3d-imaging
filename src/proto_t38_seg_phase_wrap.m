@@ -66,6 +66,7 @@ assert(abs(T_win/T_snap - 264) < 0.1, '窗内应约 264 个快照。');
 assert(rate_run > 0 && rate_vib > rate_mob, '姿态率档位序错。');
 
 logf('=== #38 积累段相位缠绕核算：8/16/32 脉冲 × 姿态/位置/W 波段 ===\n');
+logf('执行：MATLAB · macOS · src/proto_t38_seg_phase_wrap.m\n');   % 执行凭据（AGENTS.md）
 logf('λ = %.4f mm | 2π/λ = %.3f rad/m | v_a = %.4f m/s | R_0 = %.3f m | W = %.4f m\n', ...
     lambda_c*1e3, k_lam, v_a, R_0, W_k);
 logf('T_win = %.4f ms | PRI = %.4f µs | T_snap = %.4f µs = %.0f 脉冲 | 窗内 %.1f 快照 / %.0f 脉冲\n', ...
@@ -127,7 +128,8 @@ legend([h_jet, h_path, h_tgt, h_los, h_aux, h_arr, h_win], ...
     {'飞机', '航线（名义匀速直线）', '目标（横向偏移）', '斜距视线 R_0', ...
      '高度 H_p / 地距辅助线', sprintf('VPC 阵列基线 L_v（×%.0f）', K_zoom), ...
      sprintf('积累段 W = %.3f m', W_k)}, 'Location', 'northwest', 'FontSize', 8);
-xlim([X_lo, X_hi]); ylim([-Y_half, Y_half]); zlim([H_p, 0]);
+xlim([X_lo, X_hi]); ylim([-Y_half, Y_half]);
+zlim([0, H_p]); set(gca, 'ZDir', 'reverse');   % z 向下为正：zlim 必须递增，方向用 ZDir 反
 view(-62, 22); grid on; box on;
 
 % 绘图：(b) 一个积累段的俯视放大（真比例）
@@ -138,7 +140,7 @@ h_real = plot([0, 0], [y_s0, y_s1 + d_dev], 'o--', 'Color', [0.85,0.55,0.10], ..
 quiver(0, y_s1, 0, d_dev, 0, 'Color', [0.85,0.55,0.10], 'LineWidth', 2, 'MaxHeadSize', 3);
 h_vpc = scatter(x_v, zeros(size(x_v)), 12, ramp_end, 'filled');
 colormap(gca, parula(64));
-h_b0 = plot(x_v([1, end]), (y_s0-0.55)*[1, 1], '<->', 'Color', [0.55,0.20,0.65], 'LineWidth', 1.4);
+h_b0 = plot(x_v([1, end]), (y_s0-0.55)*[1, 1], '-', 'Color', [0.55,0.20,0.65], 'LineWidth', 1.4);
 plot([min(x_v), max(x_v)], y_s0*[1, 1], ':', 'Color', [0.15,0.60,0.30], 'LineWidth', 1.0);
 plot([min(x_v), max(x_v)], y_s1*[1, 1], ':', 'Color', [0.15,0.60,0.30], 'LineWidth', 1.0);
 text(min(x_v), y_s0-0.35, '段首 t = 0', 'Color', [0.15,0.60,0.30]);
@@ -203,9 +205,9 @@ figure('Name', '积累段内的两项结构（#38）', 'Color', 'w', 'Position',
 subplot(1,2,1); hold on;
 plot(x_v, ramp_end, '.', 'Color', [0.10,0.45,0.75], 'MarkerSize', 8);
 plot(x_v, zeros(size(x_v)), '-', 'Color', [0.55,0.55,0.55], 'LineWidth', 1.2);
-plot([max(x_v), max(x_v)], [min(ramp_end), max(ramp_end)], '<->', ...
+plot([max(x_v), max(x_v)], [min(ramp_end), max(ramp_end)], '-', ...
     'Color', [0.85,0.25,0.15], 'LineWidth', 1.6);
-plot(mean(x_v)*[1, 1], [mean(ramp_end), max(ramp_end)], '<->', ...
+plot(mean(x_v)*[1, 1], [mean(ramp_end), max(ramp_end)], '-', ...
     'Color', [0.20,0.60,0.30], 'LineWidth', 1.6);
 text(max(x_v)*0.72, mean(ramp_end), sprintf('峰峰 = %.1f rad = %.2f 圈', ...
     max(ramp_end)-min(ramp_end), (max(ramp_end)-min(ramp_end))/(2*pi)), ...
@@ -293,6 +295,7 @@ rate_pos = 2*pi*[f_pos_mob*A_pos_mob, f_pos_v10*A_pos_v10, f_pos_v100*A_pos_v100
 A_pos    = [A_pos_mob, A_pos_v10, A_pos_v100];                       % 三档幅度 (m)
 name_pos = {'0.5 m@1 Hz', '1 mm@10 Hz', '1 mm@100 Hz'};
 S_pos    = [S_x, S_y, S_z];                                          % x / y / z 三项敏感度 (m/m)
+axes_id  = 'xyz';                                                   % 轴名（字面量不能直接索引，先赋给变量）
 logf('列 B 偏差位移（相对名义匀速直线的残差；破坏相干积累的就是它）：\n');
 logf('档位          轴  Δq_dev(mm)  ΔR_2way(mm)   Δφ(rad)    圈        ×R1      ×R3\n');
 for idx_p = 1:numel(rate_pos)
@@ -304,7 +307,7 @@ for idx_p = 1:numel(rate_pos)
                 dR2 = S_pos(idx_ax) * d_q;                           % 双程路差 (m)
                 p_d = k_lam * dR2;                                   % 双程相位 (rad)
                 logf('%-13s %s %5.1fk/%2d %8.3f %11.4f %10.4f %8.4f %8.2f %7.2f\n', ...
-                    name_pos{idx_p}, 'xyz'(idx_ax), f_prf_all(idx_c)/1e3, N_pulse(idx_r), ...
+                    name_pos{idx_p}, axes_id(idx_ax), f_prf_all(idx_c)/1e3, N_pulse(idx_r), ...
                     d_q*1e3, dR2*1e3, p_d, p_d/(2*pi), p_d/R1, p_d/R3);
             end
         end
@@ -342,7 +345,7 @@ for idx_p = 1:numel(rate_pos)
         dR2 = S_pos(idx_ax) * d_q_win;                         % 双程路差 (m)
         p_d = k_lam * dR2;                                      % 双程相位 (rad)
         logf('%-13s %s %10.3f %11.4f %10.4f %8.4f %8.2f %7.2f\n', name_pos{idx_p}, ...
-            'xyz'(idx_ax), d_q_win*1e3, dR2*1e3, p_d, p_d/(2*pi), p_d/R1, p_d/R3);
+            axes_id(idx_ax), d_q_win*1e3, dR2*1e3, p_d, p_d/(2*pi), p_d/R1, p_d/R3);
     end
 end
 T_dw = 528.97 / v_a;                                           % 整段驻留（细图相干孔径）(s)

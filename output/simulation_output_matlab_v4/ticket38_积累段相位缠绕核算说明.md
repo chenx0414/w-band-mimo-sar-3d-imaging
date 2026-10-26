@@ -357,26 +357,35 @@ ADR-0009 §2 要求两组容差分开写。本票由 `π/8` / `π/2` 反解（�
 ## 13. 复跑与产物
 
 ```bash
-# 本机（无 MATLAB）：脚本 + 镜像
+# 镜像（任意机器）
 python3 tools/t38_phase_wrap_mirror.py
 
-# 装 MATLAB 的机器（权威脚本）
-cd src && matlab -batch "proto_t38_seg_phase_wrap"
+# 权威脚本（本机 MATLAB R2021b，走外置卷）
+cd src && /Volumes/wangsr/MATLAB_R2021b.app/bin/matlab -batch "proto_t38_seg_phase_wrap"
 ```
 
 | 文件 | 内容 |
 |---|---|
 | `src/proto_t38_seg_phase_wrap.m` | 权威脚本（12 节，参数 → 系统模型 → 口径 → 两项门限 → 段长 → 姿态 → 位置 → W → 真实窗 → 采样耦合 → 结论 → 图） |
-| `tools/t38_phase_wrap_mirror.py` | 同构镜像（本机无 MATLAB 时的执行路径），断言同源 |
+| `tools/t38_phase_wrap_mirror.py` | 同构镜像（交叉复跑用），断言同源；2026-10-26 与 `.m` 逐数对账 **0 处差异** |
 | `output/simulation_output_matlab_v4/t38_运行日志.txt` | 全部读数与断言 |
 | `output/simulation_output_matlab_v4/t38_系统模型.png` | (a) 三维场景（飞机 / 航线 / 目标 / 阵列基线 / 高度与斜距辅助线）；(b) 一个积累段的俯视放大（几何走动 vs 偏差位移，**真比例**） |
 | `output/simulation_output_matlab_v4/t38_段内结构.png` | (a) roll 在阵列维的线性斜坡（峰峰 = 2×单边）；(b) 偏差位移的段内累计最大偏离 vs `λ_W` / `Δz` 容差 |
 | `output/simulation_output_matlab_v4/t38_缠绕量.png` | 缠绕量 vs 段长（对数），两条门限线，`8/16/32` 脉冲与 `T_snap`、`T_win` 标注 |
 
-**未运行项（明确声明）**：`.m` 未在本机执行（无 MATLAB）。静态检查覆盖：分节顺序、变量先定义后使用
-（`ramp_end`/`d_z_R1` 的依赖顺序已调）、`%%` 模块与绘图块前的一个空行、注释列对齐。
-图由镜像渲染（matplotlib，同几何同坐标），`t38_系统模型.png` 的 `.m` 绘图块结构相同，
-装 MATLAB 的机器上重跑会用同名文件覆盖。
+**已运行（2026-10-26）**：`.m` 在本机 MATLAB R2021b（`/Volumes/wangsr/MATLAB_R2021b.app`）实跑通过。
+与 Python 镜像逐数对账：**全文 0 处数值差异**（仅措辞不同）。
+
+首次真跑前，三处「静态检查看不出来」的错误被修掉 —— 它们都在解析期或绘图期，不是逻辑错：
+
+| 位置 | 症状 | 修法 |
+|---|---|---|
+| L307 / L346 | `'xyz'(idx_ax)` —— MATLAB 不允许对字面量直接索引 | 先赋 `axes_id = 'xyz'`，再 `axes_id(idx_ax)` |
+| L130 | `zlim([H_p, 0])` —— 范围必须递增，否则报错 | `zlim([0, H_p])` + `set(gca,'ZDir','reverse')`（z 向下为正） |
+| L142 / L207 / L209 | `'<->'` 不是合法 LineSpec | 改 `'-'` 实线 |
+
+图由本机 MATLAB 重新渲染（同名覆盖）。**教训**：`.m` 的静态检查（括号平衡 / 分节 / 依赖顺序 / 注释对齐）
+挡不住解析期错误；`AGENTS.md` 的「执行凭据」要求真跑一次，买的正是这个。
 
 ---
 
