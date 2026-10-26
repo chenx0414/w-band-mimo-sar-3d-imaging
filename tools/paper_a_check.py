@@ -9,6 +9,10 @@
   1) 结构：节号 / 三级节号 / 图号 / 图件存在性 / 附录；
   2) 关键数值：02 的全部关键读数 + 附录 B 的派生算式（断言表 = 期望值，02 漂了就红）；
   3) 表述红线：不得出现的口径词、必须出现的限定词与判据；
+     红线判**整组**（`01` §3 自足辩护 + `02` 简单稿），不只判 02 ——
+     口径写反会先在笔记里出现（`#31` §4 的 7.3% 事故），那半天它就躺在闸门眼皮外；
+  3b) 方向红线：`ρ_细 = 0.3635W` 下 `W` 变窄只会使细图**更细**，同行写「变粗」即红；
+      `00_素材对账与骨架.md` 不参与红线（它按设计要引出被禁字面量当规则写）；
   4) 内部编号清理：票号只在文件头元信息、内部工号不进摘要与结论、ADR 编号必须存在；
   5) 节引用与附录 B 索引：§x.y 能对上标题，附录 B 每行给的路径必须存在。
 
@@ -34,6 +38,12 @@ from check_all import gitignored  # noqa: E402  —— 生成物豁免，复用�
 REL = 'output/论文/篇A/02_简单稿_理想模型篇.md'
 DOC = os.path.join(ROOT, 'output', '论文', '篇A', '02_简单稿_理想模型篇.md')
 DOC_DIR = os.path.dirname(DOC)
+
+# 表述红线判整组：同目录同族的稿与笔记（00 除外，理由见 EXCLUDED）
+GROUP_REL = ['output/论文/篇A/01_W等于Le的自足辩护.md',
+             'output/论文/篇A/02_简单稿_理想模型篇.md']
+EXCLUDED = {'00_素材对账与骨架.md':
+            '对账表按设计要引出被禁字面量（它是规则表，不是正文）'}
 
 # 附录 B 里的路径有裸文件名与 `...` 省略写法，按这几个目录解析
 SEARCH_DIRS = ['', 'output/论文', 'output/论文/篇A',
@@ -165,6 +175,16 @@ REQUIRED = [
     ('下传压缩器', '「两叉是下传压缩器」的定性必须被写明'),
 ]
 
+# ---------------------------------------------------------------- 3b  方向红线
+# `ρ_细 = 0.3635W`：W 变窄 ⇒ 细图**更细**。同行出现「变粗」类方向词即红。
+# 豁免「不是粗 / 而非粗 / 原写 / 回改 / 写反」—— 补记与纠正语境要能把错句引出来。
+DIRECTION = {
+    'subject': r'ρ_细|0\.3635\s*W',
+    'coarse': r'变粗|更粗|同比例粗|越粗',
+    'exempt': r'不是粗|而非粗|原写|回改|写反|改回',
+    'why': 'ρ_细 = 0.3635W，W 变窄只会使细图更细 —— 写「变粗」即方向写反',
+}
+
 # 「位姿误差」合法，但每一处都必须落在「理想模型定义 / 指向篇 B」的语境里
 POSE_MARKERS = ['篇 B', '篇B', '本篇', '全零', '五参数', '理想模型', '定义域', '边界']
 
@@ -204,6 +224,13 @@ def main() -> int:
         print(f'FAIL 缺文件：{REL}（篇 A 简单稿不在了，断言集无从核对）')
         return 1
     text = io.open(DOC, encoding='utf-8').read()
+    group: dict[str, str] = {}
+    for rel in GROUP_REL:
+        full = os.path.join(ROOT, rel)
+        if os.path.exists(full):
+            group[os.path.basename(rel)] = io.open(full, encoding='utf-8').read()
+        else:
+            group[os.path.basename(rel)] = ''
     report: list[str] = []
     fails: list[str] = []
     shorts: list[str] = []
@@ -295,14 +322,35 @@ def main() -> int:
     line()
 
     # ------------------------------------------------------------ 3  表述红线
-    line('## 3 表述红线')
+    line('## 3 表述红线（整组：' + '、'.join(os.path.basename(r) for r in GROUP_REL) + '）')
     line()
+    for rel in GROUP_REL:
+        if not group.get(os.path.basename(rel)):
+            fail(f'- **FAIL** 缺文件：`{rel}`（红线判整组，缺一个就判不了）')
     for pat, why in FORBIDDEN:
-        hits = [m.group(0) for m in re.finditer(pat, text)]
+        hits = [(name, [m.group(0) for m in re.finditer(pat, body)])
+                for name, body in group.items()]
+        hits = [(n, h) for n, h in hits if h]
         if hits:
-            fail(f'- **FAIL** 出现 {len(hits)} 次 `{why}`')
+            detail = '；'.join(f'{n} {len(h)} 次' for n, h in hits)
+            fail(f'- **FAIL** 出现 `{why}`（{detail}）')
         else:
-            line(f'- PASS 不出现 `{why}`')
+            line(f'- PASS 整组不出现 `{why}`')
+
+    # 3b 方向红线：逐行判，ρ_细 与「变粗」同行即红（豁免补记语境）
+    dir_hits = []
+    for name, body in group.items():
+        for i, ln in enumerate(body.splitlines(), 1):
+            if (re.search(DIRECTION['subject'], ln)
+                    and re.search(DIRECTION['coarse'], ln)
+                    and not re.search(DIRECTION['exempt'], ln)):
+                dir_hits.append(f'{name}:{i}  {ln.strip()[:80]}')
+    if dir_hits:
+        fail('- **FAIL** ' + DIRECTION['why'] + '：\n      ' + '\n      '.join(dir_hits))
+    else:
+        line(f'- PASS 方向红线：{len(group)} 个文件逐行扫「{DIRECTION["subject"]} × {DIRECTION["coarse"]}」无冲突')
+    line(f'  （`00` 不参判：{EXCLUDED["00_素材对账与骨架.md"]}）')
+
     for needle, why in REQUIRED:
         cnt = text.count(needle)
         if cnt == 0:
@@ -413,8 +461,8 @@ def main() -> int:
         line('**FAIL**')
         print('FAIL ' + '；'.join(shorts)[:400])
         return 1
-    digest = (f'PASS 结构 / 关键数值 {len(KEY_NUMBERS)} 项 / 红线 {len(FORBIDDEN)} 项 / '
-              f'内部编号 / 节引用 {internal} 处 / 附录 B {len(body_rows)} 行 {len(seen)} 路径 —— 全部对上')
+    digest = (f'PASS 结构 / 关键数值 {len(KEY_NUMBERS)} 项 / 红线 {len(FORBIDDEN)} 项（整组 {len(group)} 文件）'
+              f' + 方向 1 项 / 内部编号 / 节引用 {internal} 处 / 附录 B {len(body_rows)} 行 {len(seen)} 路径 —— 全部对上')
     line('**PASS**')
     print(digest)
     return 0
