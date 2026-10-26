@@ -94,6 +94,8 @@ assert abs(X_V.max() - X_V.min() - S_GAM_SA) < 1e-9
 assert abs(np.abs(CHI).max() - 1.0) < 1e-12
 
 log("=== #39 惯导时间序列 → 窗内 3–4 个实系数的映射 ===")
+# 执行凭据（`AGENTS.md`）：读数由哪条链、在哪台机器跑出，前 4 行内必须说清楚
+log("执行：未执行（.m 仅静态检查）· macOS · 读数由 tools/t39_ins_to_coeff_mirror.py 产生")
 log(f"λ = {LAM*1e3:.4f} mm | 2π/λ = {K_LAM:.3f} rad/m | W = {W_K:.4f} m | "
     f"T_win = {T_WIN*1e3:.4f} ms | 1/T_win = {1/T_WIN:.3f} Hz")
 log(f"基线 L_v = S_γ^eff = {S_GAM_SA} m | S_z = {S_Z} | S_x = {S_X} | S_y = {S_Y} | "

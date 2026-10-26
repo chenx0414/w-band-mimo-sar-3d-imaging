@@ -258,6 +258,35 @@ def check_tex_build() -> None:
                skip_if="output/论文/终稿.md")
 
 
+def check_run_logs() -> None:
+    """执行凭据：#34 起的交付运行日志，前 4 行必须写清「读数由哪条链、在哪台机器跑出」。
+
+    事故背景（retro P1）：#38 / #39 各留一个只做过静态检查的 `.m`，事实藏在 389 行说明的 §13；
+    日志里其实写了镜像关系，只是没有固定形状，闸门看不见。
+
+    只验「说清楚了」，**不验「跑没跑」**：本机没有 MATLAB，验后者必然假阳性。
+    """
+    import glob
+
+    pat = re.compile(r"t(?:3[4-9]|[4-9]\d)[^/]*_运行日志\.txt$")
+    mark = re.compile(r"^执行：(MATLAB|Octave|Python镜像|未执行|未登记)", re.M)
+    logs = [os.path.relpath(p, ROOT).replace("\\", "/")
+            for p in glob.glob(os.path.join(ROOT, "output", "**", "*_运行日志.txt"), recursive=True)
+            if pat.search(os.path.relpath(p, ROOT).replace("\\", "/"))]
+    if not logs:
+        add("SKIP", "7 · 执行凭据", "output/ 下没有 #34 起的运行日志")
+        return
+    missing = [rel for rel in sorted(logs)
+               if not mark.search("\n".join(read(rel).splitlines()[:4]))]
+    if missing:
+        add("FAIL", "7 · 执行凭据",
+            f"{len(missing)}/{len(logs)} 个日志前 4 行无「执行：」行"
+            "（需 `执行：<MATLAB|Octave|Python镜像|未执行|未登记> · <平台> · <脚本>`）："
+            + "、".join(missing))
+    else:
+        add("PASS", "7 · 执行凭据", f"{len(logs)} 个交付日志均在前 4 行声明了执行链与平台")
+
+
 def check_secrets() -> None:
     """0 · 敏感信息：docs/ 下不得出现「密码 / 口令 / wifi + 6 位以上数字」模式。"""
     pat = re.compile(r"(?:密码|口令|wifi|wi-?fi|网络).{0,20}?\d{6,}", re.I)
@@ -303,6 +332,7 @@ def main() -> int:
                [py, "tools/protocol/protocol_conformance_check.py"],
                skip_if="output/simulation_output_matlab_v3/第三版_长驻留子孔径提取结果.mat")
     check_tex_build()
+    check_run_logs()
 
     order = {"FAIL": 0, "WARN": 1, "SKIP": 2, "PASS": 3}
     for level, name, detail in sorted(results, key=lambda r: (order[r[0]], r[1])):

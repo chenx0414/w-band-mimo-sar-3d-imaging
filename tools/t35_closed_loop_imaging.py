@@ -157,6 +157,7 @@ def log_kv(name: str, value, unit: str = "", fmt: str = "{:.4f}") -> None:
 
 log("=" * 84)
 log("#35 闭环：惯导精度 → W 波段波束指向 → 残余 → 散焦 → 还差多少精度")
+log("执行：Python镜像 · macOS · tools/t35_closed_loop_imaging.py（成像级粗图链，#34 读数校验 <1%）")
 log("=" * 84)
 log("\n--- §1 参数（#34 / #39 同源；W 波段只作公共换算）---")
 log_kv("λ_W = c/f_c", LAM * 1e3, "mm")

@@ -24,6 +24,9 @@ Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agen
 
 - **提交前跑** `python tools/check_all.py`（已挂 pre-commit；急用 `git commit --no-verify`）。闸门**只收机械可判的检查** —— 判断题（口径措辞、叙事一致性、图好不好看）归 `/code-review`，不进闸门。
 - **冻结常量**在 `docs/constants.json`：改值必须同时改它，否则闸门会拦。
+- **执行凭据**：`#34` 起的交付运行日志，前 4 行必须有一行 `执行：<MATLAB|Octave|Python镜像|未执行|未登记> · <平台> · <脚本>`。
+  本机跑不了 MATLAB 时写 `执行：未执行（读数由 <镜像脚本> 产生）`，并在票面注明谁在哪台机器补跑。
+  闸门**只验「说清楚了」，不验「跑没跑」** —— 本机没有 MATLAB，验「跑没跑」必然假阳性，假阳性会被绕过。
 - 每次「已修 / 已改」的声称，**紧跟一次带输出的命令**。
 
 ## 导航

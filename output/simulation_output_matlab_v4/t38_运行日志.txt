@@ -1,4 +1,5 @@
 === #38 积累段相位缠绕核算：8/16/32 脉冲 × 姿态/位置/W 波段 ===
+执行：未执行（.m 仅静态检查）· macOS · 读数由 tools/t38_phase_wrap_mirror.py 产生
 λ = 3.2029 mm | 2π/λ = 1961.711 rad/m | v_a = 41.6667 m/s | R_0 = 4997.003 m | W = 4.0006 m
 T_win = 96.0149 ms | PRI = 15.1515 µs | T_snap = 363.6364 µs = 24 脉冲 | 窗内 264.0 快照 / 6337 脉冲
 注：本机无 MATLAB，本日志与图由 tools/t38_phase_wrap_mirror.py 产出；权威脚本为 src/proto_t38_seg_phase_wrap.m（逐式同构，断言同源）。
