@@ -35,20 +35,25 @@ PATH1 = dict(id="path1", status="now", title="路径一 · 结论线",
          why="翻页版，7 页主汇报。把「不补偿能不能出粗图」这个问题收成一条闭环："
              "惯导精度 → 系数 → 残余 → 散焦，四段都有实跑读数；末两页是待主任定的三件事"
              "与没做的五项。只读标题即可读出结论（不补偿出不了，补到 4–5 块能出，瓶颈不是上送率）。"),
-    dict(no="2", path="output/show-me/项目进展_决策与复核.html", mins=20,
+    dict(no="2", path="output/show-me/方法篇_理想模型.html", mins=20,
+         title="方法篇 · 理想模型（仿真与验证）",
+         why="翻页版，7 页。方法本身不含位姿误差：一个窗长同时定压缩量与相干长度；"
+             "为什么不取更严的 W_max；三段验证（成对出图的粗/精图、两种公平对照的三口径、"
+             "每个数都能重跑且改错就红）。论文那份的图文版。"),
+    dict(no="3", path="output/show-me/项目进展_决策与复核.html", mins=20,
          title="项目进展 · 决策与复核",
          why="翻页版，{deck_pages_progress}，每页一个图表、标题写结论、出处标在页脚："
              "从机上压缩与成像质量的关系讲到论文题目与主张"
              "—— 三档容差口径 R1/R2/R3 与三条写作硬约束。只读标题即可读出完整论证。"),
-    dict(no="3", path="output/show-me/两叉架构_阶段汇报.html", mins=15,
+    dict(no="4", path="output/show-me/两叉架构_阶段汇报.html", mins=15,
          title="两叉架构 · 阶段汇报",
          why="翻页版，{deck_pages} 页主汇报 + 1 页补充。结论最前置，带 ← → 翻页 / 目录 / "
              "连续阅读 / 点图放大。十五分钟拿到全部结论。"),
-    dict(no="4", path="output/show-me/两叉架构_三口径对比.html", mins=40,
+    dict(no="5", path="output/show-me/两叉架构_三口径对比.html", mins=40,
          title="两叉架构 · 三口径对比（长文）",
          why="同一份实跑的连续长文，按科研叙事走：问题 → 机理 → 首次测量 → 反直觉诊断 → "
              "三口径 → 代价核算 → 综合 → 自检 → 未解决 → 下一步。交给主任的正式版。"),
-    dict(no="5", path=R + "metrics-cheatsheet.html", mins=5,
+    dict(no="6", path=R + "metrics-cheatsheet.html", mins=5,
          title="指标口径速查",
          why="全部指标的口径表 + 三条更正记录。以后查任何数字都回这里，"
              "不必回翻长文。"),

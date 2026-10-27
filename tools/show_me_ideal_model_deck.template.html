@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方法篇 · 理想模型：仿真与验证 —— W 波段机载 MIMO-SAR 三维成像</title>
+<style>
+/* ============================================================
+   页面版式
+   白底 · 单一无衬线 · 三色（深蓝主 / 中蓝强调 / 警示红）
+   每页一个图表 · 标题写结论 · 图左 / 解读右 · 出处标在页脚
+   ============================================================ */
+:root{
+  --primary:#1F4E79; --accent:#2E75B6; --alert:#B3261E;
+  --ink:#20303C; --muted:#5A6673; --rule:#D6DEE6; --wash:#F7FAFD;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);
+  font:19px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI","PingFang SC","Noto Sans CJK SC",Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+a{color:var(--accent);text-underline-offset:3px}
+
+/* ---------- 页 ---------- */
+.slide{display:none;max-width:1440px;margin:0 auto;padding:0 56px 112px;min-height:100vh}
+.slide.active{display:block}
+.crumb{display:flex;align-items:baseline;gap:14px;padding:22px 0 0;font-size:14px;
+  letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--rule);padding-bottom:12px}
+.crumb b{color:var(--primary);font-weight:700;letter-spacing:.04em}
+.crumb .sp{flex:1}
+h1.action{font-size:31px;line-height:1.34;font-weight:700;color:var(--primary);
+  margin:26px 0 0;max-width:24em;letter-spacing:.005em}
+h1.action em{font-style:normal;color:var(--alert)}
+.sub{margin:14px 0 0;font-size:17px;color:var(--muted);max-width:30em}
+
+/* ---------- 正文两栏：figure 左 / 解读右 ---------- */
+.body{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:40px;margin-top:26px;align-items:start}
+.body.single{grid-template-columns:1fr}
+figure{margin:0}
+figure svg{display:block;width:100%;height:auto;max-height:60vh;cursor:zoom-in}
+figure img{display:block;width:100%;height:auto;max-height:56vh;object-fit:contain;border:1px solid var(--rule);border-radius:6px;background:#fff}
+aside .lead{font-size:19px;line-height:1.5;margin:0 0 16px;padding-left:14px;
+  border-left:4px solid var(--accent)}
+aside .lead strong{color:var(--primary)}
+ul.bullets{margin:0;padding-left:1.1em;font-size:17px}
+ul.bullets li{margin:9px 0;line-height:1.5}
+ul.bullets li::marker{color:var(--accent)}
+.aside-note{margin-top:18px;font-size:14px;color:var(--muted);line-height:1.6}
+
+/* ---------- 出处（页上引用） ---------- */
+.src{margin-top:22px;padding-top:11px;border-top:1px solid var(--rule);
+  font-size:13.5px;color:var(--muted);line-height:1.6}
+
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;font-size:16px;margin:0}
+th{text-align:left;font-weight:700;color:var(--primary);background:var(--wash);
+  border-bottom:1.5px solid var(--rule)}
+td,th{padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14.5px}
+tr.hi td{background:#FDF3F2}
+.tag{display:inline-block;font-size:13px;padding:1px 9px;border-radius:999px;
+  border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
+.tag.ok{color:var(--primary);border-color:#A9C3DC;background:#F2F7FC}
+.tag.bad{color:var(--alert);border-color:#E0B4B0;background:#FDF3F2}
+
+/* ---------- 封面 ---------- */
+.cover{padding-top:28px}
+.cover .eyebrow{font-size:14px;letter-spacing:.14em;color:var(--muted)}
+.cover h1{font-size:38px;line-height:1.26;color:var(--primary);margin:14px 0 0;max-width:22em}
+.cover .subtitle{font-size:19px;color:var(--ink);margin:12px 0 0;max-width:32em}
+.cover figure{margin-top:30px}
+/* 封面只有标题 + 图：图按容器宽度铺满，只在视口过矮时由高度兜底 */
+.cover figure svg{max-height:min(62vh, 520px)}
+
+/* ---------- 目录 ---------- */
+.toc{columns:2;column-gap:44px;margin-top:22px;font-size:16px}
+.toc a{display:block;padding:7px 0;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--rule)}
+.toc a b{color:var(--primary);font-weight:600}
+.toc a small{color:var(--muted)}
+
+/* ---------- 工具条 ---------- */
+.toolbar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;
+  padding:10px 24px;background:#fffffff2;backdrop-filter:blur(8px);
+  border-top:1px solid var(--rule);z-index:10}
+.toolbar button{border:1px solid var(--rule);border-radius:6px;background:#fff;
+  padding:6px 14px;font-size:14px;color:var(--primary)}
+.toolbar button:disabled{opacity:.4;cursor:default}
+.toolbar .current{flex:1;text-align:center;font-size:13.5px;color:var(--muted)}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);z-index:11;transition:width .18s}
+.jump{position:fixed;inset:0;display:none;place-items:center;background:#1F4E7966;z-index:20}
+.jump.open{display:grid}
+.jump-box{width:780px;max-width:92vw;max-height:84vh;overflow:auto;background:#fff;
+  padding:26px;border-radius:10px}
+.jump-box button{display:block;width:100%;text-align:left;background:var(--wash);
+  border:0;border-radius:6px;margin:6px 0;padding:9px 14px;font-size:15.5px;color:var(--ink)}
+dialog{width:96vw;max-width:1520px;max-height:96vh;border:0;padding:12px;background:#fff;border-radius:8px}
+dialog svg{width:100%;height:auto}
+dialog button{position:sticky;top:0;float:right;padding:6px 14px}
+dialog::backdrop{background:#20303Ccc}
+.overview .slide{display:block;border-bottom:1px solid var(--rule);min-height:0}
+.overview .toolbar{position:sticky}
+.overview .progress{display:none}
+@media(max-width:900px){
+  .slide{padding:0 20px 130px}
+  h1.action{font-size:24px}.cover h1{font-size:30px}
+  .body{grid-template-columns:1fr;gap:22px}
+  .toc{columns:1}
+  table{font-size:14px}td,th{padding:8px}
+  .toolbar{gap:6px;padding:8px;flex-wrap:wrap}
+  .toolbar .current{order:-1;flex-basis:100%}
+}
+@media print{
+  .slide{display:block;min-height:0;padding:16px 22px;break-after:page}
+  .toolbar,.jump,.progress,dialog{display:none}
+  .slide[data-kind="supplement"]{display:none}
+  h1.action{font-size:20pt}.cover h1{font-size:26pt}
+  .src,.aside-note{font-size:9pt}
+  figure,table,aside{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="progress"></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5"
+    orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5A6673"/></marker></defs>
+</svg>
+<main>
+<!-- ============================================================ 01 封面 -->
+<section class="slide cover" id="slide-1" data-kind="main" data-sec="封面">
+  <div class="crumb"><b>W 波段机载稀疏 MIMO-SAR 三维成像 · 方法篇</b><span class="sp"></span><span>理想模型汇报 · {{date}}</span></div>
+  <h1 style="font-size:33px">机上预求和窗长：同时决定压缩多少、以及多远之内还能相干相加</h1>
+  <p class="subtitle">方法本身（不含位姿误差）：一个窗长把下传量压 132 倍，同时给机上非聚焦相加定出长度上限；两种公平对照下，点数 × 分辨率这条线没有移动。</p>
+  <figure style="max-height:36vh"><!--C:branch--></figure>
+  <div class="src">出处：篇 A 简单稿 §2 / §3.2（<code>output/论文/篇A/02_简单稿_理想模型篇.md</code>）。本篇定义域：位姿误差五参数全零、点目标、无杂波、保留 <code>SNR = 30 dB</code>；误差与窗内校正属篇 B，本篇不涉及。</div>
+</section>
+
+<!-- ============================================================ 02 分工 -->
+<section class="slide" id="slide-2" data-kind="main" data-sec="分工">
+  <div class="crumb"><b>S1 · 分工</b><span class="sp"></span><span>2 / 7</span></div>
+  <h1 class="action">两叉的分工不是「省算力」，而是<b>把主算力挪到地面</b></h1>
+  <p class="sub">机上只做两件低阶事：按窗相加、按步长抽取。整段驻留的聚焦留在地面。</p>
+  <div class="body">
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:16%">环节</th><th style="width:26%">做什么</th><th class="num" style="width:16%">规模</th><th>为什么在这儿做</th></tr></thead>
+      <tbody>
+        <tr><td>机上</td><td>沿方位按 <code>W = L_e</code> 求和</td><td class="num">96.0 ms / 窗</td><td>非聚焦相加，不需要逐点补偿曲率；只需窗内相干</td></tr>
+        <tr><td>机上</td><td>按 <code>Δ</code> 抽取</td><td class="num">525 点</td><td>下传量 <code>33855 → 525</code>，压缩 <code>64.5×</code></td></tr>
+        <tr><td>地面</td><td>576 VPC 跨航迹导向</td><td class="num">576 通道</td><td>跨航迹相干要全阵列，算力在主站</td></tr>
+        <tr class="hi"><td>地面</td><td>整段驻留 ω-k 聚焦</td><td class="num">12.70 s 驻留</td><td>细图分辨率来自整段孔径，不在机上那一步</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <aside>
+      <p class="lead">机上那一步的时长，从整段驻留 <b>12.70 s</b> 压到 <b>96.0 ms</b>。</p>
+      <ul class="bullets">
+        <li>压缩比 <code>132×</code> 由窗长决定，不是常数</li>
+        <li>机上与地面的算力比 <code>G/P = 5370</code></li>
+        <li>代价：细图分辨率随窗长变粗（下一篇页给量级）</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="src">出处：篇 A §2 / §3.2；附录 A（机上 / 地面算力拆分，<code>t17</code> 算例，解析 CMAC 计数）。压缩比 <code>33855 / 525 = 64.5×</code> 是下传点数之比，<code>132×</code> 是机上相干时长之比，两个数不同口径。</div>
+</section>
+
+<!-- ============================================================ 03 W 的双重身份 -->
+<section class="slide" id="slide-3" data-kind="main" data-sec="窗长">
+  <div class="crumb"><b>S2 · 窗长</b><span class="sp"></span><span>3 / 7</span></div>
+  <h1 class="action">同一个 <code>W</code>：越大越省下传，但大到 <code>√(Rλ)</code> 就不能直接相加</h1>
+  <p class="sub">左边是判据（解析式），右边是四个算例的实测下传点数。两条约束把窗长夹在一个点上。</p>
+  <div class="body">
+    <figure><!--C:window--></figure>
+    <aside>
+      <p class="lead">非聚焦相加的曲率残差 <code>Φ_ap = πW²/(2Rλ)</code>，上限 <code>π/2</code> ⟹ <code>W ≤ L_e = √(Rλ) = 4.001 m</code>。</p>
+      <ul class="bullets">
+        <li>取 <code>L_e</code> 是判据允许的<b>最大</b>窗；小于它只会多下传，细图不会更好</li>
+        <li>判据只看机上那一步：地面聚焦不受它约束</li>
+        <li>四个实测点：<code>4228 / 2112 / 1054 / 525</code></li>
+      </ul>
+      <p class="aside-note">这就是「一个窗长、两个身份」：压缩旋钮，与机上的相干长度。</p>
+    </aside>
+  </div>
+  <div class="src">出处：篇 A §3.1–§3.2；<code>docs/adr/0001</code>（菲涅尔判据）。下传点数为实测，不插值：<code>output/simulation_output_matlab_v5/</code> 与 §6.2 表。</div>
+</section>
+
+<!-- ============================================================ 04 为什么不取 W_max -->
+<section class="slide" id="slide-4" data-kind="main" data-sec="接缝">
+  <div class="crumb"><b>S3 · 接缝</b><span class="sp"></span><span>4 / 7</span></div>
+  <h1 class="action">取 <code>L_e</code> 而不取更严的 <code>W_max = 3.709 m</code>：那是<b>保守预算</b>，不是物理必要条件</h1>
+  <p class="sub">这一页是全篇唯一必须自己站住的地方 —— 不能靠误差篇的判据来回答。</p>
+  <div class="body">
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:20%"></th><th style="width:30%">只看菲涅尔判据</th><th style="width:30%">再把 VPC 塞进同一预算</th><th>差别</th></tr></thead>
+      <tbody>
+        <tr><td>窗长上限</td><td><code>L_e = 4.001 m</code></td><td><code>W_max = 3.709 m</code></td><td class="num">−7.3%</td></tr>
+        <tr><td>残差预算</td><td>只算方位窗曲率 <code>Φ_ap = π/2</code></td><td>把 VPC 的 <code>0.22 rad</code> 也加进去</td><td>收窄才满足</td></tr>
+        <tr class="hi"><td>换来什么</td><td>—</td><td>细图细 <b>7.3%</b></td><td>代价：点数 ∝ <code>1/W</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <aside>
+      <p class="lead">两个残差来源不同：一个是平面的曲率，一个是阵列几何；各自过自己的判据即可。</p>
+      <ul class="bullets">
+        <li>两者相加、共用一个 <code>π/2</code>，是更严的设计选择，不是物理阈值</li>
+        <li><code>W_max</code> 让细图细 <b>7.3%</b>（方向别写反：窗越窄细图越细）；本设计压缩优先，故取 <code>L_e</code></li>
+      </ul>
+      <p class="aside-note">已标为「请重点批注」：<b>这个读法不成立，就该退回 W_max</b>。</p>
+    </aside>
+  </div>
+  <div class="src">出处：篇 A §3.3；<code>output/论文/篇A/01_W等于Le的自足辩护.md</code>（含 2026-10-23 方向回改补记）。<code>D_vpc ≈ 1.5 m</code> 为收发基线上界。</div>
+</section>
+
+<!-- ============================================================ 05 仿真验证① -->
+<section class="slide" id="slide-5" data-kind="main" data-sec="验证①">
+  <div class="crumb"><b>S4 · 验证 ①</b><span class="sp"></span><span>5 / 7</span></div>
+  <h1 class="action">理想模型下先出图：粗图与精图成对，目标落在真值上</h1>
+  <p class="sub">点目标 → 多点目标；同一场景出两张图。零位姿误差、<code>SNR = 30 dB</code>、<code>rng(0)</code>。</p>
+  <div class="body">
+    <figure>
+      <!--IMG:profile-->
+      <div class="src" style="margin-top:10px">三点同 <code>x = −5 m</code>、<code>y = −4 / 0 / +4 m</code>：粗图把 4 m 间距的三点合成一条，精图分开。<br>源图：<code>output/t34_point/t34_multi_剖面对照.png</code>（脚本 <code>src/proto_t34_point_targets.m</code>）</div>
+    </figure>
+    <aside>
+      <p class="lead">逐点峰值偏差 <b>0.00 m</b>；精图局部 <code>−3 dB</code> 宽 <b>1.40–1.44 m</b>。</p>
+      <ul class="bullets">
+        <li>名义细图分辨率 <code>W/4 = 1.000 m</code>；实测 <code>1.38 m = 0.95 × 0.3635W</code>，属 Hann 窗形展宽</li>
+        <li>粗图跨航迹 <code>−3 dB</code> 宽 <code>4.10 m</code> —— 分不开 4 m 间距，这是粗图该有的样子</li>
+        <li>三维切片（距离向解析 PSF 分维）<code>−3 dB</code> 宽 <code>1.42 m</code>，名义 <code>0.999 m</code></li>
+      </ul>
+      <p class="aside-note">第一版用平面波导向时出现过 0.50 m 系统性偏置；改精确球面波导向后消失 —— 这条记在说明里。</p>
+    </aside>
+  </div>
+  <div class="src">出处：<code>output/t34_point/t34_说明.md</code>（#34，2026-10-22 实跑，MATLAB）。判据：精图 <code>−3 dB</code> 宽与 <code>0.3635W</code> 偏差 ≤10%。</div>
+</section>
+
+<!-- ============================================================ 06 仿真验证② -->
+<section class="slide" id="slide-6" data-kind="main" data-sec="验证②">
+  <div class="crumb"><b>S5 · 验证 ②</b><span class="sp"></span><span>6 / 7</span></div>
+  <h1 class="action">两种公平对照下，差都在 ±3.8% 以内：<b>等积线没有移动</b></h1>
+  <p class="sub">不主张「分辨率更高」，只主张点数与分辨率的乘积不变 —— 所以对照必须公平。</p>
+  <div class="body">
+    <figure><!--C:calibers--></figure>
+    <aside>
+      <p class="lead">四个窗长算例，<code>N_st × ρ_细</code> 落在 <b>735–739 m·点</b>，散布 <b>0.49%</b>。</p>
+      <ul class="bullets">
+        <li>等孔径差 <code>−1.9% ~ +2.8%</code>；等数据量差 <code>−3.8% ~ −0.1%</code></li>
+        <li>负号 = 两叉更宽（更差），这是唯一诚实的读法</li>
+        <li>参考基线 <code>0.9599 m</code>（12 m 子孔径 + Hann + ω-k）比四个算例都细：孔径更大，不是两叉的损失</li>
+      </ul>
+      <p class="aside-note">「同分辨率下省数据量」这个卖点实测不成立，本篇不主张它。</p>
+    </aside>
+  </div>
+  <div class="src">出处：篇 A §6.2–§6.3；<code>output/simulation_output_matlab_v5/第五版_三口径对比摘要.txt</code>（<code>rng(0)</code>、<code>W_scan = [0.5 1 2 4]</code>、<code>Δ = W/4</code>、<code>SNR = 30 dB</code>）。</div>
+</section>
+
+<!-- ============================================================ 07 验证③ -->
+<section class="slide" id="slide-7" data-kind="main" data-sec="验证③">
+  <div class="crumb"><b>S6 · 验证 ③</b><span class="sp"></span><span>7 / 7</span></div>
+  <h1 class="action">每个数都能重跑，改错一个数就红</h1>
+  <p class="sub" style="max-width:44em">四个算例 + 一套数值断言，全部挂进仓库闸门。</p>
+  <div class="body single">
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:10%">类别</th><th style="width:26%">手段</th><th class="num" style="width:16%">规模</th><th>它挡什么</th></tr></thead>
+      <tbody>
+        <tr><td>重跑</td><td>可重跑算例</td><td class="num">4 个</td><td><code>rng</code> 与网格步长写死在脚本里，不挑一次好看的结果</td></tr>
+        <tr><td>数值</td><td>关键数值断言</td><td class="num">94 项</td><td>正文每个读数都在期望值表里，正文漂了就红</td></tr>
+        <tr><td>引用</td><td>节引用 / 附录索引</td><td class="num">60 处 / 9 路径</td><td><code>§x.y</code> 对得上标题；附录给的出处文件真在盘上</td></tr>
+        <tr class="hi"><td>红线</td><td>表述红线</td><td class="num">5 + 1 条</td><td>不引误差分层口径、不写那两个卖点词；方向词写反即红</td></tr>
+        <tr><td rowspan="3">边界</td><td>三维可分性</td><td class="num">0.13 dB</td><td>不可分离交叉相位 <code>2.2e−5 rad</code>，本几何下无失效边界</td></tr>
+        <tr><td>步长设计律</td><td class="num">W ≥ 4Δ</td><td><code>Δ</code> 太大会混叠，太小则点数白给</td></tr>
+        <tr><td>算力拆分</td><td class="num">G/P = 5370</td><td>解析 CMAC 计数，机上 / 地面</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="src">出处：<code>tools/paper_a_check.py</code>（闸门第 10 条腿，红检做过：把 <code>4.001</code> 改成 <code>4.011</code> 立刻红并点名到行）。重跑：<code>python tools/check_all.py</code>。</div>
+</section>
+
+<!-- ============================================================ 后置：划界 -->
+<section class="slide" id="slide-8" data-kind="ref" data-sec="划界">
+  <div class="crumb"><b>后置 · 与已有工作的位置</b><span class="sp"></span><span>不计入汇报页数</span></div>
+  <h1 class="action">本篇只与「把窗当孔径参数」那条路线划界</h1>
+  <p class="sub">误差侧的划界留篇 B：本篇不涉及位姿误差与窗内校正。</p>
+  <div class="body single">
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:24%">对象</th><th style="width:30%">它做了什么</th><th style="width:30%">本篇不同之处</th><th>对本篇的作用</th></tr></thead>
+      <tbody>
+        <tr><td>NASA presumming / JPL AzPF（方位预滤波）</td><td>把机上窗当作<b>抗混叠</b>与压缩的孔径参数</td><td>不把窗当孔径参数，而把它当<b>运动相干长度</b>：同一个窗长同时定压缩量与可直接相加的长度</td><td>机理同源，必须显式划界</td></tr>
+        <tr><td>稀疏 MIMO-SAR 三维成像类工作</td><td>地面处理为主，跨航迹靠阵列合成</td><td>本篇给的是<b>机上那一步的可行性边界</b>与它的代价核算</td><td>问题设定相近，落点不同</td></tr>
+        <tr><td>二维压缩感知 / 子孔径类方法</td><td>用重建换采样</td><td>本篇不做重建，只做非聚焦相加与抽取；不主张「更少数据得到同分辨率」</td><td>避免与「省数据量」卖点混为一谈</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="src">完整文献调研见仓库 <code>文献/</code> 与 <code>docs/adr/0008</code>（拆篇决定）。</div>
+</section>
+
+<!-- ============================================================ 附录 -->
+<section class="slide" id="slide-9" data-kind="supplement" data-sec="附录">
+  <div class="crumb"><b>附录 A1 · 参数与口径</b><span class="sp"></span><span>答疑备用</span></div>
+  <h1 class="action">本篇用到的全部参数与它们的口径</h1>
+  <div class="body single">
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>量</th><th>口径</th><th class="num">数值</th><th>用在哪</th></tr></thead>
+      <tbody>
+        <tr><td class="num">λ</td><td>中心波长（<code>c</code> 用真值）</td><td class="num">3.2029 mm</td><td>判据与分辨率</td></tr>
+        <tr><td class="num">R_0</td><td>最近斜距</td><td class="num">4997.003 m</td><td><code>L_e = √(Rλ)</code></td></tr>
+        <tr><td class="num">W = L_e</td><td>预求和窗长</td><td class="num">4.001 m</td><td>压缩旋钮 + 相干长度</td></tr>
+        <tr><td class="num">T_win</td><td>机上相干长度</td><td class="num">96.0 ms</td><td><code>W / v_a</code>，<code>v_a = 41.67 m/s</code></td></tr>
+        <tr><td class="num">Δ</td><td>抽取步长</td><td class="num">W/4 = 1.000 m</td><td>设计律 <code>W ≥ 4Δ</code></td></tr>
+        <tr><td class="num">ρ_细</td><td>细图 <code>−3 dB</code> 宽</td><td class="num">0.3635W</td><td>随窗长线性变化</td></tr>
+        <tr><td class="num">驻留</td><td>全段（照射区）</td><td class="num">528.97 m / 12.70 s</td><td>压缩比的分母</td></tr>
+        <tr><td class="num">等积线</td><td><code>N_st × ρ_细</code></td><td class="num">737 m·点</td><td>散布 <code>0.49%</code></td></tr>
+        <tr><td class="num">SNR</td><td>定义域噪底</td><td class="num">30 dB</td><td>全部算例</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="src">本篇定义域见 <code>GLOSSARY.md</code>「理想模型」；位姿误差五参数全零、阵元级层排除、点目标、无杂波。</div>
+</section>
+
+</main>
+
+<div class="toolbar">
+  <button id="prev">← 上一页</button>
+  <button id="menu">目录</button>
+  <span class="current"></span>
+  <button id="overview">连续阅读</button>
+  <button id="print">打印 / PDF</button>
+  <button id="next">下一页 →</button>
+</div>
+
+<div class="jump"><div class="jump-box">{{jumpButtons}}</div></div>
+<dialog><button>关闭</button><svg viewBox="0 0 10 10"></svg></dialog>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const numbered = slides.filter(s => s.dataset.kind === 'main');   // 只有 main 计入页数
+const inDeck = new Set(slides.filter(s => s.dataset.kind !== 'supplement'));
+let active = 0;
+const cur = document.querySelector('.current');
+const bar = document.querySelector('.progress');
+const menu = document.querySelector('.jump');
+const dlg = document.querySelector('dialog');
+
+function go(n){
+  active = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s,i) => s.classList.toggle('active', i === active));
+  const s = slides[active];
+  if (numbered.includes(s)) {
+    const k = numbered.indexOf(s) + 1;
+    cur.textContent = `${s.dataset.sec} · 汇报 ${k} / ${numbered.length} — ← → 翻页`;
+    bar.style.width = k / numbered.length * 100 + '%';
+  } else {
+    cur.textContent = `${s.dataset.sec} · 后置页（不计入汇报页数）`;
+    bar.style.width = '100%';
+  }
+  history.replaceState(null, '', '#slide-' + (active + 1));
+  menu.classList.remove('open');
+  window.scrollTo(0,0);
+  document.querySelector('#prev').disabled = active === 0;
+  document.querySelector('#next').disabled = active === slides.length - 1;
+}
+document.querySelector('#prev').onclick = () => go(active - 1);
+document.querySelector('#next').onclick = () => go(active + 1);
+document.querySelector('#menu').onclick = () => menu.classList.toggle('open');
+document.querySelector('#overview').onclick = () => {
+  document.body.classList.toggle('overview');
+  document.querySelector('#overview').textContent =
+    document.body.classList.contains('overview') ? '逐页模式' : '连续阅读';
+  window.scrollTo(0,0);
+};
+document.querySelector('#print').onclick = () => print();
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(Number(b.dataset.go) - 1));
+menu.addEventListener('click', e => { if (e.target === menu) menu.classList.remove('open'); });
+
+document.querySelectorAll('figure svg').forEach(el => {
+  el.tabIndex = 0;
+  const zoom = () => {
+    const old = dlg.querySelector('svg');
+    const clone = el.cloneNode(true);
+    clone.style.cursor = 'default';
+    old.replaceWith(clone);
+    dlg.showModal();
+  };
+  el.onclick = zoom;
+  el.onkeydown = e => { if (e.key === 'Enter') zoom(); };
+});
+dlg.querySelector('button').onclick = () => dlg.close();
+document.addEventListener('keydown', e => {
+  if (dlg.open || ['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(active + 1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(active - 1); }
+  if (e.key === 'Escape') menu.classList.remove('open');
+});
+go(Number((location.hash.match(/slide-(\d+)/) || [])[1] || 1) - 1);
+</script>
+</body>
+</html>
