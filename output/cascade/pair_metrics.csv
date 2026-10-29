@@ -1,0 +1,67 @@
+method,separation_m,relative_phase_rad,resolved
+Full BP,0.04,0,0
+Full BP,0.04,1.5707963267949,1
+Full BP,0.04,3.14159265358979,1
+Full BP,0.08,0,1
+Full BP,0.08,1.5707963267949,1
+Full BP,0.08,3.14159265358979,1
+8: Raw proxy,0.04,0,0
+8: Raw proxy,0.04,1.5707963267949,0
+8: Raw proxy,0.04,3.14159265358979,0
+8: Raw proxy,0.08,0,0
+8: Raw proxy,0.08,1.5707963267949,0
+8: Raw proxy,0.08,3.14159265358979,0
+8: Raw matched,0.04,0,0
+8: Raw matched,0.04,1.5707963267949,0
+8: Raw matched,0.04,3.14159265358979,0
+8: Raw matched,0.08,0,0
+8: Raw matched,0.08,1.5707963267949,0
+8: Raw matched,0.08,3.14159265358979,0
+8: Reference K1,0.04,0,0
+8: Reference K1,0.04,1.5707963267949,1
+8: Reference K1,0.04,3.14159265358979,1
+8: Reference K1,0.08,0,1
+8: Reference K1,0.08,1.5707963267949,1
+8: Reference K1,0.08,3.14159265358979,1
+8: Reference K2,0.04,0,0
+8: Reference K2,0.04,1.5707963267949,1
+8: Reference K2,0.04,3.14159265358979,1
+8: Reference K2,0.08,0,1
+8: Reference K2,0.08,1.5707963267949,1
+8: Reference K2,0.08,3.14159265358979,1
+8: Reference K4,0.04,0,0
+8: Reference K4,0.04,1.5707963267949,1
+8: Reference K4,0.04,3.14159265358979,1
+8: Reference K4,0.08,0,1
+8: Reference K4,0.08,1.5707963267949,1
+8: Reference K4,0.08,3.14159265358979,1
+16: Raw proxy,0.04,0,0
+16: Raw proxy,0.04,1.5707963267949,0
+16: Raw proxy,0.04,3.14159265358979,0
+16: Raw proxy,0.08,0,0
+16: Raw proxy,0.08,1.5707963267949,0
+16: Raw proxy,0.08,3.14159265358979,0
+16: Raw matched,0.04,0,0
+16: Raw matched,0.04,1.5707963267949,0
+16: Raw matched,0.04,3.14159265358979,0
+16: Raw matched,0.08,0,0
+16: Raw matched,0.08,1.5707963267949,0
+16: Raw matched,0.08,3.14159265358979,0
+16: Reference K1,0.04,0,0
+16: Reference K1,0.04,1.5707963267949,1
+16: Reference K1,0.04,3.14159265358979,1
+16: Reference K1,0.08,0,1
+16: Reference K1,0.08,1.5707963267949,1
+16: Reference K1,0.08,3.14159265358979,1
+16: Reference K2,0.04,0,0
+16: Reference K2,0.04,1.5707963267949,1
+16: Reference K2,0.04,3.14159265358979,1
+16: Reference K2,0.08,0,1
+16: Reference K2,0.08,1.5707963267949,1
+16: Reference K2,0.08,3.14159265358979,1
+16: Reference K4,0.04,0,0
+16: Reference K4,0.04,1.5707963267949,1
+16: Reference K4,0.04,3.14159265358979,1
+16: Reference K4,0.08,0,1
+16: Reference K4,0.08,1.5707963267949,1
+16: Reference K4,0.08,3.14159265358979,1

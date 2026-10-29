@@ -1,0 +1,121 @@
+{
+  "source_sha256": "1fb1b8837217fa87fcf666bd4b6295273cb01befa5a60bd92bbf7616d9746182",
+  "run_date": "2026-10-29 22:46:05",
+  "matlab_version": "9.11.0.1769968 (R2021b)",
+  "dataset": "3DRIED Multiple_Targets (6)",
+  "dataset_doi": "10.3390/rs13173366",
+  "data_url": "https://drive.google.com/file/d/1qt5Y5xUGdbtxSxYyu7-eczoOSD9KuOQc/view",
+  "data_path": "/Volumes/wangsr/w-band-sar-study/datasets/3dried/multiple_targets_6/output_rawdata.mat",
+  "data_sha256": "53ddd14c11ab7303a64f00d95c0eff02eccc22129bf68f296dd9a557423ae138",
+  "data_bytes": 7.14245776E+8,
+  "raw_frames": 82413,
+  "raw_frame_size": [
+    1,
+    4,
+    256
+  ],
+  "source_cube_size": [
+    407,
+    200,
+    256
+  ],
+  "selected_receiver": 1,
+  "complex_iq": true,
+  "aperture_extent_m": [
+    0.406,
+    0.398
+  ],
+  "display_target_range_m": [
+    0.5,
+    0.7
+  ],
+  "first_sample_rf_assumption": "77 GHz, consistent with author nominal 78.8 GHz center; ADC startTime unavailable",
+  "range_calibration": "No additional hardware range-bias or ADC start-time calibration supplied; nominal metadata coordinates",
+  "sample_rate_hz": 5.0E+6,
+  "start_frequency_hz": 7.7E+10,
+  "frequency_slope_hz_per_s": 7.0294998168945312E+13,
+  "sampled_bandwidth_hz": 3.59910390625E+9,
+  "nominal_range_resolution_m": 0.041648208249753141,
+  "raw_iq_rms": 466.03866577148438,
+  "reconstruction": {
+    "method": "3D range migration with Stolt interpolation",
+    "phase_sign": "exp(+i 4 pi f R / c)",
+    "frequency_samples": 256,
+    "fft_xy": [
+      512,
+      256
+    ],
+    "stolt_samples": 512,
+    "depth_fft": 1024,
+    "depth_carrier_restored": true,
+    "spectral_cone_deg": 45,
+    "range_window": "Hann",
+    "aperture_taper_fraction": 0.2,
+    "kz_interval_rad_per_m": [
+      2282.2587901006777,
+      3377.8753042256862
+    ],
+    "seconds": 6.880103666
+  },
+  "direct_bp_check": {
+    "xy_m": [
+      -0.125,
+      -0.1
+    ],
+    "rma_peak_z_m": 0.77555309087995916,
+    "bp_peak_z_m": 0.77555309087995916,
+    "peak_difference_m": 0,
+    "passed": true
+  },
+  "volume_shape": [
+    512,
+    256,
+    332
+  ],
+  "voxel_spacing_m": [
+    0.0010000000000000009,
+    0.0020000000000000018,
+    0.0028618195235423083
+  ],
+  "volume_bounds_m": [
+    [
+      -0.256,
+      0.255
+    ],
+    [
+      -0.256,
+      0.254
+    ],
+    [
+      0.35200380139570103,
+      1.2992660636881972
+    ]
+  ],
+  "peak_xyz_m": [
+    -0.125,
+    -0.1,
+    0.77555309087995916
+  ],
+  "depth_energy_peak_m": 1.0502877651400186,
+  "synthetic_point": {
+    "truth_xyz_m": [
+      0.024,
+      -0.034,
+      0.577
+    ],
+    "recovered_xyz_m": [
+      0.024,
+      -0.034,
+      0.57808754375554161
+    ],
+    "error_mm": [
+      0,
+      0,
+      1.0875437555416534
+    ],
+    "passed": true
+  },
+  "volume_path": "/Volumes/wangsr/w-band-sar-study/results/public-data/multiple_targets_6_volume.mat",
+  "volume_bytes": 3.24726498E+8,
+  "elapsed_seconds": 145.595568417
+}

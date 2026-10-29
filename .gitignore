@@ -1,104 +1,32 @@
-# ---------- macOS / 系统 ----------
 .DS_Store
-.AppleDouble
-.LSOverride
-Icon?
 ._*
-.Spotlight-V100
-.Trashes
-.fseventsd
-Thumbs.db
-desktop.ini
-
-# ---------- 编辑器 / IDE / 本地工具状态 ----------
+.obsidian/
 .vscode/
 .idea/
-*.swp
-*~
-.commandcode/
-# 注：.agents/（Agent Skills）纳入版本管理，不在此忽略
-
-# ---------- Obsidian 本地状态（保留 app/core-plugins 等配置） ----------
-.obsidian/
-
-# ---------- Python ----------
 __pycache__/
 *.py[cod]
-*$py.class
 .venv/
-venv/
-env/
-ENV/
-.python-version
-.ipynb_checkpoints/
 .pytest_cache/
-.mypy_cache/
-.ruff_cache/
-*.egg-info/
-build/
-dist/
-
-# ---------- MATLAB ----------
 *.asv
 *.autosave
 *.mex*
-*.slxc
 slprj/
 codegen/
-# 大体量仿真数据（可重新生成，单文件最大 ~324MB）
-# 用 **/ 前缀，目录以后移动位置也不受影响；simulation_output_matlab* 同时覆盖 v2
-# 顶层与子目录（inject/main/mc）都要忽略 —— 注入算例的 R_pc/S_data 单文件可达 ~125MB
-**/simulation_output_matlab*/*.mat
-**/simulation_output_matlab*/*/*.mat
-
-# ---------- #34 点目标原型数据（可重生成） ----------
-output/t34_point/*.mat
-
-# ---------- 通信协议对接产物（由 .mat 生成，可重新生成） ----------
-output/protocol/
-
-# ---------- LaTeX ----------
+*.mat
+*.zip
+*.tar
+*.gz
+*.h5
+*.hdf5
+*.bin
 *.aux
 *.bbl
 *.blg
 *.fdb_latexmk
 *.fls
-*.lof
-*.log
-*.lot
 *.synctex.gz
 *.toc
-*.xdv
-
-# ---------- report_build 生成物（源文件是各 .py 与 .md） ----------
-# 现位于 output/仿真报告/report_build/，用 **/ 前缀保持位置无关
-**/report_build/__pycache__/
-**/report_build/report.md
-**/report_build/report_v2.md
-**/report_build/out.docx
-**/report_build/out_v2.docx
-**/report_build/tags.json
-**/report_build/tags_v2.json
-**/report_build/compare/
-
-# ---------- Office / 临时文件 ----------
 ~$*
-.~*
 *.tmp
-*.temp
 *.bak
-*.orig
-*.rej
-
-# ---------- 音频原始素材（组会录音等，体量大，不入库） ----------
-# 文字整理稿（会议记录 .md）入库；原始音频留在工作区，需要时另行归档
-*.m4a
-*.mp3
-*.wav
-*.aac
-
-# ---------- 临时探查目录（不进仓库） ----------
 .scratch/
-
-# ---------- 论文编译产物（XeLaTeX 每次嵌入时间戳，md5 不稳定，不入库） ----------
-output/论文/投稿版.pdf
