@@ -61,6 +61,27 @@ def artifacts(script: str, directory: str) -> None:
     check(bool(pngs), f'{directory} contains generated figures')
     vector_missing = [p.name for p in pngs if not (p.with_suffix('.pdf').exists() or p.with_suffix('.svg').exists())]
     check(not vector_missing, f'{directory} has vector companions' + (': ' + ', '.join(vector_missing) if vector_missing else ''))
+    if directory.endswith('cascade'):
+        expected_figures = metrics.get('artifacts', {}).get('figures', [])
+        expected_tables = ['azimuth_metrics.csv', 'azimuth_cost.csv', 'energy_field.csv',
+                           'design_guarantees.csv', 'advanced_baselines.csv', 'advanced_field.csv',
+                           'error_coupling.csv', 'distributed_metrics.csv', 'alias_suppression.csv']
+        advanced_path = folder / 'advanced_metrics.json'
+        try:
+            advanced_matches = json.loads(advanced_path.read_text()) == metrics.get('advanced')
+        except (ValueError, OSError):
+            advanced_matches = False
+        check(advanced_matches, f'{directory} standalone advanced metrics match the source-linked run')
+    else:
+        expected_figures = ['fig01_public_volume', 'fig02_public_3d', 'fig03_public_target_roi',
+                            'fig04_public_compression', 'fig05_public_compression_cuts']
+        expected_tables = ['compression_metrics.csv', 'compression_depth_cuts.csv']
+        check(bool(metrics.get('compression', {}).get('rows')), f'{directory} records measured-data compression')
+    missing_outputs = [name + suffix for name in expected_figures for suffix in ('.png', '.pdf')
+                       if not (folder / (name + suffix)).is_file()]
+    missing_outputs += [name for name in expected_tables if not (folder / name).is_file()]
+    check(bool(expected_figures) and not missing_outputs,
+          f'{directory} required experiment outputs exist' + (': ' + ', '.join(missing_outputs) if missing_outputs else ''))
 
 
 def main() -> int:

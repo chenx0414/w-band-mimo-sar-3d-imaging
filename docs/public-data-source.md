@@ -48,7 +48,9 @@ MATLAB 已读出 `adcRawData.data` 为 **1 × 82,413 cell**，每个元素为 **
 
 独立球面路径 BP 在同一横向位置重建深度切片，与 RMA 的最强响应深度比较；该检查直接处理原始 IQ，不依赖 Stolt 插值。原论文表 2 给出目标距离 55–60 cm，因此同时展示 0.50–0.70 m 区域和完整 0.35–1.30 m 体。完整体包含目标、背景及可能的多径响应；本次没有根据参考图施加统一距离平移。
 
-最新运行参数、单点误差、BP 深度核验、实测体峰值、运行时间及原始数据和脚本哈希，以 [metrics.json](../output/public-data/metrics.json) 为准；完整复数体保存在外置 `results/public-data/multiple_targets_6_volume.mat`。本数据能检查实际宽带相干三维聚焦，但近场机械扫描不能直接替代机载长距离 MIMO 级联孔径性能验证。
+最新运行参数、单点误差、BP 深度核验、实测体峰值、运行时间及原始数据和脚本哈希，以 [metrics.json](../output/public-data/metrics.json) 为准；完整复数体保存在外置 `results/public-data/multiple_targets_6_volume.mat`。本数据能检查实际宽带相干三维聚焦，但近场机械扫描不能直接替代机载长距离 MIMO SAR 子孔径数据压缩的性能验证。
+
+脚本还在上述同一份回波上生成 Raw、Ref-K1、Ref-K4、Bank-K4 四组压缩系数，并使用同一 RMA 重建。系数文件保存为外置 `results/public-data/compressed_<配置>.mat`，文件路径、实际系数比例和耗时记录于 `metrics.json` 的 `compression` 字段；比较表见 [compression_metrics.csv](../output/public-data/compression_metrics.csv)。处理定义、边界处理及实验结论统一见[核心稿第 7.4 节](paper.md#74-实测回波的压缩与三维重建)。
 
 ## 其他公开源核查
 

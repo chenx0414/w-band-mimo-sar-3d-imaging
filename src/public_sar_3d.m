@@ -52,6 +52,11 @@ bpError=abs(z(bpIz)-z(rmaIz));
 assert(bpError<=0.02,'Direct spherical BP and RMA depth differ by over 20 mm');
 fprintf('Independent measured depth check: BP %.6f m, RMA %.6f m, difference %.3f mm.\n',z(bpIz),z(rmaIz),1000*bpError);
 
+%% Compression on measured IQ, with the same reconstruction and common amplitude scale
+% Geometry-only references are fixed before examining the reconstruction.
+% Blocks run along x; all y and frequencies are retained. The short last block is
+% represented exactly, so no edge samples or acquisition records are discarded.
+compression=measured_compression(echo,freq,cfg,volume,x,y,z,out,volumeDir,operator.seconds);
 clear echo;
 
 %% Independent spherical-wave point checks position, sign, and metric depth scale
@@ -152,6 +157,7 @@ m.range_calibration='No additional hardware range-bias or ADC start-time calibra
 m.sample_rate_hz=fs; m.start_frequency_hz=fstart; m.frequency_slope_hz_per_s=slope;
 m.sampled_bandwidth_hz=slope*nf/fs; m.nominal_range_resolution_m=cfg.c/(2*m.sampled_bandwidth_hz);
 m.raw_iq_rms=double(rawRms);m.reconstruction=operator;
+m.compression=compression;
 m.direct_bp_check=struct('xy_m',[x(rmaX),y(rmaY)],'rma_peak_z_m',z(rmaIz), ...
     'bp_peak_z_m',z(bpIz),'peak_difference_m',bpError,'passed',true);
 m.volume_shape=size(volume);m.voxel_spacing_m=[diff(x(1:2)),diff(y(1:2)),diff(z(1:2))];
@@ -239,4 +245,139 @@ function h=sha256file(path)
     fid=fopen(path,'rb'); assert(fid>=0,'Cannot read hash source'); done=onCleanup(@()fclose(fid));
     while ~feof(fid), b=fread(fid,1048576,'*uint8'); md.update(b); end
     h=lower(reshape(dec2hex(typecast(md.digest(),'uint8'),2).',1,[]));
+end
+
+
+function report=measured_compression(E,f,cfg,full,x,y,z,out,volumeDir,fullRmaSeconds)
+    [nx,ny,nf]=size(E); n=16;
+    methods={'Full','Raw','Ref-K1','Ref-K4','Bank-K4'};
+    ranks=[16,1,1,4,4];
+    % All reference coordinates are design inputs; no measured peak is used.
+    reference=[0,0,.60]; bank=[-.15,0,.60;-.05,0,.60;.05,0,.60;.15,0,.60];
+    ax=((0:nx-1)-floor(nx/2))*cfg.dx; ay=((0:ny-1)-floor(ny/2))*cfg.dy;
+    roi=find(z>=.50&z<=.70);
+    en=sum(abs(double(E(:))).^2); fn=norm(double(full(:)));
+    fullroi=full(:,:,roi); frn=norm(double(fullroi(:)));
+    [~,ip]=max(abs(full(:))); [ix,iy,iz]=ind2sub(size(full),ip);
+    cuts=zeros(numel(z),numel(methods)); cuts(:,1)=abs(squeeze(full(ix,iy,:)));
+    projections=zeros(numel(x),numel(y),numel(methods),'single');
+    projections(:,:,1)=max(abs(full(:,:,roi)),[],3);
+    thresholds=[-12,-15,-18]; thresholdCount=zeros(numel(methods),numel(thresholds));
+    peak=double(max(abs(full(:))));
+    rows=cell(1,numel(methods));
+    rows{1}=struct('method','Full','block_length',1,'rank',1,'coefficient_fraction',1, ...
+        'measurement_energy_fraction',1,'full_volume_complex_nrmse',0,'roi_complex_nrmse',0, ...
+        'projection_seconds',0,'rma_seconds',fullRmaSeconds,'peak_z_m',z(iz),'peak_shift_mm',0, ...
+        'peak_displacement_mm',0,'coefficient_path','');
+    for q=1:numel(thresholds), thresholdCount(1,q)=nnz(abs(full)>=peak*10^(thresholds(q)/20)); end
+    for m=2:numel(methods)
+        K=ranks(m); tic;
+        restored=complex(zeros(size(E),'single'));
+        nfull=floor(nx/n); tail=nx-nfull*n;
+        coefficients=complex(zeros(nfull*K+tail,ny,nf,'single'));
+        uv=linspace(-1,1,n).'; [P,~]=qr(uv.^(0:K-1),0);
+        coeffStart=1;
+        for first=1:n:nx
+            ids=first:min(first+n-1,nx); nb=numel(ids);
+            if nb<n
+                restored(ids,:,:)=E(ids,:,:);
+                coefficients(coeffStart:coeffStart+nb-1,:,:)=E(ids,:,:);
+                coeffStart=coeffStart+nb; continue
+            end
+            if m==2
+                B=reshape(E(ids,:,:),n,[]); Z=P'*double(B);
+                restored(ids,:,:)=reshape(single(P*Z),n,ny,nf);
+                coefficients(coeffStart:coeffStart+K-1,:,:)=reshape(single(Z),K,ny,nf);
+            elseif m<=4
+                RR=sqrt((ax(ids).'-reference(1)).^2+(ay-reference(2)).^2+reference(3)^2);
+                for jf=1:nf
+                    ph=exp(1i*4*pi*f(jf)/cfg.c*RR);
+                    B=double(E(ids,:,jf)); Z=P'*(conj(ph).*B);
+                    restored(ids,:,jf)=single(ph.*(P*Z));
+                    coefficients(coeffStart:coeffStart+K-1,:,jf)=single(Z);
+                end
+            else
+                % Q spans all four reference responses. QR removes overlap;
+                % storing four independent streams without QR would double-count information.
+                for jy=1:ny
+                    RR=sqrt((ax(ids).'-bank(:,1).').^2+(ay(jy)-bank(:,2).').^2+bank(:,3).'.^2);
+                    for jf=1:nf
+                        H=exp(1i*4*pi*f(jf)/cfg.c*RR); [Q,~]=qr(H,0);
+                        Z=Q'*double(E(ids,jy,jf));
+                        restored(ids,jy,jf)=single(Q*Z);
+                        coefficients(coeffStart:coeffStart+K-1,jy,jf)=single(Z);
+                    end
+                end
+            end
+            coeffStart=coeffStart+K;
+        end
+        projectionSeconds=toc;
+        fraction=numel(coefficients)/numel(E);
+        energy=sum(abs(double(coefficients(:))).^2)/en;
+        assert(energy<=1+2e-6,'Compression must be a contraction');
+        path=fullfile(volumeDir,['compressed_',methods{m},'.mat']);
+        save(path,'coefficients','reference','bank','n','K','ax','ay','f','-v7.3');
+        clear coefficients;
+        [V,~,~,~,op]=reconstruct3d(restored,f,cfg); clear restored;
+        nr=norm(double(V(:))-double(full(:)))/fn;
+        vr=V(:,:,roi); nroi=norm(double(vr(:))-double(fullroi(:)))/frn;
+        [~,idx]=max(abs(V(:))); [jx,jy,jz]=ind2sub(size(V),idx);
+        cuts(:,m)=abs(squeeze(V(ix,iy,:)));
+        projections(:,:,m)=max(abs(vr),[],3);
+        for q=1:numel(thresholds), thresholdCount(m,q)=nnz(abs(V)>=peak*10^(thresholds(q)/20)); end
+        rows{m}=struct('method',methods{m},'block_length',n,'rank',K, ...
+            'coefficient_fraction',fraction,'measurement_energy_fraction',energy, ...
+            'full_volume_complex_nrmse',nr,'roi_complex_nrmse',nroi, ...
+            'projection_seconds',projectionSeconds,'rma_seconds',op.seconds, ...
+            'peak_z_m',z(jz),'peak_shift_mm',1000*(z(jz)-z(iz)), ...
+            'peak_displacement_mm',1000*norm([x(jx)-x(ix),y(jy)-y(iy),z(jz)-z(iz)]), ...
+            'coefficient_path',path);
+        fprintf('PUBLIC_COMPRESS %s fraction %.5f energy %.5f full-error %.6g roi-error %.6g projection %.2fs RMA %.2fs\n', ...
+            methods{m},fraction,energy,nr,nroi,projectionSeconds,op.seconds);
+        clear V vr;
+    end
+    T=struct2table([rows{:}]); writetable(T,fullfile(out,'compression_metrics.csv'));
+    writetable(array2table([z(:),cuts],'VariableNames',{'depth_m','Full','Raw','RefK1','RefK4','BankK4'}),fullfile(out,'compression_depth_cuts.csv'));
+    fig=figure('Visible','off','Units','centimeters','Position',[1,1,18.3,21]);
+    tiledlayout(3,2,'TileSpacing','compact','Padding','compact');
+    for m=1:5
+        nexttile; imagesc(x*1000,y*1000,20*log10(max(double(projections(:,:,m).')/peak,1e-6)));
+        axis image xy; caxis([-35,0]); colorbar; xlabel('x (mm)'); ylabel('y (mm)');
+        title(sprintf('%c  %s: 500-700 mm','a'+m-1,methods{m}),'Interpreter','none');
+    end
+    nexttile; semilogy(2:5,T.full_volume_complex_nrmse(2:5),'o-', ...
+        2:5,T.roi_complex_nrmse(2:5),'s-'); grid on;
+    xticks(2:5); xticklabels(methods(2:5)); xtickangle(25); ylabel('Complex image NRMSE');
+    title('f  Error vs identical full-data RMA'); legend({'Full depth interval','500-700 mm ROI'},'Location','best');
+    exportgraphics(fig,fullfile(out,'fig04_public_compression.png'),'Resolution',300);
+    exportgraphics(fig,fullfile(out,'fig04_public_compression.pdf'),'ContentType','vector'); close(fig);
+    colors=[.10,.24,.40;.56,.25,.58;.12,.57,.53;.32,.62,.82;.91,.61,.16];
+    fig=figure('Visible','off','Units','centimeters','Position',[1,1,18.3,12]);
+    tiledlayout(2,2,'TileSpacing','compact','Padding','compact');
+    nexttile; hold on;
+    for m=1:5, plot(z*1000,20*log10(max(cuts(:,m)/peak,1e-6)),'Color',colors(m,:)); end
+    ylim([-50,1]); grid on; xlabel('z (mm)'); ylabel('Relative amplitude (dB)');
+    title(sprintf('a  Depth cut: x=%.0f, y=%.0f mm',1000*x(ix),1000*y(iy)));
+    legend(methods,'Location','southoutside','NumColumns',3,'Interpreter','none','FontSize',6);
+    nexttile; hold on;
+    for m=1:5, plot(thresholds,thresholdCount(m,:),'o-','Color',colors(m,:)); end
+    set(gca,'YScale','log'); grid on; xlabel('Display threshold (dB)'); ylabel('Voxel count');
+    title('b  Display-threshold sensitivity');
+    nexttile; hold on; for m=1:5,plot(m,T.measurement_energy_fraction(m),'o','Color',colors(m,:));end; yline(.9,'--');
+    ylim([0,1.03]); grid on; xticks(1:5); xticklabels(methods); xtickangle(25);
+    ylabel('Energy fraction'); title('c  Measured energy retention');
+    nexttile; hold on; for m=2:5,plot(T.coefficient_fraction(m),T.roi_complex_nrmse(m),'o','Color',colors(m,:));end
+    for m=2:5,text(T.coefficient_fraction(m)+.01,T.roi_complex_nrmse(m),methods{m},'FontSize',7);end
+    grid on; xlim([0,.5]); xlabel('Stored coefficient fraction'); ylabel('ROI complex NRMSE'); title('d  Storage-fidelity trade-off');
+    exportgraphics(fig,fullfile(out,'fig05_public_compression_cuts.png'),'Resolution',300);
+    exportgraphics(fig,fullfile(out,'fig05_public_compression_cuts.pdf'),'ContentType','vector'); close(fig);
+    report=struct('rows',[rows{:}],'block_axis','x','block_length',n,'tail_samples_kept_exact',mod(nx,n), ...
+        'fixed_reference_xyz_m',reference,'bank_reference_xyz_m',bank, ...
+        'reference_selection','Geometry-only inputs fixed before examining measured image', ...
+        'compression_model','Block orthonormal Q: coefficients Q^H E, lift Q coefficients, same RMA', ...
+        'full_grid_lift',true,'claims_backend_acceleration',false, ...
+        'timing_interpretation','Observational single-run wall times; not speedup benchmarks. Shared host may run parallel workloads; load and warm-up differ across runs.', ...
+        'threshold_db',thresholds,'threshold_voxel_counts',thresholdCount, ...
+        'threshold_reference','Common full-volume maximum; display only, all-voxel error is unthresholded', ...
+        'cut_xy_m',[x(ix),y(iy)],'roi_depth_m',[.50,.70]);
 end

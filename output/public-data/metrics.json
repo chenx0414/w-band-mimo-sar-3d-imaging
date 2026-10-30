@@ -1,6 +1,6 @@
 {
-  "source_sha256": "1fb1b8837217fa87fcf666bd4b6295273cb01befa5a60bd92bbf7616d9746182",
-  "run_date": "2026-10-29 22:46:05",
+  "source_sha256": "3f22d58e0d4a002091860f9c57989827f9f2b9ac71e9d7607db46096acc9230d",
+  "run_date": "2026-10-30 13:56:25",
   "matlab_version": "9.11.0.1769968 (R2021b)",
   "dataset": "3DRIED Multiple_Targets (6)",
   "dataset_doi": "10.3390/rs13173366",
@@ -55,7 +55,162 @@
       2282.2587901006777,
       3377.8753042256862
     ],
-    "seconds": 6.880103666
+    "seconds": 8.154371208
+  },
+  "compression": {
+    "rows": [
+      {
+        "method": "Full",
+        "block_length": 1,
+        "rank": 1,
+        "coefficient_fraction": 1,
+        "measurement_energy_fraction": 1,
+        "full_volume_complex_nrmse": 0,
+        "roi_complex_nrmse": 0,
+        "projection_seconds": 0,
+        "rma_seconds": 8.154371208,
+        "peak_z_m": 0.77555309087995916,
+        "peak_shift_mm": 0,
+        "peak_displacement_mm": 0,
+        "coefficient_path": ""
+      },
+      {
+        "method": "Raw",
+        "block_length": 16,
+        "rank": 1,
+        "coefficient_fraction": 0.078624078624078622,
+        "measurement_energy_fraction": 0.41902677381484388,
+        "full_volume_complex_nrmse": 0.77204157582782018,
+        "roi_complex_nrmse": 0.87114319110102723,
+        "projection_seconds": 0.532507875,
+        "rma_seconds": 4.242399917,
+        "peak_z_m": 1.0531495846635608,
+        "peak_shift_mm": 277.5964937836016,
+        "peak_displacement_mm": 387.89794193956374,
+        "coefficient_path": "/Volumes/wangsr/w-band-sar-study/results/public-data/compressed_Raw.mat"
+      },
+      {
+        "method": "Ref-K1",
+        "block_length": 16,
+        "rank": 1,
+        "coefficient_fraction": 0.078624078624078622,
+        "measurement_energy_fraction": 0.19854506137684266,
+        "full_volume_complex_nrmse": 0.86027893817402779,
+        "roi_complex_nrmse": 0.80190116629953012,
+        "projection_seconds": 1.10539475,
+        "rma_seconds": 3.671694333,
+        "peak_z_m": 0.612429378038049,
+        "peak_shift_mm": -163.12371284191019,
+        "peak_displacement_mm": 216.07023323755166,
+        "coefficient_path": "/Volumes/wangsr/w-band-sar-study/results/public-data/compressed_Ref-K1.mat"
+      },
+      {
+        "method": "Ref-K4",
+        "block_length": 16,
+        "rank": 4,
+        "coefficient_fraction": 0.26289926289926291,
+        "measurement_energy_fraction": 0.63560147212105167,
+        "full_volume_complex_nrmse": 0.47145040350628736,
+        "roi_complex_nrmse": 0.3157315506372434,
+        "projection_seconds": 1.2219395,
+        "rma_seconds": 3.651409708,
+        "peak_z_m": 0.75838217373870553,
+        "peak_shift_mm": -17.170917141253629,
+        "peak_displacement_mm": 59.798331042528247,
+        "coefficient_path": "/Volumes/wangsr/w-band-sar-study/results/public-data/compressed_Ref-K4.mat"
+      },
+      {
+        "method": "Bank-K4",
+        "block_length": 16,
+        "rank": 4,
+        "coefficient_fraction": 0.26289926289926291,
+        "measurement_energy_fraction": 0.57893390212006179,
+        "full_volume_complex_nrmse": 0.60060925012175592,
+        "roi_complex_nrmse": 0.52769168550009782,
+        "projection_seconds": 12.384727459,
+        "rma_seconds": 4.247900334,
+        "peak_z_m": 0.76410581278579,
+        "peak_shift_mm": -11.447278094169121,
+        "peak_displacement_mm": 77.691956956722635,
+        "coefficient_path": "/Volumes/wangsr/w-band-sar-study/results/public-data/compressed_Bank-K4.mat"
+      }
+    ],
+    "block_axis": "x",
+    "block_length": 16,
+    "tail_samples_kept_exact": 7,
+    "fixed_reference_xyz_m": [
+      0,
+      0,
+      0.6
+    ],
+    "bank_reference_xyz_m": [
+      [
+        -0.15,
+        0,
+        0.6
+      ],
+      [
+        -0.05,
+        0,
+        0.6
+      ],
+      [
+        0.05,
+        0,
+        0.6
+      ],
+      [
+        0.15,
+        0,
+        0.6
+      ]
+    ],
+    "reference_selection": "Geometry-only inputs fixed before examining measured image",
+    "compression_model": "Block orthonormal Q: coefficients Q^H E, lift Q coefficients, same RMA",
+    "full_grid_lift": true,
+    "claims_backend_acceleration": false,
+    "timing_interpretation": "Observational single-run wall times; not speedup benchmarks. Shared host may run parallel workloads; load and warm-up differ across runs.",
+    "threshold_db": [
+      -12,
+      -15,
+      -18
+    ],
+    "threshold_voxel_counts": [
+      [
+        176899,
+        349228,
+        620391
+      ],
+      [
+        57972,
+        140460,
+        287761
+      ],
+      [
+        28492,
+        74573,
+        167092
+      ],
+      [
+        142844,
+        288136,
+        517432
+      ],
+      [
+        102204,
+        234283,
+        446917
+      ]
+    ],
+    "threshold_reference": "Common full-volume maximum; display only, all-voxel error is unthresholded",
+    "cut_xy_m": [
+      -0.125,
+      -0.1
+    ],
+    "roi_depth_m": [
+      0.5,
+      0.7
+    ]
   },
   "direct_bp_check": {
     "xy_m": [
@@ -117,5 +272,5 @@
   },
   "volume_path": "/Volumes/wangsr/w-band-sar-study/results/public-data/multiple_targets_6_volume.mat",
   "volume_bytes": 3.24726498E+8,
-  "elapsed_seconds": 145.595568417
+  "elapsed_seconds": 231.245544792
 }

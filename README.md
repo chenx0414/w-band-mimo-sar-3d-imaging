@@ -1,14 +1,14 @@
-# 级联孔径三维成像
+# 子孔径数据压缩与三维 SAR 成像
 
-从双基地 TDM-MIMO 回波出发，研究快照级联、观测压缩与三维成像之间的关系。
+从双基地 TDM-MIMO 回波出发，研究相邻采集周期的数据压缩、压缩域匹配与三维成像之间的关系。
 
 **阅读入口：[核心论文草稿](docs/paper.md)。** 系统建模、公式推导、仿真结果和参考文献统一在这份文档中。
 
 | 文件 | 用途 |
 |---|---|
 | [docs/paper.md](docs/paper.md) | 核心稿 |
-| [src/cascade_imaging.m](src/cascade_imaging.m) | 完整 MATLAB 仿真：采集几何、压缩算子、点目标、双点与三维场景 |
-| [src/public_sar_3d.m](src/public_sar_3d.m) | 公开相干数据的三维成像 |
+| [src/cascade_imaging.m](src/cascade_imaging.m) | MATLAB 仿真：设计规则、共享数据基线、模型误差、扩展场景与三维重建 |
+| [src/public_sar_3d.m](src/public_sar_3d.m) | 公开相干数据的实际压缩与三维成像 |
 | [docs/public-data-source.md](docs/public-data-source.md) | 公开数据来源、获取方式与采集参数 |
 | `output/cascade/`、`output/public-data/` | 可重生成的论文图、指标和执行记录 |
 | `references/` | 原始雷达技术方案和链路预算，保留原文件及文字提取版 |

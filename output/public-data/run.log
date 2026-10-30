@@ -1,12 +1,20 @@
 执行：MATLAB R2021b · macOS · src/public_sar_3d.m
-Run date: 2026-10-29 22:43:47
-Source SHA256: 1fb1b8837217fa87fcf666bd4b6295273cb01befa5a60bd92bbf7616d9746182
+Run date: 2026-10-30 13:52:40
+Source SHA256: 3f22d58e0d4a002091860f9c57989827f9f2b9ac71e9d7607db46096acc9230d
 Loading raw complex ADC measurements...
 Read 82413 frames, used 81400 IQ aperture records; cube 407 x 200 x 256.
 RF: 77.000000 GHz start, 70.294998169 MHz/us slope, 5.000 Msps, 3.599104 GHz sampled bandwidth.
-RMA: 512 x 256 x 332 volume, 6.88 seconds.
+RMA: 512 x 256 x 332 volume, 8.15 seconds.
 Independent measured depth check: BP 0.775553 m, RMA 0.775553 m, difference 0.000 mm.
-RMA: 512 x 256 x 42 volume, 3.14 seconds.
+RMA: 512 x 256 x 332 volume, 4.24 seconds.
+PUBLIC_COMPRESS Raw fraction 0.07862 energy 0.41903 full-error 0.772042 roi-error 0.871143 projection 0.53s RMA 4.24s
+RMA: 512 x 256 x 332 volume, 3.67 seconds.
+PUBLIC_COMPRESS Ref-K1 fraction 0.07862 energy 0.19855 full-error 0.860279 roi-error 0.801901 projection 1.11s RMA 3.67s
+RMA: 512 x 256 x 332 volume, 3.65 seconds.
+PUBLIC_COMPRESS Ref-K4 fraction 0.26290 energy 0.63560 full-error 0.47145 roi-error 0.315732 projection 1.22s RMA 3.65s
+RMA: 512 x 256 x 332 volume, 4.25 seconds.
+PUBLIC_COMPRESS Bank-K4 fraction 0.26290 energy 0.57893 full-error 0.600609 roi-error 0.527692 projection 12.38s RMA 4.25s
+RMA: 512 x 256 x 42 volume, 4.78 seconds.
 Point true xyz [m]: 0.0240 -0.0340 0.5770; recovered 0.0240 -0.0340 0.5781; error [mm]: 0.000 0.000 1.088.
 Measured volume 512 x 256 x 332, voxel [mm] 1.000 2.000 2.862; strongest xyz [m] -0.1250 -0.1000 0.7756.
 Maximum plane energy at z=1.0503 m; volume saved: /Volumes/wangsr/w-band-sar-study/results/public-data/multiple_targets_6_volume.mat
@@ -16,4 +24,4 @@ Maximum plane energy at z=1.0503 m; volume saved: /Volumes/wangsr/w-band-sar-stu
 [警告: 向量化内容可能需要很长时间才能创建，或者可能包含意外结果。将 'ContentType' 设置为
 'image' 以提高性能。<a href="matlab:warning('off',
 'MATLAB:print:ContentTypeImageSuggested')">点击此处</a>以不再显示此消息。] 
-PUBLIC_3D_COMPLETE | 145.6 s | data sha256 53ddd14c11ab7303a64f00d95c0eff02eccc22129bf68f296dd9a557423ae138
+PUBLIC_3D_COMPLETE | 231.2 s | data sha256 53ddd14c11ab7303a64f00d95c0eff02eccc22129bf68f296dd9a557423ae138

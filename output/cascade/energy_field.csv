@@ -1,0 +1,7 @@
+method,threshold,connected_left_m,connected_right_m,left_censored,right_censored,probe_step_m
+Ref-K1/n8,0.9,-11,11,0,0,1
+Ref-K2/n8,0.9,-33,33,0,0,1
+Ref-K4/n8,0.9,-40,40,1,1,1
+Ref-K1/n16,0.9,-5,5,0,0,1
+Ref-K2/n16,0.9,-16,16,0,0,1
+Ref-K4/n16,0.9,-38,38,0,0,1
