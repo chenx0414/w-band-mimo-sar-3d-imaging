@@ -4,7 +4,7 @@
 
 **图 1｜子孔径数据压缩与相干成像的处理流程。** a，原始复回波按采集周期分块，经块内相位补偿与子空间投影生成低维系数，再以同一压缩算子生成候选点模板，完成跨块相干成像；虚线表示模板计算路径。b，未补偿预求和与参考相位补偿压缩对同一输入块的处理差异。c，前端投影丢弃子空间外的分量；后端若以块中心近似替代精确压缩模板，则另行引入模板失配。修正后端模板不能恢复前端丢失的分量。
 
-为简化示意，图中 $m$ 统一枚举各通道、各频率上的数据块；每块包含相邻 $n$ 个采集周期，$K$ 为保留的基函数数目。$\mathbf a_{0,m}$ 为预定参考点的单位模回波模板，$\mathbf S_m=\operatorname{diag}(\overline{\mathbf a_{0,m}})$。未补偿预求和采用 $\mathbf S_m=\mathbf I$、$K=1$，图中用 $1/\sqrt n$ 归一化以统一噪声尺度。“精确”指对同一离散前向模型施加实际压缩算子，不表示传播模型不存在误差。相位箭头和三维线框仅作原理示意。
+为简化示意，图中 $m$ 统一枚举各通道、各频率上的数据块；每块包含相邻 $n$ 个采集周期，$K$ 为保留的基函数数目。$\mathbf a_{0,m}$ 为预定参考点的单位模回波模板，$\mathbf S_m=\operatorname{diag}(\overline{\mathbf a_{0,m}})$。未补偿预求和采用 $\mathbf S_m=\mathbf I$、$K=1$，图中用 $1/\sqrt n$ 归一化以统一噪声尺度。“精确”指对同一离散前向模型施加实际压缩算子，不表示传播模型不存在误差。图示采用行向量标准正交的压缩矩阵，$\mathbf P_C=\mathbf C^H\mathbf C$；相干成像式省略窗权与统一尺度。相位箭头和投影分解仅作原理示意。
 
 ## 摘要
 
@@ -1056,9 +1056,10 @@ matlab -batch "public_sar_3d"
 
 [`cascade_imaging.m`](../src/cascade_imaging.m) 内的配置、场景、局部函数和绘图共同构成单一仿真入口；[`public_sar_3d.m`](../src/public_sar_3d.m) 对真实复数 ADC 数据完成孔径数据重排、三维聚焦和单点检查。两次实验均在 macOS 的 MATLAB R2021b 执行，运行日志的前四行注明版本、平台和脚本，指标文件保存脚本 SHA-256、采样配置及运行读数。2026-10-30 的运行中，完整仿真含绘图耗时 292.86 s，其中五种方法、两类场景共用几何的三维 BP 耗时 202.34 s；公开数据处理包含四组压缩重建、独立 BP 检查、单点验证、存盘和绘图，共耗时 231.25 s，其中 Full 的 RMA 为 8.15 s。公开原始 MAT 为 714,245,776 bytes，SHA-256 为 `53ddd14c11ab7303a64f00d95c0eff02eccc22129bf68f296dd9a557423ae138`；出处和下载步骤见[数据来源记录](public-data-source.md)。两组完整三维复数数组及公开原始数据存于外置卷 `/Volumes/wangsr/w-band-sar-study/`，仓库保存复现入口、摘要指标、16 幅实验图和 1 幅原理总览图。术语选用及文献依据另见[术语核查记录](terminology-sources.md)。本机 MATLAB 在脚本完成、关闭日志后曾输出 `Settings` 相关退出异常；完成标记和产物已生成，检查器核对的是脚本完成状态与源文件哈希，不将该检查解释为运行环境完全无异常。
 
-原理总览图由 [`tools/draw_overview.py`](../tools/draw_overview.py) 生成，提供 [SVG](../output/overview/fig01_overview.svg)、[PDF](../output/overview/fig01_overview.pdf) 和 [PNG 预览](../output/overview/fig01_overview.png)。SVG 和 PDF 均保留矢量线条，生成记录包含脚本及产物哈希。该脚本只绘制原理示意，不生成或修改实验数据。复现需要 Python 的 ReportLab、Poppler 的 `pdftocairo` 与 `pdftoppm`，以及包含中文和数学符号的 TrueType 字体：
+原理总览图由 [`tools/draw_overview.py`](../tools/draw_overview.py) 生成，提供 [SVG](../output/overview/fig01_overview.svg)、[PDF](../output/overview/fig01_overview.pdf) 和 [PNG 预览](../output/overview/fig01_overview.png)。SVG 保留可编辑文字及带标识的组件，PDF 由 SVG 导出并嵌入字体；两者均保留矢量线条。图宽为 183 mm，使用 Arial Unicode MS，子图字母使用 Arial Bold。生成记录包含脚本及产物哈希，另保存最终 PDF 的字体、碰撞和组件对齐检查。该脚本只绘制原理示意，不生成或修改实验数据。复现需要 Python 的 ReportLab、svglib、PyMuPDF，Poppler 的 `pdftoppm`，以及包含中文和数学符号的 TrueType 字体：
 
 ```bash
+python3 -m pip install -r tools/requirements-figures.txt
 python3 tools/draw_overview.py --font "/Library/Fonts/Arial Unicode.ttf"
 ```
 

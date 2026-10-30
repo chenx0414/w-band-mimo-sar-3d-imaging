@@ -98,12 +98,14 @@ def overview() -> None:
             hashlib.sha256((folder / name).read_bytes()).hexdigest() == hashes[name] for name in outputs)
         svg = ET.parse(folder / 'fig01_overview.svg')
         vector_only = all(node.tag.split('}')[-1] != 'image' for node in svg.iter())
+        live_text = any(node.tag.split('}')[-1] == 'text' and node.text for node in svg.iter())
         paper = (ROOT / 'docs/paper.md').read_text()
         captions = [int(x) for x in re.findall(r'\*\*图 (\d+)｜', paper)]
         front = paper.split('## 摘要', 1)[0]
         placed_first = 'fig01_overview.svg' in front and '**图 1｜' in front
         check(source_matches and outputs_match, 'overview source and artifact SHA-256 match')
         check(vector_only, 'overview SVG contains no raster images')
+        check(live_text, 'overview SVG retains editable text')
         check(placed_first and captions == list(range(1, 18)), 'overview is Figure 1 before abstract; captions 1–17 are sequential')
     except (OSError, ValueError, KeyError, ET.ParseError) as exc:
         check(False, f'overview artifacts: {exc}')
