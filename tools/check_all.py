@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import sys
 from urllib.parse import unquote, urlsplit
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 failures: list[str] = []
@@ -84,8 +85,32 @@ def artifacts(script: str, directory: str) -> None:
           f'{directory} required experiment outputs exist' + (': ' + ', '.join(missing_outputs) if missing_outputs else ''))
 
 
+def overview() -> None:
+    """Check schematic provenance and placement separately from experiment output."""
+    folder = ROOT / 'output/overview'
+    try:
+        metadata = json.loads((folder / 'fig01_overview.json').read_text())
+        source = ROOT / 'tools/draw_overview.py'
+        source_matches = hashlib.sha256(source.read_bytes()).hexdigest() == metadata['source_sha256']
+        outputs = {f'fig01_overview.{ext}' for ext in ('pdf', 'svg', 'png')}
+        hashes = metadata['artifacts_sha256']
+        outputs_match = outputs == set(hashes) and all(
+            hashlib.sha256((folder / name).read_bytes()).hexdigest() == hashes[name] for name in outputs)
+        svg = ET.parse(folder / 'fig01_overview.svg')
+        vector_only = all(node.tag.split('}')[-1] != 'image' for node in svg.iter())
+        paper = (ROOT / 'docs/paper.md').read_text()
+        captions = [int(x) for x in re.findall(r'\*\*图 (\d+)｜', paper)]
+        front = paper.split('## 摘要', 1)[0]
+        placed_first = 'fig01_overview.svg' in front and '**图 1｜' in front
+        check(source_matches and outputs_match, 'overview source and artifact SHA-256 match')
+        check(vector_only, 'overview SVG contains no raster images')
+        check(placed_first and captions == list(range(1, 18)), 'overview is Figure 1 before abstract; captions 1–17 are sequential')
+    except (OSError, ValueError, KeyError, ET.ParseError) as exc:
+        check(False, f'overview artifacts: {exc}')
+
+
 def main() -> int:
-    required = ['docs/paper.md', 'docs/public-data-source.md', 'src/cascade_imaging.m', 'src/public_sar_3d.m', 'tools/fetch_public_sar.py']
+    required = ['docs/paper.md', 'docs/public-data-source.md', 'src/cascade_imaging.m', 'src/public_sar_3d.m', 'tools/fetch_public_sar.py', 'tools/draw_overview.py']
     for relative in required:
         check((ROOT / relative).is_file(), relative)
     links()
@@ -103,6 +128,7 @@ def main() -> int:
     check(not raw_data, 'large raw/cache formats remain external' + (': ' + ', '.join(raw_data) if raw_data else ''))
     for script, directory in [('src/cascade_imaging.m', 'output/cascade'), ('src/public_sar_3d.m', 'output/public-data')]:
         artifacts(script, directory)
+    overview()
     print(f'\n{len(failures)} failure(s). Scientific conclusions and figure quality require separate review.')
     return int(bool(failures))
 

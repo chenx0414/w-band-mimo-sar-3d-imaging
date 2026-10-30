@@ -9,6 +9,7 @@
 | [docs/paper.md](docs/paper.md) | 核心稿 |
 | [src/cascade_imaging.m](src/cascade_imaging.m) | MATLAB 仿真：设计规则、共享数据基线、模型误差、扩展场景与三维重建 |
 | [src/public_sar_3d.m](src/public_sar_3d.m) | 公开相干数据的实际压缩与三维成像 |
+| [tools/draw_overview.py](tools/draw_overview.py) | 图 1 原理总览的矢量绘图脚本；[SVG](output/overview/fig01_overview.svg)／[PDF](output/overview/fig01_overview.pdf) |
 | [docs/public-data-source.md](docs/public-data-source.md) | 公开数据来源、获取方式与采集参数 |
 | `output/cascade/`、`output/public-data/` | 可重生成的论文图、指标和执行记录 |
 | `references/` | 原始雷达技术方案和链路预算，保留原文件及文字提取版 |

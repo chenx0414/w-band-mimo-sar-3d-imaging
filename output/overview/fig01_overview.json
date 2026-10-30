@@ -1,0 +1,465 @@
+{
+  "source": "tools/draw_overview.py",
+  "source_sha256": "34930b69811c19c6bccd62425f73bdc6acf481e465ffde20f2502e33877ba255",
+  "kind": "explanatory vector schematic; no experimental measurements",
+  "font": "/Library/Fonts/Arial Unicode.ttf",
+  "size_mm": [
+    190.5,
+    168.62777777777777
+  ],
+  "artifacts_sha256": {
+    "fig01_overview.pdf": "d2fdda83e564edb1c09a21dcbac2c9989a720ed3602887235c5bc75ccffc3062",
+    "fig01_overview.svg": "3763232859ddaba262e143f00e823aa7faea6b1a58773de6d07bc5d3ae09c049",
+    "fig01_overview.png": "d088c80c28ccf662421b3b9b6480ab8bf8074023f5c5698cf7044c77b6f317ba"
+  },
+  "labels": [
+    {
+      "text": "a",
+      "x": 24,
+      "y": 18,
+      "width": 22,
+      "height": 29.44
+    },
+    {
+      "text": "完整处理链：压缩数据与候选点模板采用同一算子",
+      "x": 55,
+      "y": 20,
+      "width": 990,
+      "height": 25.6
+    },
+    {
+      "text": "01  原始回波输入",
+      "x": 24,
+      "y": 64,
+      "width": 150,
+      "height": 21.76
+    },
+    {
+      "text": "02  沿采集周期分块",
+      "x": 204,
+      "y": 64,
+      "width": 150,
+      "height": 21.76
+    },
+    {
+      "text": "03  块内补偿与投影",
+      "x": 384,
+      "y": 64,
+      "width": 250,
+      "height": 21.76
+    },
+    {
+      "text": "04  低维复系数",
+      "x": 664,
+      "y": 64,
+      "width": 130,
+      "height": 21.76
+    },
+    {
+      "text": "05  精确模板匹配与成像",
+      "x": 824,
+      "y": 64,
+      "width": 232,
+      "height": 21.76
+    },
+    {
+      "text": "d<sub>ℓabq</sub>",
+      "x": 31,
+      "y": 199,
+      "width": 135,
+      "height": 25.6
+    },
+    {
+      "text": "周期 × 通道 × 频率",
+      "x": 29,
+      "y": 229,
+      "width": 140,
+      "height": 18.56
+    },
+    {
+      "text": "d<sub>m</sub> ∈ ℂ<super>n</super>",
+      "x": 211,
+      "y": 199,
+      "width": 135,
+      "height": 24.32
+    },
+    {
+      "text": "每块 n 个复采样",
+      "x": 210,
+      "y": 229,
+      "width": 138,
+      "height": 19.2
+    },
+    {
+      "text": "相位补偿",
+      "x": 401,
+      "y": 129,
+      "width": 90,
+      "height": 20.48
+    },
+    {
+      "text": "S<sub>m</sub>",
+      "x": 401,
+      "y": 155,
+      "width": 90,
+      "height": 25.6
+    },
+    {
+      "text": "子空间投影",
+      "x": 527,
+      "y": 129,
+      "width": 90,
+      "height": 20.48
+    },
+    {
+      "text": "Q<sub>K</sub><super>H</super>",
+      "x": 527,
+      "y": 155,
+      "width": 90,
+      "height": 25.6
+    },
+    {
+      "text": "C<sub>m</sub> = Q<sub>K</sub><super>H</super>S<sub>m</sub>",
+      "x": 394,
+      "y": 202,
+      "width": 230,
+      "height": 24.32
+    },
+    {
+      "text": "保留 K 个基分量，K &lt; n",
+      "x": 394,
+      "y": 230,
+      "width": 230,
+      "height": 18.56
+    },
+    {
+      "text": "z<sub>m</sub> = C<sub>m</sub>d<sub>m</sub>",
+      "x": 668,
+      "y": 199,
+      "width": 122,
+      "height": 22.400000000000002
+    },
+    {
+      "text": "每块输出 K 个系数",
+      "x": 668,
+      "y": 229,
+      "width": 122,
+      "height": 17.92
+    },
+    {
+      "text": "b<sub>m</sub>(r) = C<sub>m</sub>a<sub>m</sub>(r)",
+      "x": 833,
+      "y": 111,
+      "width": 214,
+      "height": 23.04
+    },
+    {
+      "text": "I(r) = ∑<sub>m</sub> b<sub>m</sub><super>H</super>(r) z<sub>m</sub>",
+      "x": 833,
+      "y": 153,
+      "width": 214,
+      "height": 22.400000000000002
+    },
+    {
+      "text": "跨块相干累加",
+      "x": 926,
+      "y": 201,
+      "width": 122,
+      "height": 19.84
+    },
+    {
+      "text": "三维复图像",
+      "x": 926,
+      "y": 226,
+      "width": 122,
+      "height": 19.84
+    },
+    {
+      "text": "候选像点 r 与名义传播模型",
+      "x": 24,
+      "y": 288,
+      "width": 259,
+      "height": 20.48
+    },
+    {
+      "text": "完整模板  a<sub>m</sub>(r)",
+      "x": 337,
+      "y": 289,
+      "width": 203,
+      "height": 21.76
+    },
+    {
+      "text": "施加同一压缩算子 C<sub>m</sub>",
+      "x": 610,
+      "y": 290,
+      "width": 164,
+      "height": 19.84
+    },
+    {
+      "text": "虚线：模板计算",
+      "x": 800,
+      "y": 312,
+      "width": 225,
+      "height": 18.56
+    },
+    {
+      "text": "b",
+      "x": 24,
+      "y": 366,
+      "width": 22,
+      "height": 29.44
+    },
+    {
+      "text": "两种块内处理：是否先补偿参考相位，决定保留的测量方向",
+      "x": 55,
+      "y": 368,
+      "width": 990,
+      "height": 25.6
+    },
+    {
+      "text": "未补偿预求和",
+      "x": 24,
+      "y": 426,
+      "width": 187,
+      "height": 23.04
+    },
+    {
+      "text": "参考相位补偿压缩",
+      "x": 24,
+      "y": 531,
+      "width": 187,
+      "height": 23.04
+    },
+    {
+      "text": "不作参考补偿",
+      "x": 331,
+      "y": 426,
+      "width": 127,
+      "height": 20.48
+    },
+    {
+      "text": "S<sub>m</sub> = I",
+      "x": 331,
+      "y": 449,
+      "width": 127,
+      "height": 21.76
+    },
+    {
+      "text": "投影到常数方向",
+      "x": 629,
+      "y": 426,
+      "width": 171,
+      "height": 20.48
+    },
+    {
+      "text": "Q<sub>1</sub> = (1,…,1)<super>T</super> / √n",
+      "x": 626,
+      "y": 450,
+      "width": 177,
+      "height": 18.56
+    },
+    {
+      "text": "1 个复系数",
+      "x": 912,
+      "y": 424,
+      "width": 140,
+      "height": 20.48
+    },
+    {
+      "text": "相位旋转可使块和相消",
+      "x": 912,
+      "y": 449,
+      "width": 140,
+      "height": 17.92
+    },
+    {
+      "text": "去除参考点相位",
+      "x": 331,
+      "y": 529,
+      "width": 127,
+      "height": 20.48
+    },
+    {
+      "text": "S<sub>m</sub> = diag(ā<sub>0,m</sub>)",
+      "x": 331,
+      "y": 554,
+      "width": 127,
+      "height": 19.2
+    },
+    {
+      "text": "投影到低阶多项式基",
+      "x": 629,
+      "y": 529,
+      "width": 171,
+      "height": 20.48
+    },
+    {
+      "text": "Q<sub>K</sub><super>H</super>Q<sub>K</sub> = I",
+      "x": 629,
+      "y": 554,
+      "width": 171,
+      "height": 21.76
+    },
+    {
+      "text": "K 个复系数",
+      "x": 938,
+      "y": 529,
+      "width": 118,
+      "height": 20.48
+    },
+    {
+      "text": "参考邻域残余相位较缓",
+      "x": 938,
+      "y": 554,
+      "width": 118,
+      "height": 35.84
+    },
+    {
+      "text": "同一输入块",
+      "x": 217,
+      "y": 591,
+      "width": 100,
+      "height": 17.92
+    },
+    {
+      "text": "块内相位示意",
+      "x": 494,
+      "y": 591,
+      "width": 100,
+      "height": 17.92
+    },
+    {
+      "text": "c",
+      "x": 24,
+      "y": 642,
+      "width": 22,
+      "height": 29.44
+    },
+    {
+      "text": "两类误差：前端投影损失与后端模板失配",
+      "x": 55,
+      "y": 644,
+      "width": 990,
+      "height": 25.6
+    },
+    {
+      "text": "前端子空间投影损失",
+      "x": 24,
+      "y": 689,
+      "width": 490,
+      "height": 24.32
+    },
+    {
+      "text": "后端模板失配",
+      "x": 567,
+      "y": 689,
+      "width": 489,
+      "height": 24.32
+    },
+    {
+      "text": "a(r)",
+      "x": 124,
+      "y": 734,
+      "width": 100,
+      "height": 23.04
+    },
+    {
+      "text": "P<sub>C</sub>a(r)",
+      "x": 101,
+      "y": 852,
+      "width": 145,
+      "height": 23.04
+    },
+    {
+      "text": "仅保留子空间内分量",
+      "x": 280,
+      "y": 747,
+      "width": 236,
+      "height": 21.76
+    },
+    {
+      "text": "P<sub>C</sub> = C<super>H</super>C",
+      "x": 280,
+      "y": 777,
+      "width": 236,
+      "height": 23.04
+    },
+    {
+      "text": "(I − P<sub>C</sub>)a(r)",
+      "x": 280,
+      "y": 811,
+      "width": 236,
+      "height": 23.04
+    },
+    {
+      "text": "此分量不进入压缩系数",
+      "x": 280,
+      "y": 839,
+      "width": 236,
+      "height": 20.48
+    },
+    {
+      "text": "参考相位补偿改变子空间；增加 K 可保留更多方向。",
+      "x": 24,
+      "y": 886,
+      "width": 492,
+      "height": 19.84
+    },
+    {
+      "text": "z",
+      "x": 573,
+      "y": 773,
+      "width": 57,
+      "height": 26.88
+    },
+    {
+      "text": "同一数据",
+      "x": 571,
+      "y": 807,
+      "width": 61,
+      "height": 17.92
+    },
+    {
+      "text": "精确压缩模板",
+      "x": 705,
+      "y": 729,
+      "width": 331,
+      "height": 21.12
+    },
+    {
+      "text": "b(r) = Ca(r)",
+      "x": 705,
+      "y": 753,
+      "width": 331,
+      "height": 23.04
+    },
+    {
+      "text": "将块和当作块中心观测",
+      "x": 705,
+      "y": 819,
+      "width": 331,
+      "height": 21.12
+    },
+    {
+      "text": "b̃(r) ≠ Ca(r)",
+      "x": 705,
+      "y": 843,
+      "width": 331,
+      "height": 23.04
+    },
+    {
+      "text": "修正模板可消除这类失配，但不能恢复前端丢失的分量。",
+      "x": 567,
+      "y": 886,
+      "width": 489,
+      "height": 19.84
+    },
+    {
+      "text": "示意约定：C 的行向量标准正交；相干成像式省略窗权与统一尺度；相位箭头和三维线框均非仿真结果。",
+      "x": 24,
+      "y": 926,
+      "width": 1032,
+      "height": 17.92
+    }
+  ]
+}
