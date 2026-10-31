@@ -7,8 +7,8 @@
   "summary": {
     "fail": 0,
     "warn": 0,
-    "comparisons": 5,
-    "exemptions": 1
+    "comparisons": 7,
+    "exemptions": 0
   },
   "tolerances": {
     "alignment_pt": 1.5,
@@ -19,88 +19,142 @@
     "backend": "native-svg / svglib PDF; rectangles measured with PyMuPDF",
     "figure": {
       "width_pt": 518.7401733398438,
-      "height_pt": 434.0
+      "height_pt": 456.0
     },
     "panels": [
       {
-        "id": "input",
+        "id": "input-block-0",
         "bbox_pt": [
-          14.0,
-          313.0,
-          84.0,
-          386.0
+          100.0,
+          370.0,
+          111.0,
+          411.0
         ]
       },
       {
-        "id": "blocks",
+        "id": "input-block-1",
         "bbox_pt": [
-          96.0,
-          313.0,
-          166.0,
-          386.0
+          117.0,
+          370.0,
+          128.0,
+          411.0
+        ]
+      },
+      {
+        "id": "input-block-2",
+        "bbox_pt": [
+          134.0,
+          370.0,
+          145.0,
+          411.0
         ]
       },
       {
         "id": "compress",
         "bbox_pt": [
-          178.0,
-          313.0,
-          304.0,
-          386.0
+          184.0,
+          368.0,
+          292.0,
+          419.0
         ]
       },
       {
-        "id": "coefficients",
+        "id": "overview-phase",
+        "bbox_pt": [
+          196.0,
+          376.0,
+          223.0,
+          397.0
+        ]
+      },
+      {
+        "id": "overview-projection",
+        "bbox_pt": [
+          253.0,
+          376.0,
+          280.0,
+          397.0
+        ]
+      },
+      {
+        "id": "overview-coefficient-0",
         "bbox_pt": [
           316.0,
-          313.0,
-          382.0,
-          386.0
+          376.0,
+          322.0,
+          403.0
+        ]
+      },
+      {
+        "id": "overview-coefficient-1",
+        "bbox_pt": [
+          327.0,
+          376.0,
+          333.0,
+          403.0
+        ]
+      },
+      {
+        "id": "overview-coefficient-2",
+        "bbox_pt": [
+          338.0,
+          376.0,
+          344.0,
+          403.0
         ]
       },
       {
         "id": "imaging",
         "bbox_pt": [
-          394.0,
-          313.0,
+          378.0,
+          368.0,
+          438.0,
+          419.0
+        ]
+      },
+      {
+        "id": "expanded-compressor",
+        "bbox_pt": [
+          105.0,
+          132.0,
           504.7402038574219,
-          386.0
+          264.0
         ]
       },
       {
         "id": "raw-phase",
         "bbox_pt": [
-          145.0,
-          185.0,
-          218.0,
-          219.0
-        ]
-      },
-      {
-        "id": "raw-projection",
-        "bbox_pt": [
-          270.0,
-          185.0,
-          374.0,
-          219.0
+          146.0,
+          196.0,
+          202.0,
+          226.0
         ]
       },
       {
         "id": "reference-phase",
         "bbox_pt": [
-          145.0,
-          140.0,
-          218.0,
-          174.0
+          146.0,
+          146.0,
+          202.0,
+          176.0
         ]
       },
       {
-        "id": "reference-projection",
+        "id": "exact-template",
         "bbox_pt": [
-          270.0,
-          140.0,
-          374.0,
-          174.0
+          341.0,
+          44.0,
+          504.7402038574219,
+          68.0
+        ]
+      },
+      {
+        "id": "approx-template",
+        "bbox_pt": [
+          341.0,
+          17.0,
+          504.7402038574219,
+          41.0
         ]
       }
     ],
@@ -108,25 +162,24 @@
       {
         "id": "row-1",
         "panels": [
-          "input",
-          "blocks",
-          "compress",
-          "coefficients",
-          "imaging"
+          "input-block-0",
+          "input-block-1",
+          "input-block-2"
         ]
       },
       {
         "id": "row-2",
         "panels": [
-          "raw-phase",
-          "raw-projection"
+          "overview-coefficient-0",
+          "overview-coefficient-1",
+          "overview-coefficient-2"
         ]
       },
       {
         "id": "row-3",
         "panels": [
-          "reference-phase",
-          "reference-projection"
+          "overview-phase",
+          "overview-projection"
         ]
       }
     ],
@@ -141,28 +194,14 @@
       {
         "id": "column-2",
         "panels": [
-          "raw-projection",
-          "reference-projection"
+          "exact-template",
+          "approx-template"
         ]
       }
     ],
     "boundary_groups": [],
-    "exemptions": [
-      {
-        "panels": [
-          "input",
-          "blocks",
-          "compress",
-          "coefficients",
-          "imaging"
-        ],
-        "checks": [
-          "panel-width"
-        ],
-        "reason": "Pipeline stages have distinct roles and label lengths; their heights and 12 pt gutters must still match."
-      }
-    ]
+    "exemptions": []
   },
   "findings": [],
-  "audited_artifact_sha256": "8b757545fb419919e526b3a5d135f17c21fa543ceddd6d5643fac30749fe2709"
+  "artifact_sha256": "0df33e281f3fdfc5d294f621dd53b990f5254f2f20c932e86c3758944ac582fc"
 }

@@ -3,7 +3,7 @@
   "verdict": "PASS WITH WARNINGS",
   "auditable": true,
   "width_mm": 183.0,
-  "text_count": 116,
+  "text_count": 117,
   "minimum_found_pt": 4.999999975713419,
   "maximum_found_pt": 7.999999961141471,
   "thresholds": {
@@ -28,5 +28,5 @@
       "message": "'c' is 8.00 pt (> 7 pt)"
     }
   ],
-  "audited_artifact_sha256": "f2f2bfa4e2261522dae42fab04382395ec55fd7047ec040a13d32556461ddee6"
+  "artifact_sha256": "c3b253aa8a6a46f6ce76d3e58dcf3ad6650d36db164650ac5bd08363b3e51265"
 }

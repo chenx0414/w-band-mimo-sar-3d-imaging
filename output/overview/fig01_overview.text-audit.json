@@ -3,9 +3,9 @@
   "auditable": true,
   "minimum_required_pt": 5.0,
   "minimum_found_pt": 5.0,
-  "text_run_count": 97,
+  "text_run_count": 92,
   "below_minimum_count": 0,
   "below_minimum": [],
   "warnings": [],
-  "audited_artifact_sha256": "8b757545fb419919e526b3a5d135f17c21fa543ceddd6d5643fac30749fe2709"
+  "artifact_sha256": "0df33e281f3fdfc5d294f621dd53b990f5254f2f20c932e86c3758944ac582fc"
 }
