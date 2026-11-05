@@ -2,14 +2,15 @@
 
 ## 当前研究
 
-- 科学内容集中在 `docs/paper.md`：系统模型、推导、实验和参考文献在同一篇稿件中维护。
-- 仿真入口为 `src/cascade_imaging.m`；公开数据成像入口为 `src/public_sar_3d.m`。参数与实验读数分别以脚本及其生成的 `output/` 文件为准。
+- 开展当前研究前读 `docs/presumming-prd.md`；公式、参数出处和已验证结果集中在 `docs/presumming-unfocused.md`。先推导预测，再做对应仿真。
+- 当前入口为 `src/presumming_unfocused.m`；结果在 `output/presumming-unfocused/`。同距离单元滑窗复数求和后，按块中心排列即非聚焦粗图；距离维与相位保留。细图接口另行推导。
+- `docs/paper.md`、`src/cascade_imaging.m` 和 `src/public_sar_3d.m` 属于既有独立研究，按需参考，不定义当前研究路线。
 - 编写 MATLAB 使用一个主脚本和局部函数；本轮工作按用户要求无需使用 matlab-patterns 技能。
 - 原始技术资料在 `references/`；它们是输入资料，论文中的参数选择应给出明确出处或建模理由。
 
 ## 执行与交付
 
-- 优先实际运行 MATLAB：`cd src && matlab -batch "cascade_imaging"`。本机安装位于外置卷 `/Volumes/wangsr/MATLAB_R2021b.app`。
+- 优先实际运行 MATLAB：`cd src && matlab -batch "presumming_unfocused"`。本机安装位于外置卷 `/Volumes/wangsr/MATLAB_R2021b.app`。
 - 运行记录前四行包含 `执行：MATLAB R<版本> · <平台> · src/<脚本>.m`。使用其他实现时记录实际执行环境。
 - 图和统计量由脚本生成。修改算法后重新运行对应实验，并核对图、指标与正文。
 - 大型数据、体数据缓存和归档放在 `/Volumes/wangsr/w-band-sar-study/`；仓库保留下载工具、数据来源、参数、摘要指标和论文图。
@@ -19,4 +20,4 @@
 
 - 长期分支为 `main`，工作直接提交到 `main`。确需并行改写同一文件时使用短期分支，合并后删除。
 - GitHub 任务仓库为 `chenx0414/w-band-mimo-sar-3d-imaging`。任务操作见 `docs/agents/issue-tracker.md`，标签见 `docs/agents/triage-labels.md`。
-- 2026-10-29 清理前的工作区和完整 Git 历史已归档到外置卷；恢复入口见 README。当前科学说明以核心稿为准。
+- 2026-11-05 此前偏差路线已归档，恢复入口见 `docs/research-archive.md`；2026-10-29 归档见 README。需要追溯时从归档读取，当前约定以 PRD 为准。

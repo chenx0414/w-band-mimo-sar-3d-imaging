@@ -111,6 +111,29 @@ def overview() -> None:
         check(False, f'overview artifacts: {exc}')
 
 
+def presumming() -> None:
+    """Check the independent new-direction records without implying scientific acceptance."""
+    runs = [
+        ('presumming_unfocused', 'presumming-unfocused', 'PRESUMMING_UNFOCUSED_COMPLETE',
+         ['predictions.csv', 'nine_profiles.csv', 'quality.csv', 'costs.csv',
+          'unfocused_and_bp.png', 'unfocused_and_bp.pdf']),
+    ]
+    for script, directory, completion, expected in runs:
+        folder = ROOT / 'output' / directory
+        try:
+            metrics = json.loads((folder / 'metrics.json').read_text())
+            digest = hashlib.sha256((ROOT / 'src' / (script + '.m')).read_bytes()).hexdigest()
+            log = (folder / 'run.log').read_text()
+            check(metrics.get('source_sha256') == digest, f'{directory} matches current MATLAB source SHA-256')
+            check('执行：MATLAB' in '\n'.join(log.splitlines()[:4])
+                  and f'src/{script}.m' in log and digest in log and completion in log
+                  and not re.search(r'错误使用|出错 |Error using|Error in ', log),
+                  f'{directory} records completed MATLAB computation')
+            check(all((folder / name).is_file() for name in expected), f'{directory} required outputs exist')
+        except (OSError, ValueError) as exc:
+            check(False, f'{directory} artifacts: {exc}')
+
+
 def main() -> int:
     required = ['docs/paper.md', 'docs/public-data-source.md', 'src/cascade_imaging.m', 'src/public_sar_3d.m', 'tools/fetch_public_sar.py', 'tools/draw_overview.py']
     for relative in required:
@@ -131,6 +154,7 @@ def main() -> int:
     for script, directory in [('src/cascade_imaging.m', 'output/cascade'), ('src/public_sar_3d.m', 'output/public-data')]:
         artifacts(script, directory)
     overview()
+    presumming()
     print(f'\n{len(failures)} failure(s). Scientific conclusions and figure quality require separate review.')
     return int(bool(failures))
 

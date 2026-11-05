@@ -1,0 +1,7 @@
+Unfocused SAR: nine sliding range profiles, 12 m / 4 m / 1 m
+执行：MATLAB R2021b · MACI64 · src/presumming_unfocused.m
+Started: 20261105T150005
+PREDICTIONS_WRITTEN: center 0.893249807, nominal resolution 2.000909 m, dense -3 dB width 1.873919 m
+VERIFIED: coarse image 9 x 121 complex samples; center 0.893249764; order error 1.18e-15
+SOURCE_SHA256 867591516b4354966182f21844cb7fc1fe6f4dad489b6562de7da4f4ffd84b6b
+PRESUMMING_UNFOCUSED_COMPLETE in 50.524 s
