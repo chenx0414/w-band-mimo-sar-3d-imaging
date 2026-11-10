@@ -1,0 +1,48 @@
+执行：MATLAB R2021b · MACI64 · src/public_coarse3d.m
+3DRIED measured 3D supplement: indoor mechanical scan, NOT airborne nadir
+Started: 20261109T125138
+SOURCE_SHA256 2df6f3ac97524437a5ab0176385e3aba9871e7eb2b77c5d1b770fad7be9d3de9
+RAW: 407 x 196 x 256 complex samples, last 4 scan rows excluded; 8.69 s load
+PREDICTIONS_WRITTEN: 4 cm window, phase 1.350610 rad, 36 output sections
+synthetic local cube 0.2%, 0.0 s
+synthetic local cube 16.2%, 0.4 s
+synthetic local cube 32.3%, 0.8 s
+synthetic local cube 48.3%, 1.2 s
+synthetic local cube 64.3%, 1.6 s
+synthetic local cube 80.4%, 2.0 s
+synthetic local cube 96.4%, 2.4 s
+synthetic frequency check 0.2%, 0.0 s
+synthetic frequency check 16.2%, 0.3 s
+synthetic frequency check 32.3%, 0.6 s
+synthetic frequency check 48.3%, 1.0 s
+synthetic frequency check 64.3%, 1.5 s
+synthetic frequency check 80.4%, 2.0 s
+synthetic frequency check 96.4%, 2.3 s
+SYNTHETIC VERIFIED: coarse and BP at true [0.020 0.000 0.600] m; interpolation error 0.0004107
+COARSE COMPLETE: 31 x 36 x 21, 1.20 s including frontend
+measured Full BP 0.2%, 0.1 s
+measured Full BP 16.2%, 7.5 s
+measured Full BP 32.3%, 14.8 s
+measured Full BP 48.3%, 22.7 s
+measured Full BP 64.3%, 30.0 s
+measured Full BP 80.4%, 38.0 s
+measured Full BP 96.4%, 45.4 s
+dense reference cuts 0.2%, 0.0 s
+dense reference cuts 16.2%, 0.9 s
+dense reference cuts 32.3%, 1.7 s
+dense reference cuts 48.3%, 2.4 s
+dense reference cuts 64.3%, 3.0 s
+dense reference cuts 80.4%, 3.7 s
+dense reference cuts 96.4%, 4.4 s
+dense x-y reference plane 0.2%, 0.1 s
+dense x-y reference plane 16.2%, 8.3 s
+dense x-y reference plane 32.3%, 17.0 s
+dense x-y reference plane 48.3%, 26.5 s
+dense x-y reference plane 64.3%, 34.3 s
+dense x-y reference plane 80.4%, 43.8 s
+dense x-y reference plane 96.4%, 51.8 s
+DENSE PLANE: z=0.620 m selected by BP energy; BP 151 x 176, coarse 151 x 36, 54.84 s
+[警告: 向量化内容可能需要很长时间才能创建，或者可能包含意外结果。将 'ContentType' 设置为
+'image' 以提高性能。<a href="matlab:warning('off',
+'MATLAB:print:ContentTypeImageSuggested')">点击此处</a>以不再显示此消息。] 
+PUBLIC_COARSE3D_COMPLETE in 193.318 s; payload 0.183673, BP 47.20 s, coarse 1.20 s

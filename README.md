@@ -1,10 +1,14 @@
 # 滑窗非聚焦成像研究
 
-当前从理想单站模型出发，研究同距离单元的滑窗复数求和，以及非聚焦粗图到细图的关系。
+当前研究同距离单元的滑窗复数求和，先完成三维粗图推导、MATLAB 仿真和公开数据成像对照；细图暂缓。
 
 **当前研究入口：[直接预求和 PRD](docs/presumming-prd.md) → [12 m／4 m／1 m 滑动直接求和的非聚焦粗图](docs/presumming-unfocused.md)。** 同一距离单元的复数回波滑动求和，得到的 9 条距离像按块中心排列，即为沿航迹—距离非聚焦粗图；不再对这 9 个输出做 BP。书中名义方位分辨率约 2 m，输出采样间隔为 1 m，两者分开报告；与同一段 12 m 原始数据 Full BP 聚焦图对照。
 
-此前偏差路线的推导、脚本、图表和复数缓存已移入[外置归档](docs/research-archive.md)。当前已验证粗图；后续从保留下来的复数信息重新推导细图，不把 Full BP 参考当作粗图恢复结果。未启动新论文写作。
+三维扩展见[公式与仿真记录](docs/presumming-3d.md)：各收发通道分别滑窗求和，在每个窗口中心做横向—高度截面成像，再排列九个截面。Full BP 是同一批原始数据的独立对照。
+
+公开数据分开验证两个方面：[3DRIED 室内机械扫描](docs/public-coarse3d.md)用于真实三维粗图与 Full BP 对照；[SHARAD 轨道下视原始回波](docs/public-nadir-sharad.md)用于真实近下视的沿轨—距离二维对照。它们各用自身波长、距离和孔径，不能合并宣称已经验证机载下视 MIMO 三维。该类数据的获取缺口见[公开数据核查](docs/nadir-data-search.md)。
+
+此前偏差路线的推导、脚本、图表和复数缓存已移入[外置归档](docs/research-archive.md)。粗图验证完成后，再与用户一起讨论细图；未启动新论文写作。
 
 既有研究保留在[核心论文草稿](docs/paper.md)，其仿真入口和结果不代表新方向已实现。
 
@@ -12,7 +16,10 @@
 |---|---|
 | [docs/presumming-prd.md](docs/presumming-prd.md) | 当前研究约定与下一步顺序 |
 | [docs/presumming-unfocused.md](docs/presumming-unfocused.md) | 当前基线的公式、来源和验证结果 |
-| [src/presumming_unfocused.m](src/presumming_unfocused.m) | 当前唯一实验入口；图和指标在 `output/presumming-unfocused/` |
+| [src/presumming_unfocused.m](src/presumming_unfocused.m) | 已确认的单通道二维基线；图和指标在 `output/presumming-unfocused/` |
+| [src/presumming_coarse3d.m](src/presumming_coarse3d.m) | 完整 24 发／24 收三维粗图与同网格 Full BP；含数据量与计算量 |
+| [src/public_coarse3d.m](src/public_coarse3d.m) | 3DRIED 实测三维：按书中条件设窗，与同输入 Full BP 对比 |
+| [src/public_nadir_sharad.m](src/public_nadir_sharad.m) | SHARAD 实测近下视二维：同距离单元滑窗复数平均与球面 BP |
 | [docs/paper.md](docs/paper.md) | 既有研究核心稿，作为独立历史材料保留 |
 | [src/cascade_imaging.m](src/cascade_imaging.m) | MATLAB 仿真：设计规则、共享数据基线、模型误差、扩展场景与三维重建 |
 | [src/public_sar_3d.m](src/public_sar_3d.m) | 公开相干数据的实际压缩与三维成像 |
@@ -23,14 +30,26 @@
 
 ## 运行
 
-当前滑动直接求和非聚焦粗图实验：
+当前三维粗图实验（理想同步阵列、12／4／1 m）：
 
 ```sh
 cd src
-matlab -batch "presumming_unfocused"
+matlab -batch "presumming_coarse3d"
 ```
 
-图和指标在 `output/presumming-unfocused/`，完整复数结果在 `/Volumes/wangsr/w-band-sar-study/simulation/presumming-unfocused/`。
+图和指标在 `output/presumming-coarse3d/`，完整复数结果在外置 `simulation/presumming-coarse3d/`。单通道基线仍可运行 `presumming_unfocused`，其已有结果保留。
+
+当前公开数据实验，先在仓库根目录下载／核验原始数据，再进入 `src` 运行：
+
+```sh
+python3 tools/fetch_public_sar.py
+python3 tools/fetch_public_nadir.py
+cd src
+matlab -batch "public_coarse3d"
+matlab -batch "public_nadir_sharad"
+```
+
+结果分别在 `output/public-coarse3d/`、`output/public-nadir-sharad/`；复数缓存位于外置卷 `results/` 下的同名目录。SHARAD 的固定样本清单与校验值保存在 [tools/sharad-sample.json](tools/sharad-sample.json)。
 
 以下为既有实验入口。
 

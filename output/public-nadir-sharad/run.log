@@ -1,0 +1,10 @@
+SHARAD real near-nadir: unfocused and full BP
+执行：MATLAB R2021b · MACI64 · src/public_nadir_sharad.m
+Single-channel 2D; received EDR already contains four-pulse onboard sums.
+SOURCE_SHA256 e0668d61b7b9c9b96f6a9174b08f42a3a4a13a56bf29c65b6b30aff4f3f40973
+Measured-chirp delay test: phase error 3.62e-07 rad, amplitude error 1.73e-05.
+Input 297 records; aperture 5758.5 m; L 1915.4 m; step 478.9 m; 9 rows.
+Range ROI 307143.2 to 308941.9 m; range sample 2.811 m; median solar zenith 92.42 deg.
+Prediction: carrier scales coarse 1197.2 m, BP 398.2 m; max phase carrier 1.1431, highest/full ROI 1.4335 rad.
+Completed: phase test 3.62e-07 rad; coarse 0.032s; full BP 2.57s; payload fraction 0.030303.
+PUBLIC_NADIR_SHARAD_COMPLETE

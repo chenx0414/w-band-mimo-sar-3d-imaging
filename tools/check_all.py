@@ -117,6 +117,17 @@ def presumming() -> None:
         ('presumming_unfocused', 'presumming-unfocused', 'PRESUMMING_UNFOCUSED_COMPLETE',
          ['predictions.csv', 'nine_profiles.csv', 'quality.csv', 'costs.csv',
           'unfocused_and_bp.png', 'unfocused_and_bp.pdf']),
+        ('presumming_coarse3d', 'presumming-coarse3d', 'PRESUMMING_COARSE3D_COMPLETE',
+         ['predictions.csv', 'quality.csv', 'costs.csv', 'projections.png', 'projections.pdf',
+          'volume.png', 'volume.pdf', 'point_cuts.png', 'point_cuts.pdf', 'pair_cuts.png', 'pair_cuts.pdf']),
+        ('public_coarse3d', 'public-coarse3d', 'PUBLIC_COARSE3D_COMPLETE',
+         ['predictions.csv', 'quality.csv', 'costs.csv', 'y_profile.csv',
+          'measured_projections.png', 'measured_projections.pdf',
+          'measured_volumes.png', 'measured_volumes.pdf', 'measured_cuts.png', 'measured_cuts.pdf',
+          'measured_dense_plane.png', 'measured_dense_plane.pdf', 'measured_costs.png', 'measured_costs.pdf']),
+        ('public_nadir_sharad', 'public-nadir-sharad', 'PUBLIC_NADIR_SHARAD_COMPLETE',
+         ['quality.csv', 'costs.csv', 'comparison.png', 'comparison.pdf',
+          'diagnostics.png', 'diagnostics.pdf']),
     ]
     for script, directory, completion, expected in runs:
         folder = ROOT / 'output' / directory
