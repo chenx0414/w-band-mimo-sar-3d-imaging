@@ -103,13 +103,13 @@ s(u_l,r)=\frac1{N_f}\sum_qd_{lq}e^{i4\pi\nu_qr/c},
 
 完整读数：[九条距离像在 r=0 的复数值](../output/presumming-unfocused/nine_profiles.csv)、[质量核查](../output/presumming-unfocused/quality.csv)、[计数与单次耗时](../output/presumming-unfocused/costs.csv)、[运行日志](../output/presumming-unfocused/run.log)。本次脚本执行 50.524 s，包含图像导出和存储，不含 MATLAB 启动；单次耗时不用于宣称加速。
 
-源文件 SHA-256：`867591516b4354966182f21844cb7fc1fe6f4dad489b6562de7da4f4ffd84b6b`。复数粗图 I、原始距离像 S、原始回波 d 和独立 Full BP 参考 B 保存于[外置复数结果](</Volumes/wangsr/w-band-sar-study/simulation/presumming-unfocused/complex_results.mat>)。
+源文件 SHA-256：`867591516b4354966182f21844cb7fc1fe6f4dad489b6562de7da4f4ffd84b6b`。复数粗图 I、原始距离像 S、原始回波 d 和独立 Full BP 参考 B 保存于[外置复数结果](</Volumes/wangsr/Archive/w-band-sar-study/simulation/presumming-unfocused/complex_results.mat>)。
 
 ## 3. 文献核对与适用范围
 
 参数出处：[系统设计](../references/radar-system-design.md)发射通道说明给出 `fc=93.6 GHz`，§9.1.1 给出 `B=160 MHz`，§9.1.2 表格给出 `H=5000 m`，§13.5 给出 `PRF=66 kHz`。速度取[链路预算](../references/radar-link-budget.md)中的约 `41.6667 m/s`，即 150 km/h。24 个发射单元和本轮 24 时隙 TDM 采样约定给出 `Δu=v×24/PRF=1/66 m`；本轮仅用这一间距建立单站采样序列，没有验证完整 MIMO 几何。系统设计正文的“3.2 cm”与频率及表格矛盾，波长采用 `c/fc≈3.203 mm`。
 
-非聚焦条件依据用户提供的[书页正文截图](../references/unfocused-book-excerpt.png)：单程距离差 λ/8、双程相位差 π/2、`L_e=√(Rλ)` 和 `ρ_a=√(Rλ)/2`。截图与外置[小节转写](</Volumes/wangsr/w-band-sar-study/references/recovered-book-excerpts/雷达成像技术_1.2.2_归档转写.md>)一致；书籍版本、原页码及完整图示标注尚未核验。本文采用的全跨度由第 1 节明确几何独立推导。
+非聚焦条件依据用户提供的[书页正文截图](../references/unfocused-book-excerpt.png)：单程距离差 λ/8、双程相位差 π/2、`L_e=√(Rλ)` 和 `ρ_a=√(Rλ)/2`。截图与外置[小节转写](</Volumes/wangsr/Archive/w-band-sar-study/references/recovered-book-excerpts/雷达成像技术_1.2.2_归档转写.md>)一致；书籍版本、原页码及完整图示标注尚未核验。本文采用的全跨度由第 1 节明确几何独立推导。
 
 用户提供的 [NASA 收录报告 *Linear Approximation SAR Azimuth Processing Study*](https://ntrs.nasa.gov/api/citations/19790023272/downloads/19790023272.pdf)，正文第 3 页将中心分段表述为有限窗口积分；第 5 页说明输入是距离压缩后的复数 I/Q 回波，零斜视中心分段无需频移，并按距离单元进行滑窗积分。这支持本轮的同距离单元复数求和解释。
 

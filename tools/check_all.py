@@ -128,6 +128,14 @@ def presumming() -> None:
         ('public_nadir_sharad', 'public-nadir-sharad', 'PUBLIC_NADIR_SHARAD_COMPLETE',
          ['quality.csv', 'costs.csv', 'comparison.png', 'comparison.pdf',
           'diagnostics.png', 'diagnostics.pdf']),
+        ('presumming_fine_audit', 'presumming-fine-audit', 'FINE_AUDIT_COMPLETE',
+         ['predictions.csv', 'operator_checks.csv', 'pair_noise.csv',
+          'ambiguity.png', 'ambiguity.pdf', 'volume_projections.png', 'volume_projections.pdf',
+          'pair_cut.png', 'pair_cut.pdf', 'pair_noise.png', 'pair_noise.pdf']),
+        ('public_fine_audit', 'public-fine-audit', 'PUBLIC_FINE_AUDIT_COMPLETE',
+         ['predictions.csv', 'operator_checks.csv', 'profiles.csv',
+          'comparison.png', 'comparison.pdf', 'coarse.csv', 'predictions.json',
+          'synthetic_checks.png', 'synthetic_checks.pdf']),
     ]
     for script, directory, completion, expected in runs:
         folder = ROOT / 'output' / directory
@@ -141,7 +149,23 @@ def presumming() -> None:
                   and not re.search(r'错误使用|出错 |Error using|Error in ', log),
                   f'{directory} records completed MATLAB computation')
             check(all((folder / name).is_file() for name in expected), f'{directory} required outputs exist')
-        except (OSError, ValueError) as exc:
+            if script.endswith('_fine_audit'):
+                hashes = {item['name']: item['sha256'] for item in metrics['artifacts']}
+                actual = {p.name for p in folder.iterdir() if p.suffix in {'.csv', '.png', '.pdf'} or p.name == 'predictions.json'}
+                check(set(expected) == set(hashes) == actual and all(
+                    hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest
+                    for name, digest in hashes.items()),
+                    f'{directory} all tables and figures match the completed run')
+                check(log.rstrip().splitlines()[-1].startswith(completion),
+                      f'{directory} completion is the final log entry')
+                if script == 'public_fine_audit':
+                    marker = json.loads((folder / 'COMPLETE.json').read_text())
+                    check(marker.get('complete') is True and marker.get('source_sha256') == digest
+                          and marker.get('metrics_sha256') == hashlib.sha256(
+                              (folder / 'metrics.json').read_bytes()).hexdigest()
+                          and not (folder / 'failure.json').exists(),
+                          f'{directory} completion matches the current metrics')
+        except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
             check(False, f'{directory} artifacts: {exc}')
 
 

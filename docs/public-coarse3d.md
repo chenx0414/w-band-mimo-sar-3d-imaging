@@ -109,4 +109,4 @@ e^{-i4\pi f_qR(a,b;x,y,z)/c}.
 
 运行读数：[metrics.json](../output/public-coarse3d/metrics.json)、[quality.csv](../output/public-coarse3d/quality.csv)、[run.log](../output/public-coarse3d/run.log)。当前源码 SHA-256 为 `2df6f3ac97524437a5ab0176385e3aba9871e7eb2b77c5d1b770fad7be9d3de9`。
 
-完整复数原始子集、块和、两幅体及密集截面保存于[外置结果](</Volumes/wangsr/w-band-sar-study/results/public-coarse3d/complex_results.mat>)。MATLAB 完成标记之后在独立控制台日志出现本机既有 `exit / Settings` 退出提示；脚本计算、断言、图表和缓存均已完成，未把该退出提示解释为数值误差。
+完整复数原始子集、块和、两幅体及密集截面保存于[外置结果](</Volumes/wangsr/Archive/w-band-sar-study/results/public-coarse3d/complex_results.mat>)。MATLAB 完成标记之后在独立控制台日志出现本机既有 `exit / Settings` 退出提示；脚本计算、断言、图表和缓存均已完成，未把该退出提示解释为数值误差。

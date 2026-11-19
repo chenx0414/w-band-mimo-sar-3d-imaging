@@ -2,9 +2,9 @@
 
 日期：2026-11-05。按用户要求，先完整归档，再将此前偏差路线移出当前工作区。当前研究入口为[PRD](presumming-prd.md)和[非聚焦基线](presumming-unfocused.md)。
 
-归档目录：`/Volumes/wangsr/w-band-sar-study/archive/presumming-routes-20261105-151904`。
+归档目录：`/Volumes/wangsr/Archive/w-band-sar-study/archive/presumming-routes-20261105-151904`。
 
-[归档说明与恢复方法](</Volumes/wangsr/w-band-sar-study/archive/presumming-routes-20261105-151904/README.md>) · [全部文件校验清单](</Volumes/wangsr/w-band-sar-study/archive/presumming-routes-20261105-151904/manifest.json>) · [实际移出清单](</Volumes/wangsr/w-band-sar-study/archive/presumming-routes-20261105-151904/removed-files.json>)。
+[归档说明与恢复方法](</Volumes/wangsr/Archive/w-band-sar-study/archive/presumming-routes-20261105-151904/README.md>) · [全部文件校验清单](</Volumes/wangsr/Archive/w-band-sar-study/archive/presumming-routes-20261105-151904/manifest.json>) · [实际移出清单](</Volumes/wangsr/Archive/w-band-sar-study/archive/presumming-routes-20261105-151904/removed-files.json>)。
 
 ## 已移出的旧路线
 

@@ -1,0 +1,166 @@
+{
+  "source_sha256": "99e51d6c8a0d5afb3eb69cb1b85f272c102ee60cbe78d5d5cf447a5cdb4f93eb",
+  "matlab_release": "2021b",
+  "platform": "MACI64",
+  "settings": {
+    "x_m": 0.06,
+    "z_m": 0.62,
+    "alpha_relative": 0.01,
+    "fine_step_m": 0.002,
+    "point_y_m": [
+      -0.08,
+      0.04
+    ],
+    "complex_tolerance": 5E-6,
+    "phase_tolerance_rad": 5E-5
+  },
+  "inputs": {
+    "cache_file": "/Volumes/wangsr/Archive/w-band-sar-study/results/public-coarse3d/complex_results.mat",
+    "cache_sha256": "42267c739bd5d45cf64e716287e1df497eb404ad90cfa5009fcb18d82aa52fe8",
+    "baseline_source_sha256": "2df6f3ac97524437a5ab0176385e3aba9871e7eb2b77c5d1b770fad7be9d3de9",
+    "original_raw_file": "/Volumes/wangsr/w-band-sar-study/datasets/3dried/multiple_targets_6/output_rawdata.mat",
+    "original_raw_sha256_from_baseline": "53ddd14c11ab7303a64f00d95c0eff02eccc22129bf68f296dd9a557423ae138",
+    "frequency_assumption": "First RF sample = metadata startFreq; ADC startTime is absent. Positive measured phase exp(+i 4*pi*f*R/c), as previously verified against 3DRIED author coordinates.",
+    "slice_selection": "Fixed x=0.060; z=0.620 inherited from previous BP-energy-selected reference plane."
+  },
+  "prediction": {
+    "window_span_m": 0.04,
+    "window_points": 21,
+    "window_step_m": 0.01,
+    "observations": 36,
+    "unknown_coefficients": 176,
+    "rank_upper_bound": 36,
+    "center_phase_highest_frequency_rad": 1.0893538778890011,
+    "nominal_coarse_scale_m": 0.029484831980797318,
+    "nominal_full_bp_scale_m": 0.0030240853313638276,
+    "model": "Unit point coefficients restricted to x=0.060 m and z=0.620 m; extended off-line scatter is model mismatch."
+  },
+  "validation": [
+    {
+      "true_y_m": -0.08,
+      "estimated_peak_y_m": -0.080000000000000016,
+      "complex_relative_error": 1.3009562988398722E-9,
+      "maximum_phase_error_rad": 3.9431663669712764E-9,
+      "peak_position_error_m": 1.3877787807814457E-17,
+      "amplitude_or_phase_fit_used": false
+    },
+    {
+      "true_y_m": 0.04,
+      "estimated_peak_y_m": 0.03999999999999998,
+      "complex_relative_error": 1.2910634938249137E-9,
+      "maximum_phase_error_rad": 8.7811339996818455E-9,
+      "peak_position_error_m": 2.0816681711721685E-17,
+      "amplitude_or_phase_fit_used": false
+    }
+  ],
+  "inverse": {
+    "alpha_relative": 0.01,
+    "lambda_absolute": 0.59671455135001661,
+    "rank": 36,
+    "singular_values": [
+      7.7247301011104366,
+      7.5988278509130742,
+      7.39410872858832,
+      7.1138828389195377,
+      6.7653362216515722,
+      6.3525747857296455,
+      5.8824809921807457,
+      5.365190589214663,
+      4.8153129156333891,
+      4.2499019110961962,
+      3.6742715982234873,
+      3.0928076377495861,
+      2.5193157360909679,
+      1.9806568259937611,
+      1.7777571651897792,
+      1.7694088895201034,
+      1.6831899537092634,
+      1.6735861873172977,
+      1.5786484711903086,
+      1.5258936387764446,
+      1.4620963409072745,
+      1.3895570935327493,
+      1.3647887304881723,
+      1.1964895731469081,
+      1.1610973808891676,
+      1.0789177603987186,
+      1.0076635658226014,
+      0.93425549254940055,
+      0.80736380658630813,
+      0.76504815545748539,
+      0.7161244326344528,
+      0.67834175013490539,
+      0.55686815100851661,
+      0.49725063036257183,
+      0.46341433948915367,
+      0.44848629235386861
+    ],
+    "condition_row_space": 17.224004908973676
+  },
+  "quality": {
+    "measured_forward_relative_residual": 0.079866509143649,
+    "coarse_peak_amplitude": 29.654996857508493,
+    "fine_peak_amplitude": 3.3684828345219908,
+    "bp_peak_amplitude": 7.405851975593829,
+    "shared_display_amplitude": 29.654996857508493,
+    "fine_vs_bp_complex_relative_difference": 0.71309921537672283,
+    "interpretation": "No scene truth; differences and the model residual are diagnostics, not resolution or accuracy."
+  },
+  "costs": {
+    "input_hash_s": 1.238338834,
+    "coarse_load_s": 0.233777208,
+    "operator_s": 1.744249584,
+    "inverse_s": 0.266909375,
+    "synthetic_diagnostics_s": 2.168422459,
+    "reference_raw_load_s": 0.438560583,
+    "reference_bp_s": 2.539919833,
+    "backend_complex_inputs": 36,
+    "backend_coefficients": 176,
+    "operator_complex_entries": 6336,
+    "original_frequency_payload": 2.0421632E+7,
+    "window_frequency_payload": 3.750912E+6,
+    "window_payload_ratio": 0.18367346938775511
+  },
+  "result_file": "/Volumes/wangsr/Archive/w-band-sar-study/results/public-fine-audit/results.mat",
+  "result_sha256": "3d94e4046f247ca93bd09a638a327153215825fa0992168db89c759243873b59",
+  "artifacts": [
+    {
+      "name": "predictions.json",
+      "sha256": "2c60b068525f7b2d1b2eceb086d7473183f3185fc9a889fe696177fab17c0a0f"
+    },
+    {
+      "name": "predictions.csv",
+      "sha256": "4d4230467d6a7f11467b539071845918de262422be2f2e026e4c729177dc9ab8"
+    },
+    {
+      "name": "operator_checks.csv",
+      "sha256": "72a8a1ea3fb7a64fa4b46518d6dd46f46032f2d141d6e28c25511ccbb03643c6"
+    },
+    {
+      "name": "coarse.csv",
+      "sha256": "5855a462a017c79bd0f443602a77b873a8bb8e20da5e17a480b772233792f8cf"
+    },
+    {
+      "name": "profiles.csv",
+      "sha256": "58ce24c8fac557f409cbdf75ed54e168b9853b8ae44f7a372606d9696001e74d"
+    },
+    {
+      "name": "comparison.png",
+      "sha256": "32f1874e81a27cbb77d43346045b29978a7d0db16386aba54b52c18be4d5adce"
+    },
+    {
+      "name": "comparison.pdf",
+      "sha256": "61bfa826e38313b11eb04fc43b537ee763cfcda648cb321d86d6501874f7a683"
+    },
+    {
+      "name": "synthetic_checks.png",
+      "sha256": "f4a11f274bffc0e0ca68287935f0d2317cbf352d5feedc05e91da3e856d1c0b5"
+    },
+    {
+      "name": "synthetic_checks.pdf",
+      "sha256": "5ff13c23e31667c1a3c1150c391329ba3c7515579a6dfe26ee698323cffa0e3e"
+    }
+  ],
+  "total_seconds": 41.99756525,
+  "complete": true
+}

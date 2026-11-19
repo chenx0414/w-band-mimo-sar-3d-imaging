@@ -1,0 +1,7 @@
+Audited coarse-only refinement: fixed 12 m / 4 m / 1 m baseline
+执行：MATLAB R2021b · MACI64 · src/presumming_fine_audit.m
+Started: 20261119T143204
+SOURCE_SHA256 3f16d7cc989bd4bdba55fc0648d06b525caa5ae83cb1e14d30c99c164e43689e
+PREDICTIONS_WRITTEN: rank 9 of 161; null residual 1.3e-16; centre 0.893250
+OPERATOR VERIFIED: exact 9.92e-05, in-cell 9.8e-05, off-cell 1.61
+FINE_AUDIT_COMPLETE in 185.158 s
