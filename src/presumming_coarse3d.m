@@ -1,7 +1,9 @@
 %% Three-dimensional coarse imaging: raw sliding sums, cross-track sections, stack
 clear; close all; clc; total=tic;
 root=fileparts(fileparts(mfilename('fullpath')));out=fullfile(root,'output','presumming-coarse3d');
-big='/Volumes/wangsr/w-band-sar-study/simulation/presumming-coarse3d';
+storage='/Volumes/wangsr/Archive/w-band-sar-study';
+assert(isfolder(storage),'Connect the research disk at %s.',storage);
+big=fullfile(storage,'simulation','presumming-coarse3d');
 if ~exist(out,'dir'),mkdir(out);end
 if ~exist(big,'dir'),mkdir(big);end
 logfile=fullfile(out,'run.log');if exist(logfile,'file'),delete(logfile);end

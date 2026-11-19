@@ -1,9 +1,0 @@
-执行：MATLAB R2021b · MACI64 · src/public_fine_audit.m
-3DRIED indoor measured line audit; not airborne nadir or a 1 m resolution test
-Started: 20261119T143651
-SOURCE_SHA256 99e51d6c8a0d5afb3eb69cb1b85f272c102ee60cbe78d5d5cf447a5cdb4f93eb
-PREDICTIONS_WRITTEN: 36 observations, 176 coefficients, 1.089354 rad centre curvature
-BACKEND_DONE: operator rank 36, measured relative complex residual 0.079867
-POINT y=-0.080: complex error 1.3e-09, phase 3.94e-09 rad, recovered y=-0.080
-POINT y=+0.040: complex error 1.29e-09, phase 8.78e-09 rad, recovered y=+0.040
-PUBLIC_FINE_AUDIT_COMPLETE in 41.998 s; source 99e51d6c8a0d5afb3eb69cb1b85f272c102ee60cbe78d5d5cf447a5cdb4f93eb

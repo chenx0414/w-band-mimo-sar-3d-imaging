@@ -1,2 +1,0 @@
-window_span_m,window_points,window_step_m,observations,unknown_coefficients,rank_upper_bound,center_phase_highest_frequency_rad,nominal_coarse_scale_m,nominal_full_bp_scale_m,model
-0.04,21,0.01,36,176,36,1.089353877889,0.0294848319807973,0.00302408533136383,Unit point coefficients restricted to x=0.060 m and z=0.620 m; extended off-line scatter is model mismatch.

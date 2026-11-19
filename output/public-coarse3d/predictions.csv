@@ -1,2 +1,0 @@
-window_length_m,step_m,windows,max_window_at_Rmin_m,center_edge_phase_highest_f_rad,book_nominal_scale_at_Rmin_m,range_resolution_no_taper_m,mean_range_coarse_y_scale_m,mean_range_full_y_scale_m,payload_fraction
-0.04,0.01,36,0.0431389015987854,1.35061009357775,0.0215644373813553,0.0416482082497531,0.0285337083685135,0.00292653419164241,0.183673469387755

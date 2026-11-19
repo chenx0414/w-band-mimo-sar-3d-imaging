@@ -2,8 +2,8 @@
 clear; close all; clc; total=tic;
 root=fileparts(fileparts(mfilename('fullpath')));
 out=fullfile(root,'output','presumming-fine-audit');
-storage='/Volumes/wangsr/w-band-sar-study';
-if ~exist(storage,'dir'),storage='/Volumes/wangsr/Archive/w-band-sar-study';end
+storage='/Volumes/wangsr/Archive/w-band-sar-study';
+assert(isfolder(storage),'Connect the research disk at %s.',storage);
 big=fullfile(storage,'simulation/presumming-fine-audit');
 if ~exist(out,'dir'),mkdir(out);end
 if ~exist(big,'dir'),mkdir(big);end
