@@ -1,0 +1,4 @@
+read_verilog -sv rtl/iq_presum.sv
+synth_xilinx -family xcu -top iq_presum -noiopad
+check -assert
+tee -o output/iq-presum/cells.json stat -json
