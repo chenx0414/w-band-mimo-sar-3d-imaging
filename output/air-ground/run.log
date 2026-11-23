@@ -1,0 +1,20 @@
+Airborne preview and ground imaging from integer sums
+执行：MATLAB R2021b · MACI64 · src/air_ground_demo.m
+SOURCE_SHA256 f3d5f128e3b5b76535d43ebaabd8c74ba50d4defd17324f14c47e919e440f9f4
+External products: /Volumes/wangsr/Archive/w-band-sar-study/simulation/air-ground/tpc77f1419_2d93_428f_b90b_3402d6e25e97
+            method             center_gain    center_3db_width_m    single_strong_peaks    two_peaks    left_m    right_m    valley_db    clear_pair
+    _______________________    ___________    __________________    ___________________    _________    ______    _______    _________    __________
+
+    {'Preview'            }      0.89325            1.7938                   1               false        NaN       NaN           NaN       false   
+    {'DPSS preview'       }      0.96472            2.8911                   1               false        NaN       NaN           NaN       false   
+    {'Ground 4 m sums'    }            1            0.9239                   1               true       -0.35      0.35       0.50968       false   
+    {'Ground 0.5 m blocks'}            1           0.63059                   1               true        -0.5       0.5        1.0518       false   
+    {'Full BP'            }      0.99997           0.58924                   1               true       -0.55      0.55          2.43       false   
+
+     archive     records    raw_iq_bytes    archive_bytes    segment_reduction    continuous_reduction    ground_host_s
+    _________    _______    ____________    _____________    _________________    ____________________    _____________
+
+    {'wide' }       9        6.0293e+07      1.3703e+06           44.001                    33               0.81007   
+    {'short'}      25        6.0293e+07      3.8034e+06           15.853                  16.5                1.3989   
+
+AIR_GROUND_COMPLETE

@@ -2,28 +2,44 @@
 
 三个方向是**飞行方向（SAR 方位）**、**横跨航迹（MIMO 阵列方向）**和**高度方向**。
 
-**原始回波 → 非聚焦粗图 → 从粗图重建细图**
+机上按通道、频点累加复数回波，每飞 1 m 用最近 4 m 的累加结果形成一张预览截面。存档可选 4 m 重叠窗和或约 0.5 m 的独立短块和。地面程序从存档直接重建三维细图。
 
-| 阶段 | 怎么做 | 做到哪了 |
-|---|---|---|
-| 粗图 | 飞 12 m，用 4 m 窗、1 m 步长滑动求和。将 9 个横向—高度截面排成三维图。 | 公式和 MATLAB 验证已完成，已有 Full BP 基线。当前做 SOTA 对比。 |
-| 细图 | 从保留相位的粗图进一步重建，目标是约 1 m 方位分辨率。 | 已有候选仿真。最终方法待定。 |
+| 环节 | 当前实现 |
+|---|---|
+| 机上求和 | MATLAB 定点重放与单通道 SystemVerilog 求和核，支持连续输入、反压和尾块 |
+| 逐窗预览 | 距离 FFT、跨航迹阵列成像、九张复数截面，可在重放过程中逐张显示 |
+| 地面细图 | 读取独立通道窗和文件，按窗口内相位和窗口间相关性聚焦，目标个数未知 |
+| 质量对照 | 同场景原始 Full BP、相同支持长度的 DPSS 加权粗图，以及从九张粗图逐列反演的旧基线 |
 
-每一阶段按 **公式推导 → MATLAB 仿真验证 → SOTA 方法对比** 推进。
-
-[研究约定与公式](docs/presumming-prd.md) · [粗图与 Full BP](output/presumming-coarse3d/projections.png) · [细图的 1 m 点对实验](output/presumming-fine-audit/pair_cut.png)
+[机地原型、格式与实测结果](docs/air-ground.md) · [三维模型与研究约定](docs/presumming-prd.md) · [点对剖面](output/air-ground/profiles.png)
 
 ## 运行
 
-从仓库根目录执行。只看粗图时运行第一条 MATLAB 命令即可。细图读取粗图实验生成的外置缓存。
+从仓库根目录进入 `src`，按顺序运行。粗图缓存已在外置盘时可直接运行第二条 MATLAB 命令。独立地面解码器只需要一对同目录的 JSON 和 BIN 文件。
 
 ```sh
 cd src
 /Volumes/wangsr/MATLAB_R2021b.app/bin/matlab -batch "presumming_coarse3d"
-/Volumes/wangsr/MATLAB_R2021b.app/bin/matlab -batch "presumming_fine_audit"
+/Volumes/wangsr/MATLAB_R2021b.app/bin/matlab -batch "air_ground_demo"
 ```
 
-代码在 `src/`，图和指标在 `output/`，参数出处在 `references/`。提交前在仓库根目录运行 `python3 tools/check_all.py`。
+在带桌面的 MATLAB 会话中执行 `setenv('SAR_LIVE_PREVIEW','1'); air_ground_demo` 可看五点场景的逐窗预览。仅粗图反演对照仍可用 `presumming_fine_audit` 单独运行。
+
+从 `src` 中独立重建最新的一份五点短块产品：
+
+```matlab
+runinfo = jsondecode(fileread('../output/air-ground/metrics.json'));
+file = fullfile(runinfo.external_run,'five_short.json');
+[volume,x,y,h] = ground_from_sums(file);
+```
+
+用 Icarus Verilog 和 Yosys 在仓库根目录验证求和核并生成 UltraScale 综合单元表。
+
+```sh
+sh tools/verify_rtl.sh
+```
+
+每轮机地实验在外置盘 `simulation/air-ground/` 创建独立目录，保留复数成像结果、两种存档和实验报告。仓库仅发布图表、指标和日志。提交前运行 `python3 tools/check_all.py`。
 
 ## 归档
 

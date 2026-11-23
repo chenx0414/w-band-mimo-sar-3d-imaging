@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the two mainline MATLAB experiments and local documentation links."""
+"""Verify the mainline MATLAB experiments and local documentation links."""
 import hashlib
 import json
 from pathlib import Path
@@ -11,6 +11,9 @@ RUNS = (
     ("presumming_coarse3d", "presumming-coarse3d", "PRESUMMING_COARSE3D_COMPLETE",
      ("predictions.csv", "quality.csv", "costs.csv"),
      ("projections", "volume", "point_cuts", "pair_cuts")),
+    ("air_ground_demo", "air-ground", "AIR_GROUND_COMPLETE",
+     ("predictions.csv", "quality.csv", "costs.csv", "preview_timing.csv", "stress.csv"),
+     ("profiles", "projections")),
     ("presumming_fine_audit", "presumming-fine-audit", "FINE_AUDIT_COMPLETE",
      ("predictions.csv", "operator_checks.csv", "pair_noise.csv"),
      ("ambiguity", "volume_projections", "pair_cut", "pair_noise")),
@@ -37,10 +40,15 @@ def check_run(script, directory, marker, tables, figures):
     for name in sorted(expected):
         if (folder / name).stat().st_size == 0:
             raise ValueError(f"empty artifact: {name}")
-    if script == "presumming_fine_audit":
+    if script in {"presumming_fine_audit", "air_ground_demo"}:
         hashes = {item["name"]: item["sha256"] for item in metrics["artifacts"]}
         if hashes.keys() != expected or any(sha256(folder / name) != hashes[name] for name in expected):
             raise ValueError("artifact hashes do not match")
+
+    if script == "air_ground_demo":
+        for helper, key in (("ground_from_sums", "ground_sha256"), ("sar_sha256", "hash_helper_sha256")):
+            if sha256(ROOT / "src" / f"{helper}.m") != metrics[key]:
+                raise ValueError(f"source mismatch: {helper}")
 
 
 def main():
@@ -51,7 +59,18 @@ def main():
             print(f"PASS {run[1]}")
         except (OSError, ValueError, KeyError, TypeError) as exc:
             errors.append(f"{run[1]}: {exc}")
-    for doc in (ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "docs/presumming-prd.md"):
+    try:
+        rtl_log = (ROOT / "output/iq-presum/simulation.log").read_text()
+        for name in ("rtl/iq_presum.sv", "rtl/tb_iq_presum.sv", "rtl/iq_presum.ys",
+                     "output/iq-presum/cells.json"):
+            if f"{sha256(ROOT / name)}  {name}" not in rtl_log:
+                raise ValueError(f"source or synthesis result mismatch: {name}")
+        if not rtl_log.startswith("PASS iq_presum:"):
+            raise ValueError("missing simulation result")
+        print("PASS iq-presum")
+    except (OSError, ValueError) as exc:
+        errors.append(f"iq-presum: {exc}")
+    for doc in (ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "docs/presumming-prd.md", ROOT / "docs/air-ground.md"):
         for link in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
             target = urlsplit(link.strip("<>"))
             if not target.scheme and target.path and not (doc.parent / unquote(target.path)).exists():
