@@ -14,9 +14,6 @@ RUNS = (
     ("air_ground_demo", "air-ground", "AIR_GROUND_COMPLETE",
      ("predictions.csv", "quality.csv", "costs.csv", "preview_timing.csv", "stress.csv"),
      ("profiles", "projections")),
-    ("presumming_fine_audit", "presumming-fine-audit", "FINE_AUDIT_COMPLETE",
-     ("predictions.csv", "operator_checks.csv", "pair_noise.csv"),
-     ("ambiguity", "volume_projections", "pair_cut", "pair_noise")),
 )
 
 
@@ -40,7 +37,7 @@ def check_run(script, directory, marker, tables, figures):
     for name in sorted(expected):
         if (folder / name).stat().st_size == 0:
             raise ValueError(f"empty artifact: {name}")
-    if script in {"presumming_fine_audit", "air_ground_demo"}:
+    if script == "air_ground_demo":
         hashes = {item["name"]: item["sha256"] for item in metrics["artifacts"]}
         if hashes.keys() != expected or any(sha256(folder / name) != hashes[name] for name in expected):
             raise ValueError("artifact hashes do not match")

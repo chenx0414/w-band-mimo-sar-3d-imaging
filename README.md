@@ -23,7 +23,7 @@ cd src
 /Volumes/wangsr/MATLAB_R2021b.app/bin/matlab -batch "air_ground_demo"
 ```
 
-在带桌面的 MATLAB 会话中执行 `setenv('SAR_LIVE_PREVIEW','1'); air_ground_demo` 可看五点场景的逐窗预览。仅粗图反演对照仍可用 `presumming_fine_audit` 单独运行。
+在带桌面的 MATLAB 会话中执行 `setenv('SAR_LIVE_PREVIEW','1'); air_ground_demo` 可看五点场景的逐窗预览。
 
 从 `src` 中独立重建最新的一份五点短块产品：
 
