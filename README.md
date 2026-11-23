@@ -46,3 +46,5 @@ sh tools/verify_rtl.sh
 旧论文、公开数据支线、单通道实验、团队审计记录及本次精简前的工作区已归档。恢复时先执行 `shasum -a 256 -c worktree.sha256` 校验，再把 `worktree.tar.gz` 解压到独立目录。原提交号、文件清单和移出清单与归档同放。
 
 外置目录：`/Volumes/wangsr/Archive/w-band-sar-study/archive/mainline-cleanup-20261119-145421`。
+
+外置盘上其余数据（公开数据集、公开数据实验结果、支线实验、其余三份归档）的用途、产出脚本和对应仓库产物见盘根目录的 `INDEX.md`。仓库不复刻该文件：它盘点的是仓库以外的内容，跟随磁盘一起搬动。
