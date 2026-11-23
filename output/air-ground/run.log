@@ -1,21 +1,21 @@
 Airborne preview and ground imaging from integer sums
 执行：MATLAB R2021b · MACI64 · src/air_ground_demo.m
-SOURCE_SHA256 36ca7731c3bb188874444bfe2321584fa7c304e36ce358429ae95a884ef809f4
-External products: /Volumes/wangsr/Archive/w-band-sar-study/simulation/air-ground/tpee2cd3e6_4e48_41cb_b5df_aa12746abe35
+SOURCE_SHA256 1ef30935cf9f808873c8ed20b526e6f45057196cf7587aafe19b29f399725699
+External products: /Volumes/wangsr/Archive/w-band-sar-study/simulation/air-ground/tp92719a2d_980d_421c_9dc8_6b0a23bb10ca
             method             center_gain    center_3db_width_m    single_strong_peaks    two_peaks    left_m    right_m    valley_db    clear_pair
     _______________________    ___________    __________________    ___________________    _________    ______    _______    _________    __________
 
     {'Preview'            }      0.89325            1.7938                   1               false        NaN       NaN           NaN       false   
     {'DPSS preview'       }      0.96472            2.8911                   1               false        NaN       NaN           NaN       false   
-    {'Ground 4 m sums'    }            1            0.9239                   1               true       -0.35      0.35       0.50968       false   
-    {'Ground 0.5 m blocks'}            1           0.63059                   1               true        -0.5       0.5        1.0518       false   
-    {'Full BP'            }      0.99997           0.58924                   1               true       -0.55      0.55          2.43       false   
+    {'Ground 4 m sums'    }            1           0.89472                   1               true        -0.4       0.4       0.71084       false   
+    {'Ground 0.5 m blocks'}            1            0.5546                   1               true       -0.55      0.55        4.9671       true    
+    {'Full BP'            }      0.99996           0.50521                   1               true        -0.6       0.6        10.299       true    
 
      archive     records    raw_iq_bytes    archive_bytes    segment_reduction    continuous_reduction    ground_host_s
     _________    _______    ____________    _____________    _________________    ____________________    _____________
 
-    {'wide' }       9        6.0293e+07      1.3703e+06           44.001                    33               0.68508   
-    {'short'}      25        6.0293e+07      3.8034e+06           15.853                  16.5                1.1046   
+    {'wide' }      11        7.033e+07       1.6744e+06           42.003                    33               0.83537   
+    {'short'}      29        7.033e+07       4.4117e+06           15.942                  16.5                1.3944   
 
-INDEX_ROW tpee2cd3e6_4e48_41cb_b5df_aa12746abe35
+INDEX_ROW tp92719a2d_980d_421c_9dc8_6b0a23bb10ca
 AIR_GROUND_COMPLETE

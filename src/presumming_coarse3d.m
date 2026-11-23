@@ -8,14 +8,33 @@ if ~exist(out,'dir'),mkdir(out);end
 if ~exist(big,'dir'),mkdir(big);end
 logfile=fullfile(out,'run.log');if exist(logfile,'file'),delete(logfile);end
 diary(logfile);
-fprintf('Three-dimensional unfocused coarse image: 12 m / 4 m / 1 m\n');
 fprintf('执行：MATLAB R%s · %s · src/presumming_coarse3d.m\n',version('-release'),computer);
 fprintf('Started: %s\n',datestr(now,30));
 set(groot,'defaultFigureVisible','off','defaultFigureColor','w','defaultAxesFontName','Helvetica', ...
  'defaultAxesFontSize',10,'defaultLineLineWidth',1.5);
 p.c=299792458;p.fc=93.6e9;p.B=160e6;p.H=5000;p.lambda=p.c/p.fc;
-p.N=793;p.n=265;p.s=66;p.du=1/66;p.u=(-396:396)'*p.du;
-p.starts=1:p.s:p.N-p.n+1;p.ym=(-4:4)';p.M=9;p.Q=33;p.F=2048;
+% Design inputs: track length, sliding-window length and stride, sub-block length.
+% Every count below is derived from these, so changing a length moves the whole
+% experiment consistently instead of leaving a stale literal behind.
+p.track_m=14;p.win_m=4;p.step_m=1;p.block_m=0.5;
+p.du=1/66;
+p.N=round(p.track_m/p.du)+1;
+p.n=round(p.win_m/p.du)+1;
+p.s=round(p.step_m/p.du);
+p.nb=round(p.block_m/p.du);
+p.nblk=(p.n-1)/p.nb;
+assert(abs((p.n-1)/p.nb-round((p.n-1)/p.nb))<1e-9,'Window must hold a whole number of blocks');
+assert(p.s==2*p.nb,'Stride must be two blocks so the preview ring buffer stays aligned');
+p.u=((0:p.N-1)'-(p.N-1)/2)*p.du;
+p.starts=1:p.s:p.N-p.n+1;
+p.M=numel(p.starts);
+% Section centres sit at the window centre, an odd count keeps one on y=0.
+p.ym=p.u(p.starts+round((p.n-1)/2));
+assert(mod(p.M,2)==1,'Need an odd number of windows so one section lies on the track centre');
+assert(abs(p.ym((p.M+1)/2))<1e-9,'Middle section must land on y=0');
+p.Q=33;p.F=2048;
+fprintf('Three-dimensional unfocused coarse image: %g m / %g m / %g m\n',p.track_m,p.win_m,p.step_m);
+fprintf('Positions %d; windows %d; block length %d positions; blocks per window %d\n',p.N,p.M,p.nb,p.nblk);
 p.nu=linspace(-p.B/2,p.B/2,p.Q)';p.k=2*pi*(p.fc+p.nu)/p.c;p.kc=2*pi/p.lambda;
 p.tx=[-.115,-.100,-.085,-.070,-.050,-.035,-.020,-.005,.015,.030,.045,.060, ...
  1.325,1.340,1.355,1.370,1.390,1.405,1.420,1.435,1.455,1.470,1.485,1.500];
@@ -29,14 +48,20 @@ p.weights='Rectangular frequency, channel and slow-time weights; unit target ref
 assert(p.C==576 && numel(p.u)==p.N && numel(p.starts)==p.M);
 
 %% Independent predictions are saved before echoes and images
-xd=(-20:.05:20)';yd=(-4:.025:4)';hd=(-2:.025:2)';t=(-132:132)/66;
+xd=(-20:.05:20)';hd=(-2:.025:2)';
+% Dense along-track cut spans the aperture; t is the in-window offset of a centred window.
+yd=linspace(min(p.u),max(p.u),round((max(p.u)-min(p.u))/0.025)+1)';
+t=((0:p.n-1)-(p.n-1)/2)*p.du;
+% Indices that used to be literals: the section on y=0 and one representative channel pair.
+icen=find(p.ym==0,1);
+cmid=round(p.C/2);
 px=mean(exp(-1i*p.kc/p.H*xd*(tx+rx)),2);
 py=mean(exp(-1i*2*pi/(p.lambda*p.H)*(p.ym+t).^2),2);
 ph=mean(exp(-1i*4*pi/p.c*hd*p.nu'),2);
 ydense=mean(exp(-1i*2*pi/(p.lambda*p.H)*(yd+t).^2),2);
 edge=4/(hypot(p.H,2)+p.H);maxphase=4*pi*(p.fc+p.B/2)/p.c*edge;
 pred=struct('book_length_m',sqrt(p.H*p.lambda),'nominal_y_m',sqrt(p.H*p.lambda)/2, ...
- 'center_amplitude',abs(py(5)),'cross_track_3db_m',width3(xd,abs(px)), ...
+ 'center_amplitude',abs(py(icen)),'cross_track_3db_m',width3(xd,abs(px)), ...
  'dense_unfocused_y_3db_m',width3(yd,abs(ydense)),'range_3db_m',width3(hd,abs(ph)), ...
  'highest_frequency_center_edge_phase_rad',maxphase);
 assert(maxphase<pi/2);writetable(struct2table(pred),fullfile(out,'predictions.csv'));
@@ -57,7 +82,7 @@ echo_s=toc(tick);
 tick=tic;prefix=cat(2,zeros(p.Q,1,p.C,2),cumsum(D,2));
 Z=(prefix(:,p.starts+p.n,:,:)-prefix(:,p.starts,:,:))/p.n;clear prefix;sum_s=toc(tick);
 % Check one block/channel directly, independently of the prefix implementation.
-a=squeeze(mean(D(:,p.starts(4)+(0:p.n-1),17,:),2));b=squeeze(Z(:,4,17,:));
+a=squeeze(mean(D(:,p.starts(4)+(0:p.n-1),cmid,:),2));b=squeeze(Z(:,4,cmid,:));
 assert(norm(a(:)-b(:))/norm(a(:))<1e-12);
 
 %% Per-window cross-track/range section: no integration over window centers
@@ -66,7 +91,7 @@ zsection=reshape(permute(Z,[1,3,2,4]),p.Q,p.C,p.M*2);
 [sections,cc]=reconstruct(zsection,tx,rx,zeros(1,p.C),qsection,p,'coarse sections');
 Ic=permute(reshape(sections,numel(p.x),numel(p.h),p.M,2),[1,3,2,4]);
 
-%% Full BP on exactly the SAME nine-layer voxel grid
+%% Full BP on exactly the SAME voxel grid as the coarse volume
 [X,Y,H]=ndgrid(p.x,p.ym,p.h);q=[X(:),Y(:),H(:)];
 txraw=repelem(tx,p.N);rxraw=repelem(rx,p.N);uraw=repmat(p.u',1,p.C);
 d=reshape(D,p.Q,p.N*p.C,2);
@@ -91,9 +116,9 @@ qc=[0,0,0;3,1,-.4;-12,-.5,0];tick=tic;
 exactB=direct_points(d,txraw,rxraw,uraw,qc,p);
 [checkB,~]=reconstruct(d,txraw,rxraw,uraw,qc,p,'Frequency check');
 interp_error=norm(checkB-exactB,'fro')/norm(exactB,'fro');check_s=toc(tick);
-assert(interp_error<1e-3 && abs(Ib(ix,5,ih,1)-1)<1e-3);
-assert(abs(abs(Ic(ix,5,ih,1))-pred.center_amplitude)<1e-3);
-quality=struct('coarse_center_amplitude',abs(Ic(ix,5,ih,1)),'bp_center_amplitude',abs(Ib(ix,5,ih,1)), ...
+assert(interp_error<1e-3 && abs(Ib(ix,icen,ih,1)-1)<1e-3);
+assert(abs(abs(Ic(ix,icen,ih,1))-pred.center_amplitude)<1e-3);
+quality=struct('coarse_center_amplitude',abs(Ic(ix,icen,ih,1)),'bp_center_amplitude',abs(Ib(ix,icen,ih,1)), ...
  'coarse_x_width_m',width3(xd,abs(cx)),'bp_x_width_m',width3(xd,abs(bx)), ...
  'coarse_y_sampled_width_m',width3(p.ym,abs(cy)),'bp_y_width_m',width3(yd,abs(by)), ...
  'coarse_h_width_m',width3(hd,abs(ch)),'bp_h_width_m',width3(hd,abs(bh)), ...
@@ -129,14 +154,14 @@ f=figure('Position',[50,50,1260,430]);tiledlayout(1,3,'TileSpacing','compact','P
 nexttile;scatter3(p.truth(:,1),p.truth(:,2),p.truth(:,3),65,p.truth(:,3),'filled');xyzlabels;title('Five true scatterers');
 for method=1:2
  nexttile;
- if method==1,A=abs(Ic(:,:,:,2));lab='Coarse: nine sections';else,A=abs(Ib(:,:,:,2));lab='Full BP: same nine sections';end
+ if method==1,A=abs(Ic(:,:,:,2));lab=sprintf('Coarse: %d sections',p.M);else,A=abs(Ib(:,:,:,2));lab=sprintf('Full BP: same %d sections',p.M);end
  ids=find(A>=peak*10^(-12/20));scatter3(X(ids),Y(ids),H(ids),18,H(ids),'filled');hold on;
  plot3(p.truth(:,1),p.truth(:,2),p.truth(:,3),'kx','MarkerSize',9);xyzlabels;title(lab);
 end
 saveplot(f,out,'volume');
 f=figure('Position',[50,50,1260,400]);tiledlayout(1,3,'TileSpacing','compact','Padding','compact');
-nexttile;plot(xd,abs(bx),'k',xd,abs(cx),'b--',xd,abs(px)*abs(py(5)),'r:');xlabel('Cross track x (m)');ylabel('Absolute amplitude');title('Central point: cross track');grid on;
-nexttile;plot(yd,abs(by),'k',yd,abs(ydense),'r--');hold on;plot(p.ym,abs(cy),'bo','MarkerFaceColor','b');xlabel('Along track y (m)');title('Central point: along track');grid on;legend('Full BP','Coarse formula','Nine actual samples');
+nexttile;plot(xd,abs(bx),'k',xd,abs(cx),'b--',xd,abs(px)*abs(py(icen)),'r:');xlabel('Cross track x (m)');ylabel('Absolute amplitude');title('Central point: cross track');grid on;
+nexttile;plot(yd,abs(by),'k',yd,abs(ydense),'r--');hold on;plot(p.ym,abs(cy),'bo','MarkerFaceColor','b');xlabel('Along track y (m)');title('Central point: along track');grid on;legend('Full BP','Coarse formula',sprintf('%d actual samples',p.M));
 nexttile;plot(hd,abs(bh),'k',hd,abs(ch),'b--');xlabel('Height h (m)');title('Central point: height');grid on;legend('Full BP','Coarse');
 saveplot(f,out,'point_cuts');
 f=figure('Position',[50,50,1000,400]);tiledlayout(1,2,'TileSpacing','compact','Padding','compact');

@@ -19,10 +19,13 @@ fprintf('SOURCE_SHA256 %s\n',source);
 fprintf('External products: %s\n',big);
 s = load(cache,'p'); p = s.p;
 rawbytes = 4*p.Q*p.C*p.N;
-B = 33; scale = 1024;
-assert(p.n == 8*B+1 && p.s == 2*B);
-pred = table([p.M;ceil(p.N/B)],[p.n;B],[p.s;B], ...
-    [p.M;ceil(p.N/B)]*8*p.Q*p.C,[p.s;B]/2, ...
+% Block length and the number of blocks inside one window both come from the
+% geometry recorded by presumming_coarse3d, so a longer track or window propagates.
+B = p.nb; scale = 1024;
+assert(p.n == p.nblk*B+1 && p.s == 2*B);
+nshort = ceil(p.N/B);
+pred = table([p.M;nshort],[p.n;B],[p.s;B], ...
+    [p.M;nshort]*8*p.Q*p.C,[p.s;B]/2, ...
     'VariableNames',{'records','max_pulses','stride_pulses','payload_bytes','continuous_reduction'});
 writetable(pred,fullfile(out,'predictions.csv'));
 section = section_geometry(p);
@@ -147,7 +150,7 @@ close_short = onCleanup(@() fclose(short));
 starts = {p.starts,1:B:p.N};
 counts = {repmat(p.n,1,p.M),min(B,p.N-starts{2}+1)};
 acc = zeros(2,p.Q,p.C,'int32');
-history = zeros(2,p.Q,p.C,8,'int32');
+history = zeros(2,p.Q,p.C,p.nblk,'int32');
 running = acc; slot = 1;
 preview = zeros(numel(p.x),p.M,numel(p.h));
 section_s = zeros(p.M,1); interval_s = section_s;
@@ -181,7 +184,7 @@ for pulse = 1:p.N
         write_iq(short,acc);
         running = running-history(:,:,:,slot)+acc;
         history(:,:,:,slot) = acc;
-        slot = mod(slot,8)+1;
+        slot = mod(slot,p.nblk)+1;
         acc(:) = 0;
     end
 end
@@ -360,7 +363,8 @@ export_pair(f,out,'profiles');
 f = figure('Visible','off','Color','w','Position',[50 50 1030 640]);
 tiledlayout(2,2,'Padding','compact','TileSpacing','compact');
 sets = {preview,wide,short,bp}; ys = {ym,y,y,ym};
-titles = {'Airborne preview','Ground from 4 m sums','Ground from 0.5 m blocks','Full BP (9 displayed rows)'};
+titles = {'Airborne preview','Ground from 4 m sums','Ground from 0.5 m blocks', ...
+    sprintf('Full BP (%d displayed rows)', numel(ym))};
 peak = max(cellfun(@(a) max(abs(a(:))),sets));
 for j=1:4
     nexttile;
