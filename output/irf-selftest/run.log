@@ -1,0 +1,15 @@
+sar_irf self-test against analytic impulse responses
+执行：MATLAB R2021b · MACI64 · src/irf_selftest.m
+Started: 20261124T202503
+SOURCE_SHA256 8520788a9c144c9e8611533d9004613f0935a2153ecec8298e5b47c1966d08d8
+HELPER_SHA256 117876a6530fab08844f09daea42697bd0fd7025a1d1902b6037bae56a8ae032
+              case               width_m    pslr_db    islr_db    width_theory_m    pslr_theory_db
+    _________________________    _______    _______    _______    ______________    ______________
+
+    {'uniform aperture'     }    0.44224    -13.261    -9.9129         0.443            -13.26    
+    {'hann aperture'        }    0.67416    -31.467    -32.885           NaN            -31.47    
+    {'monotone'             }        NaN        NaN        NaN           NaN               NaN    
+    {'injected 10% sidelobe'}        NaN    -19.787        NaN           NaN               -20    
+    {'repository BP profile'}    0.50522    -13.262    -10.672       0.50521            -13.26    
+
+IRF_SELFTEST_COMPLETE in 97.080 s

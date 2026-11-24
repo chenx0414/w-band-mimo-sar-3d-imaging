@@ -1,0 +1,6 @@
+case,width_m,pslr_db,islr_db,width_theory_m,pslr_theory_db
+uniform aperture,0.442243105025899,-13.2614626566593,-9.91290106653001,0.443,-13.26
+hann aperture,0.674158382807805,-31.4673994653865,-32.8847052856433,NaN,-31.47
+monotone,NaN,NaN,NaN,NaN,NaN
+injected 10% sidelobe,NaN,-19.787362861368,NaN,NaN,-20
+repository BP profile,0.505224799507834,-13.2623484892036,-10.6717115582255,0.50521,-13.26

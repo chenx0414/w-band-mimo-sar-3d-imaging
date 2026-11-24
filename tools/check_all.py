@@ -29,6 +29,8 @@ RUNS = (
      ("estimation.csv", "correction.csv", "image_domain.csv"), ("estimate",)),
     ("error_multi", "error-multi", "ERROR_MULTI_COMPLETE",
      ("multi_target.csv", "image_domain.csv"), ("multi_target",)),
+    ("irf_selftest", "irf-selftest", "IRF_SELFTEST_COMPLETE",
+     ("selftest.csv",), ("selftest",)),
 )
 
 
@@ -52,15 +54,19 @@ def check_run(script, directory, marker, tables, figures):
     for name in sorted(expected):
         if (folder / name).stat().st_size == 0:
             raise ValueError(f"empty artifact: {name}")
-    if script in {"air_ground_demo", "along_compare", "along_baq", "error_model_check", "error_inject", "error_estimate", "error_multi"}:
+    if script in {"air_ground_demo", "along_compare", "along_baq", "error_model_check", "error_inject", "error_estimate", "error_multi", "irf_selftest"}:
         hashes = {item["name"]: item["sha256"] for item in metrics["artifacts"]}
         if hashes.keys() != expected or any(sha256(folder / name) != hashes[name] for name in expected):
             raise ValueError("artifact hashes do not match")
 
-    if script == "air_ground_demo":
-        for helper, key in (("ground_from_sums", "ground_sha256"), ("sar_sha256", "hash_helper_sha256")):
-            if sha256(ROOT / "src" / f"{helper}.m") != metrics[key]:
-                raise ValueError(f"source mismatch: {helper}")
+    helpers = {
+        "air_ground_demo": (("ground_from_sums", "ground_sha256"),
+                            ("sar_sha256", "hash_helper_sha256")),
+        "irf_selftest": (("sar_irf", "helper_sha256"),),
+    }.get(script, ())
+    for helper, key in helpers:
+        if sha256(ROOT / "src" / f"{helper}.m") != metrics[key]:
+            raise ValueError(f"source mismatch: {helper}")
 
 
 def main():
