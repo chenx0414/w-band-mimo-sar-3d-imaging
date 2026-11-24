@@ -1,0 +1,43 @@
+Injected platform position error against the one-dimensional model
+执行：MATLAB R2021b · MACI64 · src/error_inject.m
+Started: 20261124T120820
+SOURCE_SHA256 76c0ad847fbce4ee37a6fc3aff8302a79adc15e2b699e8398a6d8996f2ebdc83
+576 pairs, 925 positions, 33 frequencies
+T1 constant 2 mm  width NaN m  peak 1.000 at y=+4.56  rms phase 0.000 rad
+T1 velocity 1 %   width NaN m  peak 1.040 at y=+4.56  rms phase 0.129 rad
+T1 velocity 2 %   width NaN m  peak 1.077 at y=+4.58  rms phase 0.258 rad
+T1 velocity 5 %   width NaN m  peak 1.115 at y=+4.58  rms phase 0.634 rad
+T1 velocity 25 %  width NaN m  peak 0.768 at y=+4.58  rms phase 0.942 rad
+T2 constant 2 mm  width 0.4292 m  peak 0.999 at y=+4.38  rms phase 0.006 rad
+T2 velocity 1 %   width 0.4280 m  peak 1.007 at y=+4.38  rms phase 0.128 rad
+T2 velocity 2 %   width 0.4273 m  peak 1.005 at y=+4.38  rms phase 0.252 rad
+T2 velocity 5 %   width 0.4252 m  peak 0.938 at y=+4.38  rms phase 0.531 rad
+T2 velocity 25 %  width 0.4365 m  peak 0.825 at y=+4.38  rms phase 0.180 rad
+    target_id          case              kind       amplitude    y_3db_width_m    peak_relative    peak_y_m    peak_shift_m    phase_error_rms_rad
+    _________    _________________    __________    _________    _____________    _____________    ________    ____________    ___________________
+
+        1        {'constant 2 mm'}    {'const' }      0.002             NaN                1         4.56             0             1.569e-06     
+        1        {'velocity 1 %' }    {'linear'}       0.01             NaN           1.0402         4.56             0               0.12889     
+        1        {'velocity 2 %' }    {'linear'}       0.02             NaN           1.0773         4.58          0.02               0.25804     
+        1        {'velocity 5 %' }    {'linear'}       0.05             NaN           1.1151         4.58          0.02               0.63415     
+        1        {'velocity 25 %'}    {'linear'}       0.25             NaN          0.76751         4.58          0.02               0.94154     
+        2        {'constant 2 mm'}    {'const' }      0.002         0.42923          0.99886         4.38             0             0.0058037     
+        2        {'velocity 1 %' }    {'linear'}       0.01         0.42798           1.0067         4.38             0               0.12817     
+        2        {'velocity 2 %' }    {'linear'}       0.02         0.42734            1.005         4.38             0               0.25218     
+        2        {'velocity 5 %' }    {'linear'}       0.05         0.42517          0.93752         4.38             0               0.53092     
+        2        {'velocity 25 %'}    {'linear'}       0.25         0.43654          0.82507         4.38             0               0.18006     
+
+    velocity_error_fraction    y_3db_width_m    clean_width_m    width_ratio
+    _______________________    _____________    _____________    ___________
+
+                 0                  NaN              NaN             NaN    
+             0.005                  NaN              NaN             NaN    
+              0.01                  NaN              NaN             NaN    
+             0.015                  NaN              NaN             NaN    
+              0.02                  NaN              NaN             NaN    
+              0.03                  NaN              NaN             NaN    
+              0.05                  NaN              NaN             NaN    
+              0.08                  NaN              NaN             NaN    
+              0.12                  NaN              NaN             NaN    
+
+ERROR_INJECT_COMPLETE in 31.156 s
