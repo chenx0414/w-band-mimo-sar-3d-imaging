@@ -1,0 +1,7 @@
+method,noise_tolerance_std,relative_to_archived_db
+sliding sum (archived),300,0
+block sum,NaN,NaN
+Hann-tapered sum,NaN,NaN
+DPSS-tapered sum,NaN,NaN
+plain decimation,100,-9.54242509439325
+Gaussian mixture,30,-20

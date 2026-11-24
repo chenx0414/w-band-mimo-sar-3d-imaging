@@ -1,0 +1,7 @@
+method,stored_complex,reduction_vs_int16_raw
+sliding sum (archived),11,42.0454545454545
+block sum,11,42.0454545454545
+Hann-tapered sum,11,42.0454545454545
+DPSS-tapered sum,11,42.0454545454545
+plain decimation,11,42.0454545454545
+Gaussian mixture,11,42.0454545454545
