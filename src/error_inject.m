@@ -30,7 +30,7 @@ set(groot,'defaultFigureVisible','off','defaultFigureColor','w', ...
 S=load(cache,'p');p=S.p;
 Q=p.Q;N=p.N;C=p.C;H=p.H;
 k=2*pi*(p.fc+p.nu)/p.c;
-yg=(min(p.ym):0.02:max(p.ym))';NY=numel(yg);
+yg=(min(p.ym):0.05:max(p.ym))';NY=numel(yg);
 [txm,rxm]=ndgrid(p.tx,p.rx);
 txv=txm(:);rxv=rxm(:);                       % 576 pairs, tx fastest
 % Two targets. The centred one sits on the aperture centre, where the quadratic
@@ -64,14 +64,23 @@ tbl=cell2table(rows,'VariableNames',{'target_id','case','kind','amplitude', ...
 writetable(tbl,fullfile(out,'injection.csv'));
 
 %% Velocity sweep: measure where focus actually degrades
-sweep=[0 0.005 0.01 0.015 0.02 0.03 0.05 0.08 0.12];
-srows=cell(0,4);
+% The zero-error reference is computed once; every sweep point is compared to it.
+sweep=[0 0.01 0.02 0.03 0.05 0.08 0.12];
+cleanProf=profile_for(p,targets(1,:),txv,rxv,k,yg,zeros(size(p.u)));
+cleanW=width_at(yg,cleanProf);
+srows=cell(0,5);
 for a=sweep
-    r=case_metrics(p,targets(1,:),txv,rxv,k,yg,series_for('linear',a,p.u));
-    srows(end+1,:)={a,r.width_m,r.reference_width_clean,r.width_m/r.reference_width_clean}; %#ok<AGROW>
+    if a==0
+        prof=cleanProf;
+    else
+        prof=profile_for(p,targets(1,:),txv,rxv,k,yg,series_for('linear',a,p.u));
+    end
+    w=width_at(yg,prof);
+    pmax=max(prof); cmax=max(cleanProf);
+    srows(end+1,:)={a,w,cleanW,w/cleanW,pmax/cmax}; %#ok<AGROW>
 end
 sw=cell2table(srows,'VariableNames',{'velocity_error_fraction', ...
-    'y_3db_width_m','clean_width_m','width_ratio'});
+    'y_3db_width_m','clean_width_m','width_ratio','peak_relative'});
 writetable(sw,fullfile(out,'velocity_sweep.csv'));
 
 %% Figure: profiles at increasing velocity error
@@ -132,29 +141,32 @@ d=exp(-1i*k(:).*reshape(D,1,L,[])); % Q x L x C
 end
 
 function prof=profile_for(p,target,txv,rxv,k,yg,du)
-% Full transverse imaging at the target's height row, then take the along-track
-% cut through the target voxel. Mirrors ground_from_sums but with identity
-% grouping, so compression is excluded and only the trajectory error acts.
-Q=p.Q;N=p.N;C=p.C;
-d=echo_at(target,p.u+du,k,p,txv,rxv);
+% Matched filter using the exact bistatic path, the same expression that made the
+% echo, with the conjugate sign that correlation requires. The channel axis stays
+% explicit: folding it into transmit and receive groups was faster but the 4-D
+% intermediate exhausted memory, and correctness matters more here than speed.
+% One trial voxel is (target x, y_k, target height); only the along-track cut is
+% of interest.
+Q=p.Q;N=p.N;C=p.C;NY=numel(yg);
+d=echo_at(target,p.u+du,k,p,txv,rxv);            % Q x N x C, true trajectory
 [~,ih]=min(abs(p.h-target(3)));
-Rh=p.H-p.h(ih);
-at=(p.x(:)-txv(:).').^2;  ar=(p.x(:)-rxv(:).').^2;     % nx x C
-trans=at./(sqrt(Rh^2+at)+Rh)+ar./(sqrt(Rh^2+ar)+Rh)-2*p.h(ih);
-al2=(p.u-yg.').^2;
-al=2*al2./(sqrt(Rh^2+al2)+Rh);
-nx=numel(p.x);
-num=complex(zeros(nx,numel(yg))); eng=zeros(1,numel(yg));
-for q=1:Q
-    rep=exp(-1i*k(q)*al);                              % N x NY
-    sec=exp(1i*k(q)*trans)*reshape(d(q,:,:),C,N);      % nx x N
-    num=num+(sec*rep);
-    eng=eng+sum(abs(rep).^2,1);
-end
-[~,cen]=min(abs(yg-(min(yg)+max(yg))/2));
-img=num./(C*sqrt(eng(cen)*eng));
+hv=p.h(ih);Rh=p.H-hv;z=2*p.H*hv-hv^2;
 [~,ix]=min(abs(p.x-target(1)));
-prof=abs(img(ix,:));
+ax=(p.x(ix)-txv(:).').^2;                        % 1 x C
+bx=(p.x(ix)-rxv(:).').^2;
+prof=zeros(NY,1);
+for iy=1:NY
+    dy=(yg(iy)-p.u(:)).^2;                       % N x 1
+    ay=ax+dy;  by=bx+dy;                         % N x C by broadcasting
+    Dn=(ay-z)./(sqrt(Rh^2+ay)+p.H)+(by-z)./(sqrt(Rh^2+by)+p.H);
+    acc=0;
+    for q=1:Q
+        sec=reshape(d(q,:,:),N,C);
+        acc=acc+sum(sum(sec.*exp(1i*k(q)*Dn)));
+    end
+    prof(iy)=abs(acc);
+end
+prof=prof/(N*C*Q);
 end
 
 function r=case_metrics(p,target,txv,rxv,k,yg,du)
@@ -163,7 +175,7 @@ clean=profile_for(p,target,txv,rxv,k,yg,0*du);
 [~,i1]=max(prof); [~,i0]=max(clean);
 r.width_m=width_at(yg,prof);
 r.width_ref=width_at(yg,clean);
-r.reference_width_clean=width_at(yg,clean);
+r.reference_width_clean=r.width_ref;
 r.shift_m=yg(i1)-yg(i0);
 r.peak_y_m=yg(i1);
 r.peak_rel=prof(i1)/clean(i0);
