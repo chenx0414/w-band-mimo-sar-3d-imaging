@@ -31,6 +31,8 @@ RUNS = (
      ("multi_target.csv", "image_domain.csv"), ("multi_target",)),
     ("irf_selftest", "irf-selftest", "IRF_SELFTEST_COMPLETE",
      ("selftest.csv",), ("selftest",)),
+    ("error_roll", "error-roll", "ERROR_ROLL_COMPLETE",
+     ("phase_sweep.csv", "image_domain.csv"), ("roll",)),
 )
 
 
@@ -54,7 +56,7 @@ def check_run(script, directory, marker, tables, figures):
     for name in sorted(expected):
         if (folder / name).stat().st_size == 0:
             raise ValueError(f"empty artifact: {name}")
-    if script in {"air_ground_demo", "along_compare", "along_baq", "error_model_check", "error_inject", "error_estimate", "error_multi", "irf_selftest"}:
+    if script in {"air_ground_demo", "along_compare", "along_baq", "error_model_check", "error_inject", "error_estimate", "error_multi", "irf_selftest", "error_roll"}:
         hashes = {item["name"]: item["sha256"] for item in metrics["artifacts"]}
         if hashes.keys() != expected or any(sha256(folder / name) != hashes[name] for name in expected):
             raise ValueError("artifact hashes do not match")
@@ -63,6 +65,7 @@ def check_run(script, directory, marker, tables, figures):
         "air_ground_demo": (("ground_from_sums", "ground_sha256"),
                             ("sar_sha256", "hash_helper_sha256")),
         "irf_selftest": (("sar_irf", "helper_sha256"),),
+        "error_roll": (("sar_irf", "helper_sha256"),),
     }.get(script, ())
     for helper, key in helpers:
         if sha256(ROOT / "src" / f"{helper}.m") != metrics[key]:

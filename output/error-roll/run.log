@@ -1,0 +1,49 @@
+Cross-track error: roll
+执行：MATLAB R2021b · MACI64 · src/error_roll.m
+Started: 20261124T210347
+SOURCE_SHA256 83ac679e7e4d3b23edeb8c1293f127c5e8e902c3f0c88a7142e32b6720f8d1c8
+HELPER_SHA256 117876a6530fab08844f09daea42697bd0fd7025a1d1902b6037bae56a8ae032
+Virtual element coordinate spans -1.497 .. 1.498 m
+constant  0.050 mrad   : rms 0.082 rad | along u 0.0000 | along v 0.0410
+constant  0.100 mrad   : rms 0.163 rad | along u 0.0000 | along v 0.0819
+constant  0.300 mrad   : rms 0.490 rad | along u 0.0000 | along v 0.2458
+constant  1.000 mrad   : rms 1.634 rad | along u 0.0000 | along v 0.8195
+constant  2.000 mrad   : rms 1.908 rad | along u 0.0000 | along v 0.8510
+rate      0.010 mrad/m: rms 0.066 rad | along u 0.0331 | along v 0.0332
+rate      0.030 mrad/m: rms 0.198 rad | along u 0.0992 | along v 0.0995
+rate      0.100 mrad/m: rms 0.661 rad | along u 0.3308 | along v 0.3315
+rate      0.300 mrad/m: rms 1.557 rad | along u 0.6567 | along v 0.6577
+
+Clean reference: x width 4.908 m PSLR -13.34 dB | y width 0.5052 m PSLR -13.30 dB
+constant  0.050: x width 4.922 (clean 4.908) PSLR -13.36 ISLR -10.84 shift +0.50 m | y width 0.5052 shift +0.000
+constant  0.100: x width 4.908 (clean 4.908) PSLR -13.33 ISLR -10.83 shift +0.50 m | y width 0.5052 shift +0.000
+constant  0.300: x width 4.908 (clean 4.908) PSLR -13.32 ISLR -10.82 shift +1.50 m | y width 0.5052 shift +0.000
+rate      0.010: x width 4.913 (clean 4.908) PSLR -13.38 ISLR -10.87 shift +0.00 m | y width 0.5056 shift +0.000
+rate      0.030: x width 4.953 (clean 4.908) PSLR -13.68 ISLR -11.23 shift +0.00 m | y width 0.5093 shift +0.000
+rate      0.100: x width 5.464 (clean 4.908) PSLR -18.15 ISLR -16.37 shift +0.00 m | y width 0.5614 shift +0.000
+
+Predicted constant-roll shift R*phi: [0.25;0.5;1.5] m
+        kind        amplitude    phase_rms    variation_along_u    variation_along_v    phase_max
+    ____________    _________    _________    _________________    _________________    _________
+
+    {'constant'}      5e-05      0.081712        2.3928e-08            0.040973          0.14701 
+    {'constant'}     0.0001       0.16342        4.7855e-08            0.081947          0.29402 
+    {'constant'}     0.0003       0.49027        1.4357e-07             0.24584          0.88205 
+    {'constant'}      0.001        1.6342        4.7855e-07             0.81947           2.9402 
+    {'constant'}      0.002        1.9076        2.4747e-07             0.85104           3.1373 
+    {'rate'    }      1e-05      0.066118          0.033077            0.033154          0.20581 
+    {'rate'    }      3e-05       0.19835          0.099231            0.099463          0.61744 
+    {'rate'    }     0.0001       0.66118           0.33077             0.33154           2.0581 
+    {'rate'    }     0.0003        1.5574           0.65665             0.65775           3.1416 
+
+        kind        amplitude    x_width_m    x_pslr_db    x_islr_db    x_shift_m    y_width_m    y_shift_m
+    ____________    _________    _________    _________    _________    _________    _________    _________
+
+    {'constant'}      5e-05       4.9216        -13.36      -10.841        0.5        0.50518         0    
+    {'constant'}     0.0001       4.9085       -13.334      -10.826        0.5        0.50518         0    
+    {'constant'}     0.0003       4.9084       -13.323      -10.821        1.5        0.50518         0    
+    {'rate'    }      1e-05       4.9133       -13.377      -10.871          0        0.50563         0    
+    {'rate'    }      3e-05       4.9532       -13.684      -11.233          0        0.50929         0    
+    {'rate'    }     0.0001       5.4644        -18.15      -16.365          0        0.56138         0    
+
+ERROR_ROLL_COMPLETE in 457.064 s
