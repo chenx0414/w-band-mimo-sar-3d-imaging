@@ -25,6 +25,8 @@ RUNS = (
      ("model_check.csv", "parametrisation.csv"), ("model",)),
     ("error_inject", "error-inject", "ERROR_INJECT_COMPLETE",
      ("injection.csv", "velocity_sweep.csv"), ("focus_loss",)),
+    ("error_estimate", "error-estimate", "ERROR_ESTIMATE_COMPLETE",
+     ("estimation.csv", "correction.csv", "image_domain.csv"), ("estimate",)),
 )
 
 
@@ -48,7 +50,7 @@ def check_run(script, directory, marker, tables, figures):
     for name in sorted(expected):
         if (folder / name).stat().st_size == 0:
             raise ValueError(f"empty artifact: {name}")
-    if script in {"air_ground_demo", "along_compare", "along_baq", "error_model_check", "error_inject"}:
+    if script in {"air_ground_demo", "along_compare", "along_baq", "error_model_check", "error_inject", "error_estimate"}:
         hashes = {item["name"]: item["sha256"] for item in metrics["artifacts"]}
         if hashes.keys() != expected or any(sha256(folder / name) != hashes[name] for name in expected):
             raise ValueError("artifact hashes do not match")

@@ -1,0 +1,25 @@
+Inverting the one-dimensional error model from three data representations
+执行：MATLAB R2021b · MACI64 · src/error_estimate.m
+Started: 20261124T185331
+SOURCE_SHA256 d9b6118c201e8acde2578fa8780b6811a4f93826cdf14655e4006f63412102ac
+Sensitivity range 0.000e+00 .. 7.571e+02; positions below 1% of max: 9 of 925
+raw (925 positions) groups 925 | rel err 9.997e-03 | best possible 0.000e+00 | max err 1.40 mm
+long window (4 m) groups  11 | rel err 7.469e-01 | best possible 3.553e-01 | max err 161.74 mm
+short block (0.5 m) groups  29 | rel err 3.774e-02 | best possible 3.564e-02 | max err 6.62 mm
+raw (925 positions) residual phase 0.3480 -> 0.0000 rad (-113.0 dB)
+short block (0.5 m) residual phase 0.3480 -> 0.0092 rad (-31.5 dB)
+Image width: clean 0.5052 m, with error 0.5115 m, corrected 0.5052 m
+        representation         groups    relative_error    best_possible_error    max_error_mm    error_db
+    _______________________    ______    ______________    ___________________    ____________    ________
+
+    {'raw (925 positions)'}     925        0.0099971                   0             1.3999       -40.003 
+    {'long window (4 m)'  }      11          0.74694             0.35527             161.74       -2.5343 
+    {'short block (0.5 m)'}      29         0.037736             0.03564             6.6241       -28.465 
+
+        representation         phase_before_rad    phase_after_rad    phase_reduction_db
+    _______________________    ________________    _______________    __________________
+
+    {'raw (925 positions)'}        0.34801           7.7558e-07            -113.04      
+    {'short block (0.5 m)'}        0.34801            0.0092269            -31.531      
+
+ERROR_ESTIMATE_COMPLETE in 100.595 s
