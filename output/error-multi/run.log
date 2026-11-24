@@ -1,0 +1,30 @@
+Multi-target scenes: the limit of one global phase correction
+执行：MATLAB R2021b · MACI64 · src/error_multi.m
+Started: 20261124T194926
+SOURCE_SHA256 7f22c23bf4535f48d02ebf168f73bb5dadb694855760c75bb850effea141bf07
+5 targets at y = [-2 -1 0 1 2] m; correction referenced to y = 0 m
+y= -2.0 m : phase rms 1.4689 -> 0.5078 rad | analytic residual 0.5078 rad
+y= -1.0 m : phase rms 1.4015 -> 0.2539 rad | analytic residual 0.2539 rad
+y= +0.0 m : phase rms 1.3783 -> 0.0000 rad | analytic residual 0.0000 rad
+y= +1.0 m : phase rms 1.4015 -> 0.2539 rad | analytic residual 0.2539 rad
+y= +2.0 m : phase rms 1.4689 -> 0.5078 rad | analytic residual 0.5078 rad
+y=+0 m : width 0.5052/1.5428/0.5053 m | shift +0.000 / +0.000 m
+y=+1 m : width 0.5052/1.5463/0.5056 m | shift +0.100 / +0.100 m
+y=+2 m : width 0.5052/1.5437/0.5050 m | shift +0.150 / +0.150 m
+    target_id    y_m    phase_rms_before    phase_rms_after    analytic_residual    reduction_db
+    _________    ___    ________________    _______________    _________________    ____________
+
+        1        -2          1.4689             0.50785             0.50785           -9.2251   
+        2        -1          1.4015             0.25392             0.25392           -14.838   
+        3         0          1.3783                   0                   0           -302.79   
+        4         1          1.4015             0.25392             0.25392           -14.838   
+        5         2          1.4689             0.50785             0.50785           -9.2251   
+
+    y_m    clean_width_m    error_width_m    corrected_width_m    error_shift_m    corrected_shift_m
+    ___    _____________    _____________    _________________    _____________    _________________
+
+     0        0.50518          1.5428             0.50533                0                  0       
+     1        0.50518          1.5463             0.50556              0.1                0.1       
+     2        0.50518          1.5437             0.50502             0.15               0.15       
+
+ERROR_MULTI_COMPLETE in 310.549 s
