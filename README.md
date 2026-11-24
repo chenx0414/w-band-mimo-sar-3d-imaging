@@ -39,7 +39,15 @@ file = fullfile(runinfo.external_run,'five_short.json');
 sh tools/verify_rtl.sh
 ```
 
-每轮机地实验在外置盘 `simulation/air-ground/` 创建独立目录，保留复数成像结果、两种存档和实验报告。仓库仅发布图表、指标和日志。收尾时脚本自动把本次运行登记到盘根 `INDEX.md` 的运行表，并标明哪一次是 `metrics.json` 当前引用；索引缺失或不可写时只记录 `INDEX_SKIP`，不影响已发布的实验结果。提交前运行 `python3 tools/check_all.py`。
+每轮机地实验在外置盘 `simulation/air-ground/` 创建独立目录，保留复数成像结果、两种存档和实验报告。仓库仅发布图表、指标和日志。
+
+运行目录的生命周期由脚本管理，无需手工干预：
+
+- **复用**：若某目录记录的缓存哈希与几何指纹都与当前一致，就在原目录重算，不再新建。产物齐备且源码未变时直接重发布，跳过重算。
+- **清理**：收尾时删除陈旧目录，默认保留最近两次加当前一次。`SAR_KEEP_RUNS` 改保留数，设 0 关闭删除。被删目录同时从盘根 `INDEX.md` 的运行表移除。
+- **强制重算**：`SAR_FORCE_RERUN=1` 跳过重发布检查。
+
+收尾时脚本自动把本次运行登记到盘根 `INDEX.md`；索引缺失或不可写时只记录 `INDEX_SKIP`，不影响已发布的实验结果。提交前运行 `python3 tools/check_all.py`。
 
 ## 归档
 

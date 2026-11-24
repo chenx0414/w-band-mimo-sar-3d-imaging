@@ -1,7 +1,8 @@
 Airborne preview and ground imaging from integer sums
 执行：MATLAB R2021b · MACI64 · src/air_ground_demo.m
-SOURCE_SHA256 1ef30935cf9f808873c8ed20b526e6f45057196cf7587aafe19b29f399725699
-External products: /Volumes/wangsr/Archive/w-band-sar-study/simulation/air-ground/tp92719a2d_980d_421c_9dc8_6b0a23bb10ca
+SOURCE_SHA256 b326cfbd8b6a9fa81f8995f246db64c3a5ca7226e545b75e69257f5a67b1abd4
+External products: /Volumes/wangsr/Archive/w-band-sar-study/simulation/air-ground/tp603349fc_0cc6_40ec_b451_c535c63ba2fa
+RUN_DIR reused in place (recomputing: source or inputs changed)
             method             center_gain    center_3db_width_m    single_strong_peaks    two_peaks    left_m    right_m    valley_db    clear_pair
     _______________________    ___________    __________________    ___________________    _________    ______    _______    _________    __________
 
@@ -14,8 +15,8 @@ External products: /Volumes/wangsr/Archive/w-band-sar-study/simulation/air-groun
      archive     records    raw_iq_bytes    archive_bytes    segment_reduction    continuous_reduction    ground_host_s
     _________    _______    ____________    _____________    _________________    ____________________    _____________
 
-    {'wide' }      11        7.033e+07       1.6744e+06           42.003                    33               0.83537   
-    {'short'}      29        7.033e+07       4.4117e+06           15.942                  16.5                1.3944   
+    {'wide' }      11        7.033e+07       1.6744e+06           42.003                    33               0.90893   
+    {'short'}      29        7.033e+07       4.4117e+06           15.942                  16.5                1.1616   
 
-INDEX_ROW tp92719a2d_980d_421c_9dc8_6b0a23bb10ca
+INDEX_ROW tp603349fc_0cc6_40ec_b451_c535c63ba2fa
 AIR_GROUND_COMPLETE

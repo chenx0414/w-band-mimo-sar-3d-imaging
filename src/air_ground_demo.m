@@ -6,18 +6,52 @@ cache = fullfile(disk,'presumming-coarse3d','complex_results.mat');
 assert(isfile(cache),'Run presumming_coarse3d first');
 parent = fullfile(disk,'air-ground');
 if ~isfolder(parent), mkdir(parent); end
-big = tempname(parent); mkdir(big);
+source = sar_sha256([mfilename('fullpath') '.m']);
+ground_source = sar_sha256(which('ground_from_sums'));
+helper_source = sar_sha256(which('sar_sha256'));
+s = load(cache,'p'); p = s.p;
+cache_hash = sar_sha256(cache);
+inputs_hash = hash_text(jsonencode(run_fingerprint(p)));
+dest = fullfile(root,'output','air-ground');
+% Reuse the newest run directory whose recorded inputs match this cache and
+% geometry, so a re-run overwrites in place instead of leaving another copy.
+[big,reused] = select_run_dir(parent,cache_hash,inputs_hash);
+force = strcmp(getenv('SAR_FORCE_RERUN'),'1');
+% If that directory already holds a complete product built from this exact
+% source and cache, republish it rather than recomputing. The stored hashes are
+% re-verified first, so a stale or partially written directory cannot skip.
+if reused && ~force && republish_existing(big,dest,source,cache_hash)
+    try
+        index_run(fileparts(disk),big,source,struct('name',{},'sha256',{}));
+    catch err
+        fprintf('INDEX_SKIP %s\n',err.message);
+    end
+    cleanup_runs(parent,big,fileparts(disk));
+    fprintf('Airborne preview and ground imaging: reused %s without recomputing\n',big);
+    fprintf('Set SAR_FORCE_RERUN=1 to rebuild.\n');
+    fprintf('AIR_GROUND_COMPLETE\n');
+    return
+end
+% A reused directory may still hold artifacts from a previous source. Clear the
+% report so the artifact scan below sees only what this run produces.
+if reused && isfolder(fullfile(big,'report'))
+    stale = dir(fullfile(big,'report'));
+    for j=1:numel(stale)
+        if ~stale(j).isdir, delete(fullfile(big,'report',stale(j).name)); end
+    end
+end
 out = fullfile(big,'report'); mkdir(out);
 diary(fullfile(out,'run.log'));
 try
 fprintf('Airborne preview and ground imaging from integer sums\n');
 fprintf('执行：MATLAB R%s · %s · src/air_ground_demo.m\n',version('-release'),computer);
-source = sar_sha256([mfilename('fullpath') '.m']);
-ground_source = sar_sha256(which('ground_from_sums'));
-helper_source = sar_sha256(which('sar_sha256'));
 fprintf('SOURCE_SHA256 %s\n',source);
 fprintf('External products: %s\n',big);
-s = load(cache,'p'); p = s.p;
+if reused
+    fprintf('RUN_DIR reused in place (recomputing: source or inputs changed)\n');
+else
+    fprintf('RUN_DIR new\n');
+end
 rawbytes = 4*p.Q*p.C*p.N;
 % Block length and the number of blocks inside one window both come from the
 % geometry recorded by presumming_coarse3d, so a longer track or window propagates.
@@ -108,14 +142,14 @@ assert(strcmp(source,sar_sha256([mfilename('fullpath') '.m'])) && ...
     strcmp(ground_source,sar_sha256(which('ground_from_sums'))) && ...
     strcmp(helper_source,sar_sha256(which('sar_sha256'))),'Source changed during run');
 metrics = struct('source_sha256',source,'ground_sha256',ground_source, ...
-    'hash_helper_sha256',helper_source,'cache_sha256',sar_sha256(cache), ...
+    'hash_helper_sha256',helper_source,'cache_sha256',cache_hash, ...
+    'inputs_sha256',inputs_hash, ...
     'matlab',version('-release'),'platform',computer,'manifests',{archives},'external_run',big, ...
     'preview_relative_error',preview_err,'filter_concentration_rect_dpss',concentration, ...
     'host_flight_replay_s',total_air_s,'artifacts',{artifacts});
 jsonwrite(fullfile(out,'metrics.json'),metrics);
 disp(quality); disp(cost);
 % Publish the log with its completion marker only after figures, tables and metadata exist.
-dest = fullfile(root,'output','air-ground');
 if ~isfolder(dest), mkdir(dest); end
 lock = java.io.File(fullfile(parent,'publish.lock'));
 assert(lock.mkdir(),'Another run is publishing');
@@ -137,6 +171,7 @@ catch err
 end
 fprintf('AIR_GROUND_COMPLETE\n'); diary off;
 copyfile(fullfile(out,'run.log'),fullfile(dest,'run.log')); clear guard
+cleanup_runs(parent,big,fileparts(disk));
 catch err
     diary off; clear guard; rethrow(err);
 end
@@ -380,6 +415,130 @@ function export_pair(f,out,name)
 exportgraphics(f,fullfile(out,[name '.png']),'Resolution',150);
 exportgraphics(f,fullfile(out,[name '.pdf']),'ContentType','vector');
 close(f);
+end
+
+function fp=run_fingerprint(p)
+% Everything that changes what a run produces. The cache itself is hashed
+% separately; this covers the geometry the script derives from the cache.
+fp=struct('track_m',p.track_m,'win_m',p.win_m,'step_m',p.step_m, ...
+    'block_m',p.block_m,'N',p.N,'M',p.M,'nb',p.nb,'C',p.C,'Q',p.Q, ...
+    'x',p.x,'h',p.h,'fc',p.fc,'B',p.B,'H',p.H);
+end
+
+function h=hash_text(s)
+% Small SHA-256 over a string, so a fingerprint can be compared with one call.
+f=tempname; fid=fopen(f,'w'); fprintf(fid,'%s',s); fclose(fid);
+h=sar_sha256(f); delete(f);
+end
+
+function [big,reused]=select_run_dir(parent,cache_hash,inputs_hash)
+% Reuse an existing run directory only when its recorded cache and inputs match
+% exactly. The new directory is created only when nothing matches, so a dry
+% lookup never leaves an empty directory behind.
+reused=false; big='';
+d=dir(parent); d=d([d.isdir] & ~startsWith({d.name},'.'));
+stamps=zeros(0,1); names={};
+for j=1:numel(d)
+    mf=fullfile(parent,d(j).name,'report','metrics.json');
+    if ~isfile(mf), continue; end
+    try
+        m=jsondecode(fileread(mf));
+    catch
+        continue
+    end
+    % Older metrics carry no inputs hash; treat those as unusable for reuse.
+    if ~isfield(m,'inputs_sha256') || ~isfield(m,'cache_sha256'), continue; end
+    if strcmp(m.cache_sha256,cache_hash) && strcmp(m.inputs_sha256,inputs_hash)
+        stamps(end+1,1)=d(j).datenum; names{end+1}=d(j).name; %#ok<AGROW>
+    end
+end
+if isempty(names)
+    big=tempname(parent); mkdir(big);
+    return
+end
+[~,i]=max(stamps);
+big=fullfile(parent,names{i}); reused=true;
+end
+
+function ok=republish_existing(big,dest,source,cache_hash)
+% Republish a finished product only if every recorded artifact still hashes to
+% its recorded value and the source and cache are unchanged. Returns false at
+% the first discrepancy so the caller falls through to a full recompute.
+ok=false;
+mf=fullfile(big,'report','metrics.json');
+if ~isfile(mf), return; end
+try
+    m=jsondecode(fileread(mf));
+catch
+    return
+end
+if ~isfield(m,'source_sha256') || ~strcmp(m.source_sha256,source), return; end
+if ~isfield(m,'cache_sha256') || ~strcmp(m.cache_sha256,cache_hash), return; end
+if ~isfield(m,'artifacts') || isempty(m.artifacts), return; end
+if ~isfolder(dest), mkdir(dest); end
+for j=1:numel(m.artifacts)
+    a=m.artifacts(j);
+    src=fullfile(big,'report',a.name);
+    if ~isfile(src), return; end
+    if ~strcmp(sar_sha256(src),a.sha256), return; end
+    copyfile(src,fullfile(dest,a.name));
+    if ~strcmp(sar_sha256(fullfile(dest,a.name)),a.sha256), return; end
+end
+copyfile(mf,fullfile(dest,'metrics.json'));
+log=fullfile(big,'report','run.log');
+if isfile(log), copyfile(log,fullfile(dest,'run.log')); end
+ok=true;
+end
+
+function cleanup_runs(parent,keep,disk)
+% Delete superseded run directories, never the one this run used. Default keeps
+% two most recent in addition to the active one; SAR_KEEP_RUNS overrides, and 0
+% disables deletion entirely so nothing is removed without an explicit choice.
+keep_n=str2double(getenv('SAR_KEEP_RUNS'));
+if isnan(keep_n), keep_n=2; end
+if keep_n<0, keep_n=0; end
+d=dir(parent); d=d([d.isdir] & ~startsWith({d.name},'.'));
+if isempty(d), return; end
+stamps=[d.datenum]; order=sort(stamps,'descend');
+% Protect the active directory and the newest keep_n others.
+protected={};
+% Newest first, with the active directory pinned to the front so it is never
+% considered for deletion regardless of its timestamp.
+[~,act]=fileparts(keep);
+[~,ord]=sort([d.datenum],'descend');
+actIdx=find(strcmp({d.name},act),1);
+if ~isempty(actIdx), ord=[actIdx, ord(ord~=actIdx)]; end
+ndel=max(0,numel(d)-keep_n-1);
+removed=0; freed=0; gone={};
+for j=1:ndel
+    victim=fullfile(parent,d(ord(end-j+1)).name);
+    if isfolder(victim) && ~strcmp(victim,keep)
+        s=dir(fullfile(victim,'**','*'));
+        bytes=sum([s(~[s.isdir]).bytes]);
+        try
+            rmdir(victim,'s');
+            removed=removed+1; freed=freed+bytes; gone{end+1}=d(ord(end-j+1)).name; %#ok<AGROW>
+        catch err
+            fprintf('CLEANUP_SKIP %s\n',err.message);
+        end
+    end
+end
+if removed>0
+    fprintf('CLEANUP removed %d run(s), %.0f MiB freed (keep %d + active)\n', ...
+        removed,freed/2^20,keep_n);
+end
+try
+    idx=fullfile(disk,'INDEX.md');
+    if isfile(idx)
+        t=fileread(idx);
+        for j=1:numel(gone)
+            t=regexprep(t,['\| `' gone{j} '/`[^\n]*\n'],'');
+        end
+        fid=fopen(idx,'w'); fprintf(fid,'%s',t); fclose(fid);
+    end
+catch err
+    fprintf('CLEANUP_INDEX_SKIP %s\n',err.message);
+end
 end
 
 function index_run(storage,big,source,artifacts,repo)
