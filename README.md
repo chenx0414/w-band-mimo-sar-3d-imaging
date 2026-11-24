@@ -11,7 +11,7 @@
 | 地面细图 | 读取独立通道窗和文件，按窗口内相位和窗口间相关性聚焦，目标个数未知 |
 | 质量对照 | 同场景原始 Full BP、相同支持长度的 DPSS 加权粗图，以及已归档的仅粗图反演基线 |
 
-[机地原型、格式与实测结果](docs/air-ground.md) · [三维模型与研究约定](docs/presumming-prd.md) · [相似工作与创新性](docs/related-work.md) · [成像算法思想盘点](docs/algorithm-survey.md) · [自聚焦文献精读](docs/autofocus-reading.md) · [误差的一维模型](docs/error-model.md) · [点对剖面](output/air-ground/profiles.png)
+[机地原型、格式与实测结果](docs/air-ground.md) · [三维模型与研究约定](docs/presumming-prd.md) · [相似工作与创新性](docs/related-work.md) · [成像算法思想盘点](docs/algorithm-survey.md) · [自聚焦文献精读](docs/autofocus-reading.md) · [误差的一维模型](docs/error-model.md) · [里程碑：沿航迹误差闭环](docs/milestone-along-track.md) · [点对剖面](output/air-ground/profiles.png)
 
 ## 运行
 
