@@ -1,0 +1,57 @@
+Vertical vibration: amplitude, cycles, aperture
+执行：MATLAB R2021b · MACI64 · src/error_vibration.m
+Started: 20261125T194945
+SOURCE_SHA256 a13d38a53cd183900bcb41dd0f4d8a5fb11f6edce8a014039f2e26aab7d24dd7
+HELPER_SHA256 117876a6530fab08844f09daea42697bd0fd7025a1d1902b6037bae56a8ae032
+Full aperture 14.0 m = 0.280 s at 50 m/s; Doppler bandwidth 7.1 Hz
+Paired echo displacement n*lambda*R/(2L):
+  L=14.0 m n=1 ->   0.57 m
+  L=14.0 m n=4 ->   2.29 m
+  L= 4.0 m n=1 ->   2.00 m
+  L= 4.0 m n=4 ->   8.01 m
+14m  n=1 clean: y width 0.5052 PSLR -13.28 ISLR -11.09 (window +-2.1 m, echo at 0.57 m)
+14m  n=1 A= 0.05 mm Phi= 0.196 | width  0.5060 PSLR -11.51 ISLR -10.60 | echo    NaN dB
+14m  n=1 A= 0.20 mm Phi= 0.785 | width  0.5223 PSLR  -6.43 ISLR  -7.28 | echo    NaN dB
+14m  n=1 A= 0.20 mm corrected | width  0.5052 PSLR -13.28
+14m  n=1 A= 1.00 mm Phi= 3.923 | width  0.9961 PSLR  -0.54 ISLR   1.18 | echo    NaN dB
+14m  n=4 clean: y width 0.5043 PSLR -13.28 ISLR -10.40 (window +-3.8 m, echo at 2.29 m)
+14m  n=4 A= 0.05 mm Phi= 0.196 | width  0.5044 PSLR -12.81 ISLR  -9.51 | echo  -16.6 dB
+14m  n=4 A= 0.20 mm Phi= 0.785 | width  0.5040 PSLR  -7.24 ISLR  -3.18 | echo   -7.2 dB
+14m  n=4 A= 0.20 mm corrected | width  0.5043 PSLR -13.28
+14m  n=4 A= 1.00 mm Phi= 3.923 | width  0.5042 PSLR -11.09 ISLR  -6.56 | echo  -13.4 dB
+4m   n=1 clean: y width 1.7642 PSLR -13.26 ISLR -13.04 (window +-3.5 m, echo at 2.00 m)
+4m   n=1 A= 0.05 mm Phi= 0.196 | width  1.7644 PSLR -13.20 ISLR -13.04 | echo  -11.5 dB
+4m   n=1 A= 0.20 mm Phi= 0.785 | width  1.7659 PSLR -12.92 ISLR -13.08 | echo   -7.6 dB
+4m   n=1 A= 0.20 mm corrected | width  1.7642 PSLR -13.26
+4m   n=1 A= 1.00 mm Phi= 3.923 | width  1.8083 PSLR -10.32 ISLR -11.64 | echo   -0.1 dB
+4m   n=4 clean: y width 1.7621 PSLR -13.26 ISLR -10.71 (window +-9.5 m, echo at 8.01 m)
+4m   n=4 A= 0.05 mm Phi= 0.196 | width  1.7691 PSLR -11.11 ISLR -10.10 | echo  -22.2 dB
+4m   n=4 A= 0.20 mm Phi= 0.785 | width  1.8146 PSLR  -5.39 ISLR  -6.21 | echo  -18.9 dB
+4m   n=4 A= 0.20 mm corrected | width  1.7621 PSLR -13.26
+4m   n=4 A= 1.00 mm Phi= 3.923 | width  1.4601 PSLR  -1.04 ISLR   5.74 | echo   -1.1 dB
+
+    aperture        state        cycles    y_width_m    y_pslr_db    y_islr_db    amplitude_mm    predicted_offset_m    phase_amplitude_rad    echo_level_db
+    ________    _____________    ______    _________    _________    _________    ____________    __________________    ___________________    _____________
+
+    {'14m'}     {'clean'    }      1        0.50515      -13.279      -11.086            0             0.57209                      0                    0  
+    {'14m'}     {'error'    }      1        0.50596      -11.507      -10.596         0.05             0.57209                0.19617                  NaN  
+    {'14m'}     {'error'    }      1        0.52227      -6.4321      -7.2783          0.2             0.57209                0.78468                  NaN  
+    {'14m'}     {'corrected'}      1        0.50515      -13.279      -11.086          0.2             0.57209                0.78468                  NaN  
+    {'14m'}     {'error'    }      1        0.99608     -0.54215       1.1766            1             0.57209                 3.9234                  NaN  
+    {'14m'}     {'clean'    }      4        0.50435      -13.282      -10.401            0              2.2883                      0                    0  
+    {'14m'}     {'error'    }      4         0.5044      -12.808      -9.5062         0.05              2.2883                0.19617              -16.638  
+    {'14m'}     {'error'    }      4        0.50398      -7.2386      -3.1805          0.2              2.2883                0.78468              -7.2386  
+    {'14m'}     {'corrected'}      4        0.50435      -13.282      -10.401          0.2              2.2883                0.78468              -20.792  
+    {'14m'}     {'error'    }      4        0.50424      -11.089      -6.5577            1              2.2883                 3.9234              -13.353  
+    {'4m' }     {'clean'    }      1         1.7642      -13.262      -13.039            0              2.0023                      0                    0  
+    {'4m' }     {'error'    }      1         1.7644      -13.197      -13.042         0.05              2.0023                0.19617              -11.468  
+    {'4m' }     {'error'    }      1         1.7659      -12.922      -13.076          0.2              2.0023                0.78468              -7.5648  
+    {'4m' }     {'corrected'}      1         1.7642      -13.262      -13.039          0.2              2.0023                0.78468              -13.221  
+    {'4m' }     {'error'    }      1         1.8083      -10.316      -11.638            1              2.0023                 3.9234            -0.081283  
+    {'4m' }     {'clean'    }      4         1.7621      -13.261      -10.707            0              8.0092                      0                    0  
+    {'4m' }     {'error'    }      4         1.7691      -11.113      -10.102         0.05              8.0092                0.19617              -22.179  
+    {'4m' }     {'error'    }      4         1.8146      -5.3929      -6.2103          0.2              8.0092                0.78468              -18.924  
+    {'4m' }     {'corrected'}      4         1.7621      -13.261      -10.707          0.2              8.0092                0.78468              -23.026  
+    {'4m' }     {'error'    }      4         1.4601      -1.0374       5.7378            1              8.0092                 3.9234              -1.1184  
+
+ERROR_VIBRATION_COMPLETE in 737.213 s
