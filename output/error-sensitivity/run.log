@@ -1,0 +1,77 @@
+Phase sensitivity to each degree of freedom
+执行：MATLAB R2021b · MACI64 · src/error_sensitivity.m
+Started: 20261125T165243
+SOURCE_SHA256 6400616def8cd345a806cbc755a4247cdc0e2fe12e6ea1a91316ff0333df068a
+  nadir    dx     done
+  nadir    du     done
+  nadir    dh     done
+  nadir    roll   done
+  nadir    pitch  done
+  nadir    yaw    done
+  off-axis dx     done
+  off-axis du     done
+  off-axis dh     done
+  off-axis roll   done
+  off-axis pitch  done
+  off-axis yaw    done
+  edge     dx     done
+  edge     du     done
+  edge     dh     done
+  edge     roll   done
+  edge     pitch  done
+  edge     yaw    done
+
+Phase rms per unit rms of the perturbation (rad per mm, or per mrad)
+target   dof         constant         ramp      ratio
+nadir    dx         4.360e-04    4.360e-04       1.00
+nadir    du         3.174e-03    4.259e-03       1.34
+nadir    dh         3.923e+00    3.923e+00       1.00
+nadir    roll       2.180e+00    2.180e+00       1.00
+nadir    pitch      0.000e+00    0.000e+00       0.00
+nadir    yaw        1.764e-03    2.367e-03       1.34
+off-axis dx         8.875e-03    8.875e-03       1.00
+off-axis du         4.301e-03    5.154e-03       1.20
+off-axis dh         3.923e+00    3.923e+00       1.00
+off-axis roll       2.180e+00    2.180e+00       1.00
+off-axis pitch      0.000e+00    0.000e+00       0.00
+off-axis yaw        2.389e-03    2.866e-03       1.20
+edge     dx         9.418e-03    9.419e-03       1.00
+edge     du         3.383e-03    4.416e-03       1.31
+edge     dh         3.923e+00    3.923e+00       1.00
+edge     roll       2.180e+00    2.180e+00       1.00
+edge     pitch      0.000e+00    0.000e+00       0.00
+edge     yaw        1.881e-03    2.456e-03       1.31
+
+Constant form: how much of the phase varies along each axis
+target   dof          sigma    along-track        channel
+nadir    dx       4.360e-04          0.000          1.000
+nadir    du       3.174e-03          1.000          0.000
+nadir    dh       3.923e+00          0.000          0.000
+nadir    roll     2.180e+00          0.000          1.000
+nadir    pitch    0.000e+00            NaN            NaN
+nadir    yaw      1.764e-03          1.000          1.000
+off-axis dx       8.875e-03          0.000          0.049
+off-axis du       4.301e-03          0.738          0.000
+off-axis dh       3.923e+00          0.000          0.000
+off-axis roll     2.180e+00          0.000          1.000
+off-axis pitch    0.000e+00            NaN            NaN
+off-axis yaw      2.389e-03          0.738          1.000
+edge     dx       9.418e-03          0.000          0.046
+edge     du       3.383e-03          0.938          0.000
+edge     dh       3.923e+00          0.000          0.000
+edge     roll     2.180e+00          0.000          1.000
+edge     pitch    0.000e+00            NaN            NaN
+edge     yaw      1.881e-03          0.937          1.000
+
+Relative to along-track displacement (constant form, ratio of sigma):
+  dx      4.360e-04  (    0.14x du)
+  du      3.174e-03  (    1.00x du)
+  dh      3.923e+00  ( 1236.14x du)
+  roll    2.180e+00  (  686.99x du)
+  pitch   0.000e+00  (    0.00x du)
+  yaw     1.764e-03  (    0.56x du)
+
+Target independence: roll and height give the same sigma for all targets;
+the translations do not, so a single "per millimetre" figure for them is
+only meaningful once the target is named.
+ERROR_SENSITIVITY_COMPLETE in 78.720 s
