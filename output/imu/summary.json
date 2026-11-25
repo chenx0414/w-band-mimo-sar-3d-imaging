@@ -1,0 +1,373 @@
+{
+ "source_sha256": "8fffda278346601855c9b0064c1b29637032ed68264223552d32b36655ee5046",
+ "python": "3.13.13",
+ "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+ "runs": [
+  {
+   "file": "TM_001_20260724_111518_L_纯惯性角.xlsx",
+   "rows": 4381,
+   "rows_rejected_zero": 52,
+   "rows_collapsed_to_second": 1533,
+   "duration_s": 4772.0,
+   "median_sample_interval_s": 1.0,
+   "sample_rate_hz": 1.0,
+   "samples_per_track": 0.28,
+   "all": {
+    "roll_std_rad": 0.17135494577201088,
+    "fraction_beyond_5deg": 0.31842045195160923
+   },
+   "straight": {
+    "fraction_of_samples": 0.45332115955261354,
+    "roll_std_rad": 0.013371050276472417,
+    "roll_peak_to_peak_rad": 0.2830051382108806,
+    "roll_abs_quantiles_rad": {
+     "50": 0.0066322511575784525,
+     "90": 0.01514073126105081,
+     "99": 0.04324053221815959
+    },
+    "pitch_std_rad": 0.05549373100597397,
+    "contiguous_segments": 28,
+    "increment_std_rad": 0.004521030317719816,
+    "structure_function": [
+     {
+      "lag_samples": 1,
+      "tau_s": 1.0,
+      "segments_used": 28,
+      "rms_change_rad": 0.004521030317719816,
+      "length_m": 50.0
+     },
+     {
+      "lag_samples": 2,
+      "tau_s": 2.0,
+      "segments_used": 28,
+      "rms_change_rad": 0.0056117613881575944,
+      "length_m": 100.0
+     },
+     {
+      "lag_samples": 4,
+      "tau_s": 4.0,
+      "segments_used": 28,
+      "rms_change_rad": 0.005990406673202654,
+      "length_m": 200.0
+     },
+     {
+      "lag_samples": 8,
+      "tau_s": 9.0,
+      "segments_used": 23,
+      "rms_change_rad": 0.006369604490901352,
+      "length_m": 450.0
+     },
+     {
+      "lag_samples": 16,
+      "tau_s": 17.0,
+      "segments_used": 11,
+      "rms_change_rad": 0.0060927777819573935,
+      "length_m": 850.0
+     },
+     {
+      "lag_samples": 32,
+      "tau_s": 35.0,
+      "segments_used": 10,
+      "rms_change_rad": 0.005483367650584609,
+      "length_m": 1750.0
+     },
+     {
+      "lag_samples": 64,
+      "tau_s": 76.0,
+      "segments_used": 7,
+      "rms_change_rad": 0.0047916952090221706,
+      "length_m": 3800.0
+     }
+    ]
+   },
+   "per_track": {
+    "lower_rad": 4.926176417647732e-05,
+    "upper_rad": 0.0012658884889615485,
+    "ratio": 25.69718137634249,
+    "decorrelation_length_m": 3800.0,
+    "upper_cross_track_shift_m": 6.330961510994496,
+    "upper_phase_rad": 2.0674939948893036,
+    "aperture_s": 0.28,
+    "aperture_fraction_of_sample": 0.28
+   },
+   "if_array_followed_airframe": {
+    "shift_from_straight_std_m": 66.87129664269385,
+    "shift_from_all_std_m": 856.9803547949808,
+    "phase_from_straight_std_rad": 21.83807372689475
+   },
+   "notes": [
+    "解析说明",
+    "源文件：TM_001_20260724_111518_L.dat",
+    "角度仍是激光惯导帧 0x59 的子帧 2：俯仰字节 25-26，滚转字节 27-28，航向字节 29-30，分辨率 0.01°。",
+    "记录头的年月日时分秒全为 0。时间改用同一文件中北三帧 0x57 的子帧 2。",
+    "0x57 子帧2按协议读取：字节19低4位是 UTC 月，bit4 为时间有效；字节20低5位是 UTC 日；字节21-24是 UTC 当天毫秒。",
+    "有效时间锚点 7925 条，拒绝 0 条，校验失败帧 0。日期全部是 7 月 24 日。",
+    "帧内没有年份。月、日与文件名 20260724 一致，年份用 2026。",
+    "表中时间是北京时间，等于帧内 UTC 加 8 小时。文件名 11:15:18 也是这个时区。",
+    "0x59 本身没有日历时间。每条角度用前后两条 0x57 子帧2，按记录序号线性插值，四舍五入到毫秒。",
+    "0x57 子帧2相邻间隔的中位数是 0.6 秒。记录流本身大约每 12 毫秒一条。",
+    "时间范围：2026-07-24 11:15:07.209 至 2026-07-24 12:34:39.104。共 5966 行。",
+    "落在首条 0x57 之前或末条 0x57 之后的角度有 1 条，按相邻一段的速率外推。",
+    "序号仍是 0x59 子帧2在文件中的出现顺序，从 1 编号。"
+   ],
+   "sha256": "4cff29d80f48c3bdb88400de26c357a789133d882362a8f95d257a7c75dc7362"
+  },
+  {
+   "file": "TM_003_20260306_224918_L_纯惯性角.xlsx",
+   "rows": 9645,
+   "rows_rejected_zero": 213,
+   "rows_collapsed_to_second": 4772,
+   "duration_s": 9732.0,
+   "median_sample_interval_s": 1.0,
+   "sample_rate_hz": 1.0,
+   "samples_per_track": 0.28,
+   "all": {
+    "roll_std_rad": 0.11761295207547719,
+    "fraction_beyond_5deg": 0.14515292897874546
+   },
+   "straight": {
+    "fraction_of_samples": 0.7477449455676516,
+    "roll_std_rad": 0.010344958807114842,
+    "roll_peak_to_peak_rad": 0.17898351479201852,
+    "roll_abs_quantiles_rad": {
+     "50": 0.007243116395776468,
+     "90": 0.015533430342749534,
+     "99": 0.044962299525252124
+    },
+    "pitch_std_rad": 0.05019672871598329,
+    "contiguous_segments": 89,
+    "increment_std_rad": 0.0043837722043099745,
+    "structure_function": [
+     {
+      "lag_samples": 1,
+      "tau_s": 1.0,
+      "segments_used": 89,
+      "rms_change_rad": 0.0043837722043099745,
+      "length_m": 50.0
+     },
+     {
+      "lag_samples": 2,
+      "tau_s": 2.0,
+      "segments_used": 89,
+      "rms_change_rad": 0.005232206869966767,
+      "length_m": 100.0
+     },
+     {
+      "lag_samples": 4,
+      "tau_s": 4.0,
+      "segments_used": 89,
+      "rms_change_rad": 0.00645266129727989,
+      "length_m": 200.0
+     },
+     {
+      "lag_samples": 8,
+      "tau_s": 8.0,
+      "segments_used": 84,
+      "rms_change_rad": 0.0075796609438803664,
+      "length_m": 400.0
+     },
+     {
+      "lag_samples": 16,
+      "tau_s": 16.0,
+      "segments_used": 63,
+      "rms_change_rad": 0.007710161091751575,
+      "length_m": 800.0
+     },
+     {
+      "lag_samples": 32,
+      "tau_s": 32.0,
+      "segments_used": 42,
+      "rms_change_rad": 0.0067637646774225445,
+      "length_m": 1600.0
+     },
+     {
+      "lag_samples": 64,
+      "tau_s": 64.0,
+      "segments_used": 24,
+      "rms_change_rad": 0.005937172191744181,
+      "length_m": 3200.0
+     }
+    ]
+   },
+   "per_track": {
+    "lower_rad": 4.5259194781127433e-05,
+    "upper_rad": 0.001227456217206793,
+    "ratio": 27.120593354405592,
+    "decorrelation_length_m": 3200.0,
+    "upper_cross_track_shift_m": 6.138754033494613,
+    "upper_phase_rad": 2.004725045052266,
+    "aperture_s": 0.28,
+    "aperture_fraction_of_sample": 0.28
+   },
+   "if_array_followed_airframe": {
+    "shift_from_straight_std_m": 51.73720798614274,
+    "shift_from_all_std_m": 588.2058959198765,
+    "phase_from_straight_std_rad": 16.89575377103916
+   },
+   "notes": [
+    "解析说明",
+    "源文件：TM_003_20260306_224918_L.dat",
+    "只保留激光惯导下行帧 0x59 的子帧 2。",
+    "纯惯性俯仰角：帧字节 25-26，有符号，0.01°。",
+    "纯惯性滚转角：帧字节 27-28，有符号，0.01°。",
+    "纯惯性航向角：帧字节 29-30，无符号，0.01°。",
+    "字节位置按《FHN5遥测遥控接口通讯协议》激光惯导帧子帧2。",
+    "校验按协议：帧内前 30 字节 CRC-CCITT（多项式 0x1021，初值 0），低字节在前。校验失败的帧未写入。",
+    "写入行数：14630。校验失败的 0x59 帧：0。",
+    "0x59 子帧计数：{0: 14626, 1: 14625, 2: 14630, 3: 14638}。",
+    "子帧2纯惯性三轴与同一帧主帧组合俯仰/滚转/航向逐字节相同：14630/14630（100.00%）。",
+    "子帧2航姿三轴与主帧组合角逐字节相同：14630/14630。",
+    "59.c 将子帧2 的纯惯性俯仰角、纯惯性滚转角改成 718D 差分侧偏和毫米波高度修正，且子帧只发送 0、1、2。",
+    "本记录子帧为 0、1、2、3，上述字节在校验范围内且为角度，因此按协议文档导出，不按 59.c 的改写解释。",
+    "时间来自记录头的年月日时分秒，精确到秒。同一秒内有多条子帧2时全部保留。",
+    "时间范围：2026-03-06 22:52:20 至 2026-03-07 01:37:17。",
+    "首条非全零姿态：2026-03-06 22:55:05，0.96，0.07，181.22。",
+    "子帧1 组合导航状态：主卫导组合 11850，从卫导组合 2226，精对准 290，对准/待机 120，纯惯性 87，粗对准 52"
+   ],
+   "sha256": "9762c6c4ba480e2d89c7b69fa0310f9c5953d7d7642acd6ca15555f90da36af9"
+  },
+  {
+   "file": "TM_003_20260306_224919_S_纯惯性角.xlsx",
+   "rows": 8852,
+   "rows_rejected_zero": 236,
+   "rows_collapsed_to_second": 4346,
+   "duration_s": 9735.0,
+   "median_sample_interval_s": 1.0,
+   "sample_rate_hz": 1.0,
+   "samples_per_track": 0.28,
+   "all": {
+    "roll_std_rad": 0.1180797987079751,
+    "fraction_beyond_5deg": 0.1457297785811116
+   },
+   "straight": {
+    "fraction_of_samples": 0.7493221870763669,
+    "roll_std_rad": 0.010216516827172999,
+    "roll_peak_to_peak_rad": 0.17898351479201852,
+    "roll_abs_quantiles_rad": {
+     "50": 0.007330382858376184,
+     "90": 0.0153588974175501,
+     "99": 0.04483401782523051
+    },
+    "pitch_std_rad": 0.04981443511138875,
+    "contiguous_segments": 79,
+    "increment_std_rad": 0.00446117122233288,
+    "structure_function": [
+     {
+      "lag_samples": 1,
+      "tau_s": 1.0,
+      "segments_used": 79,
+      "rms_change_rad": 0.00446117122233288,
+      "length_m": 50.0
+     },
+     {
+      "lag_samples": 2,
+      "tau_s": 2.0,
+      "segments_used": 79,
+      "rms_change_rad": 0.005296767416721732,
+      "length_m": 100.0
+     },
+     {
+      "lag_samples": 4,
+      "tau_s": 4.0,
+      "segments_used": 79,
+      "rms_change_rad": 0.0065250254471784,
+      "length_m": 200.0
+     },
+     {
+      "lag_samples": 8,
+      "tau_s": 8.0,
+      "segments_used": 75,
+      "rms_change_rad": 0.007670501449521915,
+      "length_m": 400.0
+     },
+     {
+      "lag_samples": 16,
+      "tau_s": 16.0,
+      "segments_used": 59,
+      "rms_change_rad": 0.007782916127761223,
+      "length_m": 800.0
+     },
+     {
+      "lag_samples": 32,
+      "tau_s": 32.0,
+      "segments_used": 40,
+      "rms_change_rad": 0.006922669484301642,
+      "length_m": 1600.0
+     },
+     {
+      "lag_samples": 64,
+      "tau_s": 64.0,
+      "segments_used": 24,
+      "rms_change_rad": 0.00617655993246663,
+      "length_m": 3200.0
+     }
+    ]
+   },
+   "per_track": {
+    "lower_rad": 4.469726111888186e-05,
+    "upper_rad": 0.0012491279422532065,
+    "ratio": 27.94640904128075,
+    "decorrelation_length_m": 3200.0,
+    "upper_cross_track_shift_m": 6.247138664796736,
+    "upper_phase_rad": 2.040120075327885,
+    "aperture_s": 0.28,
+    "aperture_fraction_of_sample": 0.28
+   },
+   "if_array_followed_airframe": {
+    "shift_from_straight_std_m": 51.0948439560576,
+    "shift_from_all_std_m": 590.540689298325,
+    "phase_from_straight_std_rad": 16.68597777217587
+   },
+   "notes": [
+    "解析说明",
+    "源文件：TM_003_20260306_224919_S.dat",
+    "只保留激光惯导下行帧 0x59 的子帧 2。",
+    "纯惯性俯仰角：帧字节 25-26，有符号，0.01°。",
+    "纯惯性滚转角：帧字节 27-28，有符号，0.01°。",
+    "纯惯性航向角：帧字节 29-30，无符号，0.01°。",
+    "字节位置按《FHN5遥测遥控接口通讯协议》激光惯导帧子帧2。",
+    "校验按协议：帧内前 30 字节 CRC-CCITT（多项式 0x1021，初值 0），低字节在前。校验失败的帧未写入。",
+    "写入行数：13434。校验失败的 0x59 帧：0。",
+    "0x59 子帧计数：{0: 13438, 1: 12054, 2: 13434, 3: 12029}。",
+    "子帧2纯惯性三轴与同一帧主帧组合俯仰/滚转/航向逐字节相同：13434/13434（100.00%）。",
+    "子帧2航姿三轴与主帧组合角逐字节相同：13434/13434。",
+    "59.c 将子帧2 的纯惯性俯仰角、纯惯性滚转角改成 718D 差分侧偏和毫米波高度修正，且子帧只发送 0、1、2。",
+    "本记录子帧为 0、1、2、3，上述字节在校验范围内且为角度，因此按协议文档导出，不按 59.c 的改写解释。",
+    "时间来自记录头的年月日时分秒，精确到秒。同一秒内有多条子帧2时全部保留。",
+    "时间范围：2026-03-06 22:52:51 至 2026-03-07 01:37:18。",
+    "首条非全零姿态：2026-03-06 22:55:03，0.97，0.07，181.23。",
+    "子帧1 组合导航状态：主卫导组合 9314，从卫导组合 2097，精对准 358，对准/待机 108，粗对准 90，纯惯性 87"
+   ],
+   "sha256": "aaa0a0738eeba67d30c0c798844efaf8fe8ed64cf7430c26660bce6ec3f3fd6a"
+  }
+ ],
+ "gate": {
+  "tool_sha256": "8fffda278346601855c9b0064c1b29637032ed68264223552d32b36655ee5046",
+  "python": "3.13.13",
+  "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+  "quantisation_step_rad": 0.00017453292519943296,
+  "quantisation_to_cross_track_m": 0.8728740655074041,
+  "rejection_requirements": [
+   {
+    "position_budget_m": 1.0,
+    "allowed_array_roll_rad": 0.00019995201151723588,
+    "rejection_ratio": 66.87129664269385,
+    "rejection_db": 36.50479488610279
+   },
+   {
+    "position_budget_m": 4.9085,
+    "allowed_array_roll_rad": 0.0009814644485323524,
+    "rejection_ratio": 13.623570671833319,
+    "rejection_db": 22.685818979490747
+   }
+  ],
+  "independent_flights": 2,
+  "heading_rate_limit_deg_s": 0.5
+ },
+ "artifacts": [
+  {
+   "name": "attitude.png",
+   "sha256": "2eeed5864e47a60942e01b93afb81d0c7a176a1b9520109dccc307645ac40eba"
+  }
+ ]
+}

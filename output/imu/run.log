@@ -1,0 +1,52 @@
+Inertial attitude summary
+执行：Python 3.13.13 · macOS-27.3-arm64-arm-64bit-Mach-O · tools/imu_stats.py
+Started: 2026-11-25T06:53:47.997152+00:00
+SOURCE_SHA256 8fffda278346601855c9b0064c1b29637032ed68264223552d32b36655ee5046
+
+TM_001_20260724_111518_L_纯惯性角.xlsx
+  rows 4381  duration 4772 s  rate 1.00 Hz  samples per track 0.28
+  all samples     : roll std 9.82 deg, 32 pct beyond 5 deg
+  survey segments : 45 pct of samples, roll std 0.77 deg = 13.4 mrad
+                    |roll| p50 0.38 deg, p90 0.87, p99 2.48
+                    one-sample increment 4.5 mrad
+  aperture 280 ms vs sample 1000 ms -> 28 pct of one sample
+  14 m track bracket: 0.05 to 1.27 mrad  (26x), decorrelation at 3800 m
+                    as a rate: 0.004 to 0.090 mrad/m (the error experiment used 0.100)
+  uncorrected upper bound: shift 6.3 m, phase 2.1 rad
+  if the array followed the airframe uncompensated: survey 66.9 m, turns 857 m
+
+TM_003_20260306_224918_L_纯惯性角.xlsx
+  rows 9645  duration 9732 s  rate 1.00 Hz  samples per track 0.28
+  all samples     : roll std 6.74 deg, 15 pct beyond 5 deg
+  survey segments : 75 pct of samples, roll std 0.59 deg = 10.3 mrad
+                    |roll| p50 0.42 deg, p90 0.89, p99 2.58
+                    one-sample increment 4.4 mrad
+  aperture 280 ms vs sample 1000 ms -> 28 pct of one sample
+  14 m track bracket: 0.05 to 1.23 mrad  (27x), decorrelation at 3200 m
+                    as a rate: 0.003 to 0.088 mrad/m (the error experiment used 0.100)
+  uncorrected upper bound: shift 6.1 m, phase 2.0 rad
+  if the array followed the airframe uncompensated: survey 51.7 m, turns 588 m
+
+TM_003_20260306_224919_S_纯惯性角.xlsx
+  rows 8852  duration 9735 s  rate 1.00 Hz  samples per track 0.28
+  all samples     : roll std 6.77 deg, 15 pct beyond 5 deg
+  survey segments : 75 pct of samples, roll std 0.59 deg = 10.2 mrad
+                    |roll| p50 0.42 deg, p90 0.88, p99 2.57
+                    one-sample increment 4.5 mrad
+  aperture 280 ms vs sample 1000 ms -> 28 pct of one sample
+  14 m track bracket: 0.04 to 1.25 mrad  (28x), decorrelation at 3200 m
+                    as a rate: 0.003 to 0.089 mrad/m (the error experiment used 0.100)
+  uncorrected upper bound: shift 6.2 m, phase 2.0 rad
+  if the array followed the airframe uncompensated: survey 51.1 m, turns 591 m
+
+Suppression implied by a cross-track position budget (survey roll std 13.4 mrad):
+  budget 1.000 m -> array roll <= 0.200 mrad, reject 67x = 36.5 dB
+  budget 4.909 m -> array roll <= 0.981 mrad, reject 14x = 22.7 dB
+
+The per-position roll estimator has no ambiguity problem here: the
+largest gap between distinct virtual element positions is 0.02 m, so
+the unwrapped limit is about 80 mrad and the measured change per track
+is far inside it.
+
+quantisation 0.01 deg = 0.175 mrad -> 0.87 m cross track
+IMU_STATS_COMPLETE

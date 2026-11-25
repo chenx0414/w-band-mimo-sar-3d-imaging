@@ -75,6 +75,38 @@ def check_run(script, directory, marker, tables, figures):
             raise ValueError(f"source mismatch: {helper}")
 
 
+def check_imu():
+    """The attitude summary is generated data: bind it to its source and inputs.
+
+    The workbooks are the only measured data in the repository, so their hashes are
+    recorded in the summary rather than recomputed from a size or a timestamp.
+    """
+    folder = ROOT / "output" / "imu"
+    summary = json.loads((folder / "summary.json").read_text())
+    tool = sha256(ROOT / "tools" / "imu_stats.py")
+    if summary["source_sha256"] != tool:
+        raise ValueError("tools/imu_stats.py changed since the summary was written")
+    log = (folder / "run.log").read_text()
+    lines = log.splitlines()
+    if (tool not in log
+            or not any("执行：" in line and "tools/imu_stats.py" in line
+                       for line in lines[:4])
+            or not lines or lines[-1] != "IMU_STATS_COMPLETE"
+            or "Traceback" in log):
+        raise ValueError("source or completion record does not match")
+    for run in summary["runs"]:
+        source = ROOT / "data" / "imu" / run["file"]
+        if sha256(source) != run["sha256"]:
+            raise ValueError(f"input workbook changed: {run['file']}")
+        if run["straight"]["roll_std_rad"] <= 0 or not run["straight"]["structure_function"]:
+            raise ValueError(f"empty statistics for {run['file']}")
+    recorded = {item["name"]: item["sha256"] for item in summary["artifacts"]}
+    for name, digest in recorded.items():
+        path = folder / name
+        if not path.is_file() or path.stat().st_size == 0 or sha256(path) != digest:
+            raise ValueError(f"artifact mismatch: {name}")
+
+
 def main():
     errors = []
     for run in RUNS:
@@ -94,7 +126,13 @@ def main():
         print("PASS iq-presum")
     except (OSError, ValueError) as exc:
         errors.append(f"iq-presum: {exc}")
-    for doc in (ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "docs/presumming-prd.md", ROOT / "docs/air-ground.md"):
+    try:
+        check_imu()
+        print("PASS imu-stats")
+    except (OSError, ValueError, KeyError) as exc:
+        errors.append(f"imu-stats: {exc}")
+    for doc in (ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "docs/presumming-prd.md",
+                ROOT / "docs/air-ground.md", ROOT / "docs/imu-data.md"):
         for link in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
             target = urlsplit(link.strip("<>"))
             if not target.scheme and target.path and not (doc.parent / unquote(target.path)).exists():
