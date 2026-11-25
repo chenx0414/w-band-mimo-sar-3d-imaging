@@ -39,6 +39,7 @@ RUNS = (
      ("realistic.csv", "components.csv"), ("realistic",)),
     ("error_sensitivity", "error-sensitivity", "ERROR_SENSITIVITY_COMPLETE",
      ("sensitivity.csv",), ("sensitivity",)),
+    ("error_yaw", "error-yaw", "ERROR_YAW_COMPLETE", ("yaw.csv",), ("yaw",)),
 )
 
 
@@ -62,7 +63,7 @@ def check_run(script, directory, marker, tables, figures):
     for name in sorted(expected):
         if (folder / name).stat().st_size == 0:
             raise ValueError(f"empty artifact: {name}")
-    if script in {"air_ground_demo", "along_compare", "along_baq", "error_model_check", "error_inject", "error_estimate", "error_multi", "irf_selftest", "error_roll", "error_roll_fix", "error_roll_real", "error_sensitivity"}:
+    if script in {"air_ground_demo", "along_compare", "along_baq", "error_model_check", "error_inject", "error_estimate", "error_multi", "irf_selftest", "error_roll", "error_roll_fix", "error_roll_real", "error_sensitivity", "error_yaw"}:
         hashes = {item["name"]: item["sha256"] for item in metrics["artifacts"]}
         if hashes.keys() != expected or any(sha256(folder / name) != hashes[name] for name in expected):
             raise ValueError("artifact hashes do not match")
@@ -74,15 +75,26 @@ def check_run(script, directory, marker, tables, figures):
         "error_roll": (("sar_irf", "helper_sha256"),),
         "error_roll_fix": (("sar_irf", "helper_sha256"),),
         "error_roll_real": (("sar_irf", "helper_sha256"),),
+        "error_yaw": (("sar_irf", "helper_sha256"),),
     }.get(script, ())
     for helper, key in helpers:
         if sha256(ROOT / "src" / f"{helper}.m") != metrics[key]:
             raise ValueError(f"source mismatch: {helper}")
     if script == "error_roll_real":
-        # The amplitudes come from the attitude summary, so a regenerated summary
-        # with different statistics must not silently keep the old images.
-        if sha256(ROOT / "output/imu/summary.json") != metrics["imu_summary_sha256"]:
-            raise ValueError("output/imu/summary.json changed since the run")
+        # The amplitudes come from the attitude summary. Bind to the two numbers the
+        # run actually used rather than to the whole file: adding an unrelated field
+        # to the summary should not force a four minute re-run, but a change to the
+        # roll statistics must.
+        summary = json.loads((ROOT / "output/imu/summary.json").read_text())
+        match = [r for r in summary["runs"] if r["file"] == metrics["flight"]]
+        if len(match) != 1:
+            raise ValueError("attitude summary no longer carries the flight used")
+        source = match[0]
+        if abs(source["straight"]["roll_std_rad"] - metrics["phi0_rad"]) > 1e-12:
+            raise ValueError("survey roll used by the run has changed")
+        rate = source["per_track"]["upper_rad"] / source["per_track"]["track_m"]
+        if abs(rate - metrics["psi_rad_per_m"]) > 1e-12:
+            raise ValueError("survey roll rate used by the run has changed")
 
 
 def check_imu():

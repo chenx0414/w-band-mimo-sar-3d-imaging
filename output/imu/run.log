@@ -1,7 +1,7 @@
 Inertial attitude summary
 执行：Python 3.13.13 · macOS-27.3-arm64-arm-64bit-Mach-O · tools/imu_stats.py
-Started: 2026-11-25T06:53:47.997152+00:00
-SOURCE_SHA256 8fffda278346601855c9b0064c1b29637032ed68264223552d32b36655ee5046
+Started: 2026-11-25T10:53:11.803563+00:00
+SOURCE_SHA256 09d68f9fc3759b638241373332d60e7b7bde1d8723f44a1e979d183ffb7d1080
 
 TM_001_20260724_111518_L_纯惯性角.xlsx
   rows 4381  duration 4772 s  rate 1.00 Hz  samples per track 0.28
@@ -9,6 +9,7 @@ TM_001_20260724_111518_L_纯惯性角.xlsx
   survey segments : 45 pct of samples, roll std 0.77 deg = 13.4 mrad
                     |roll| p50 0.38 deg, p90 0.87, p99 2.48
                     one-sample increment 4.5 mrad
+  yaw departure from the line: std 0.60 deg = 10.4 mrad, change per aperture 0.63 mrad
   aperture 280 ms vs sample 1000 ms -> 28 pct of one sample
   14 m track bracket: 0.05 to 1.27 mrad  (26x), decorrelation at 3800 m
                     as a rate: 0.004 to 0.090 mrad/m (the error experiment used 0.100)
@@ -21,6 +22,7 @@ TM_003_20260306_224918_L_纯惯性角.xlsx
   survey segments : 75 pct of samples, roll std 0.59 deg = 10.3 mrad
                     |roll| p50 0.42 deg, p90 0.89, p99 2.58
                     one-sample increment 4.4 mrad
+  yaw departure from the line: std 0.71 deg = 12.3 mrad, change per aperture 0.67 mrad
   aperture 280 ms vs sample 1000 ms -> 28 pct of one sample
   14 m track bracket: 0.05 to 1.23 mrad  (27x), decorrelation at 3200 m
                     as a rate: 0.003 to 0.088 mrad/m (the error experiment used 0.100)
@@ -33,6 +35,7 @@ TM_003_20260306_224919_S_纯惯性角.xlsx
   survey segments : 75 pct of samples, roll std 0.59 deg = 10.2 mrad
                     |roll| p50 0.42 deg, p90 0.88, p99 2.57
                     one-sample increment 4.5 mrad
+  yaw departure from the line: std 0.73 deg = 12.8 mrad, change per aperture 0.67 mrad
   aperture 280 ms vs sample 1000 ms -> 28 pct of one sample
   14 m track bracket: 0.04 to 1.25 mrad  (28x), decorrelation at 3200 m
                     as a rate: 0.003 to 0.089 mrad/m (the error experiment used 0.100)

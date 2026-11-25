@@ -216,6 +216,7 @@ def per_track(roll_straight, sf):
         "lower_rad": lower,
         "upper_rad": upper,
         "ratio": upper / lower if lower > 0 else float("inf"),
+        "track_m": TRACK_M,
         "decorrelation_length_m": decorrelation,
         "upper_cross_track_shift_m": r * upper,
         "upper_phase_rad": 2 * math.pi / WAVELENGTH_M * V_RMS_M * upper,
@@ -242,6 +243,38 @@ def analyse(path):
     r = HEIGHT_M - TARGET_H_M
     quantiles = np.percentile(np.abs(roll_s), [50, 90, 99])
 
+    # Heading is not itself a yaw error. What matters is how far the aircraft's
+    # heading departs from the direction of the survey line, so each run is
+    # referenced to its own circular mean before anything is measured. The
+    # departure varies over tens of seconds, while one aperture lasts a third of a
+    # second, so the per-track figure and the within-aperture figure differ by two
+    # orders of magnitude and both are reported.
+    yaw_parts, yaw_rates = [], []
+    for a, b in segments:
+        block = heading[a:b]
+        if block.size < 3:
+            continue
+        centre = math.atan2(np.sin(block).mean(), np.cos(block).mean())
+        resid = (block - centre + math.pi) % (2 * math.pi) - math.pi
+        yaw_parts.append(resid)
+        dt = np.diff(ts[a:b])
+        yaw_rates.append(np.diff(resid) / np.where(dt > 0, dt, np.nan))
+    aperture_s = TRACK_M / SPEED_MPS[1]
+    if yaw_parts:
+        resid_all = np.concatenate(yaw_parts)
+        rate_all = np.concatenate(yaw_rates)
+        rate_sd = float(np.nanstd(rate_all))
+        yaw_stats = {
+            "heading_residual_std_rad": float(resid_all.std()),
+            "heading_residual_p99_rad": float(np.percentile(np.abs(resid_all), 99)),
+            "heading_residual_max_rad": float(np.abs(resid_all).max()),
+            "heading_rate_std_rad_per_s": rate_sd,
+            "heading_change_per_aperture_rad": rate_sd * aperture_s,
+            "aperture_s": aperture_s,
+        }
+    else:
+        yaw_stats = {}
+
     return {
         "file": path.name,
         "rows": int(roll.size),
@@ -264,6 +297,7 @@ def analyse(path):
                                        "99": float(quantiles[2])},
             "pitch_std_rad": float(pitch[mask].std()),
             "contiguous_segments": len(segments),
+            "yaw": yaw_stats,
             "increment_std_rad": float(sf[0]["rms_change_rad"]),
             "structure_function": sf,
         },
@@ -435,6 +469,13 @@ def main():
                   f"p90 {np.rad2deg(q['90']):.2f}, p99 {np.rad2deg(q['99']):.2f}")
             print(f"                    one-sample increment "
                   f"{s['increment_std_rad'] * 1e3:.1f} mrad")
+            y = s["yaw"]
+            if y:
+                print(f"  yaw departure from the line: std "
+                      f"{np.rad2deg(y['heading_residual_std_rad']):.2f} deg "
+                      f"= {y['heading_residual_std_rad'] * 1e3:.1f} mrad, "
+                      f"change per aperture "
+                      f"{y['heading_change_per_aperture_rad'] * 1e3:.2f} mrad")
             aperture_s = TRACK_M / SPEED_MPS[1]
             print(f"  aperture {aperture_s * 1e3:.0f} ms vs sample "
                   f"{info['median_sample_interval_s'] * 1e3:.0f} ms "

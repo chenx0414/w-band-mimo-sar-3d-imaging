@@ -1,0 +1,30 @@
+Yaw at the measured departure and a hundred times larger
+执行：MATLAB R2021b · MACI64 · src/error_yaw.m
+Started: 20261125T190156
+SOURCE_SHA256 edd39a59b1d5829b68346b2f57d00ef109e7df3f2c5d66501c510ef90d5ac38c
+HELPER_SHA256 117876a6530fab08844f09daea42697bd0fd7025a1d1902b6037bae56a8ae032
+IMU_SUMMARY_SHA256 41ecd1568eabdcfca2b5bb1560ba2d532aff57d4aaf16e5f21ff514b4854d2e3
+Source flight: TM_003_20260306_224919_S_纯惯性角.xlsx
+Departure from the survey line: 12.77 mrad; change across one aperture 0.67 mrad
+Predicted phase at k*rms(v) = 1631.8 rad/rad, corrected for the t/R factor:
+  constant 12.8 mrad -> about 0.03 rad; the defocus threshold is pi/4
+
+state        x_width   x_pslr  x_islr   x_peak  y_width  y_islr
+clean          4.908   -13.34  -11.23    +0.00   0.5052  -11.18
+1.0x yaw       4.909   -13.34  -11.24    +0.00   0.5052  -11.18
+1.0x corrected     4.909   -13.34  -11.23    +0.00   0.5052  -11.18
+10.0x yaw      4.941   -13.59  -11.53    +0.00   0.5081  -11.49
+30.0x yaw      5.193   -15.80  -14.05    +0.00   0.5334  -14.01
+          state           x_width_m    x_pslr_db    x_islr_db    x_shift_m    y_width_m    y_islr_db    y_shift_m    yaw_rad 
+    __________________    _________    _________    _________    _________    _________    _________    _________    ________
+
+    {'clean'         }     4.9085       -13.339      -11.234         0         0.50518      -11.177         0               0
+    {'1.0x yaw'      }     4.9088       -13.342      -11.237         0         0.50521       -11.18         0        0.012766
+    {'1.0x corrected'}     4.9089       -13.339      -11.234         0         0.50518      -11.177         0        0.012766
+    {'10.0x yaw'     }     4.9405       -13.585      -11.527         0         0.50813      -11.491         0         0.12766
+    {'30.0x yaw'     }     5.1928         -15.8      -14.051         0         0.53342       -14.01         0         0.38299
+
+yaw 12.77 mrad: phase rms 0.0169 rad, max 0.0525 rad
+yaw 127.66 mrad: phase rms 0.1683 rad, max 0.5239 rad
+yaw 382.99 mrad: phase rms 0.4940 rad, max 1.5378 rad
+ERROR_YAW_COMPLETE in 185.728 s

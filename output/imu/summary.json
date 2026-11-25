@@ -1,5 +1,5 @@
 {
- "source_sha256": "8fffda278346601855c9b0064c1b29637032ed68264223552d32b36655ee5046",
+ "source_sha256": "09d68f9fc3759b638241373332d60e7b7bde1d8723f44a1e979d183ffb7d1080",
  "python": "3.13.13",
  "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
  "runs": [
@@ -27,6 +27,14 @@
     },
     "pitch_std_rad": 0.05549373100597397,
     "contiguous_segments": 28,
+    "yaw": {
+     "heading_residual_std_rad": 0.01040931705997646,
+     "heading_residual_p99_rad": 0.0417470612083628,
+     "heading_residual_max_rad": 0.05152090501953133,
+     "heading_rate_std_rad_per_s": 0.002243370545612412,
+     "heading_change_per_aperture_rad": 0.0006281437527714754,
+     "aperture_s": 0.28
+    },
     "increment_std_rad": 0.004521030317719816,
     "structure_function": [
      {
@@ -84,6 +92,7 @@
     "lower_rad": 4.926176417647732e-05,
     "upper_rad": 0.0012658884889615485,
     "ratio": 25.69718137634249,
+    "track_m": 14.0,
     "decorrelation_length_m": 3800.0,
     "upper_cross_track_shift_m": 6.330961510994496,
     "upper_phase_rad": 2.0674939948893036,
@@ -136,6 +145,14 @@
     },
     "pitch_std_rad": 0.05019672871598329,
     "contiguous_segments": 89,
+    "yaw": {
+     "heading_residual_std_rad": 0.012335052373740954,
+     "heading_residual_p99_rad": 0.04567819608422097,
+     "heading_residual_max_rad": 0.08337730792729836,
+     "heading_rate_std_rad_per_s": 0.0023828642863458183,
+     "heading_change_per_aperture_rad": 0.0006672020001768292,
+     "aperture_s": 0.28
+    },
     "increment_std_rad": 0.0043837722043099745,
     "structure_function": [
      {
@@ -193,6 +210,7 @@
     "lower_rad": 4.5259194781127433e-05,
     "upper_rad": 0.001227456217206793,
     "ratio": 27.120593354405592,
+    "track_m": 14.0,
     "decorrelation_length_m": 3200.0,
     "upper_cross_track_shift_m": 6.138754033494613,
     "upper_phase_rad": 2.004725045052266,
@@ -250,6 +268,14 @@
     },
     "pitch_std_rad": 0.04981443511138875,
     "contiguous_segments": 79,
+    "yaw": {
+     "heading_residual_std_rad": 0.012766240009308746,
+     "heading_residual_p99_rad": 0.04815637091430259,
+     "heading_residual_max_rad": 0.08479344990754178,
+     "heading_rate_std_rad_per_s": 0.0023778445598163244,
+     "heading_change_per_aperture_rad": 0.0006657964767485709,
+     "aperture_s": 0.28
+    },
     "increment_std_rad": 0.00446117122233288,
     "structure_function": [
      {
@@ -307,6 +333,7 @@
     "lower_rad": 4.469726111888186e-05,
     "upper_rad": 0.0012491279422532065,
     "ratio": 27.94640904128075,
+    "track_m": 14.0,
     "decorrelation_length_m": 3200.0,
     "upper_cross_track_shift_m": 6.247138664796736,
     "upper_phase_rad": 2.040120075327885,
@@ -342,7 +369,7 @@
   }
  ],
  "gate": {
-  "tool_sha256": "8fffda278346601855c9b0064c1b29637032ed68264223552d32b36655ee5046",
+  "tool_sha256": "09d68f9fc3759b638241373332d60e7b7bde1d8723f44a1e979d183ffb7d1080",
   "python": "3.13.13",
   "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
   "quantisation_step_rad": 0.00017453292519943296,
