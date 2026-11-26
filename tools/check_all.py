@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -156,8 +158,17 @@ def main():
         print("PASS imu-stats")
     except (OSError, ValueError, KeyError) as exc:
         errors.append(f"imu-stats: {exc}")
+    # The truth check is a separate program because it is also useful on its own.
+    result = subprocess.run([sys.executable, str(ROOT / "tools" / "check_truth.py")],
+                            capture_output=True, text=True)
+    if result.returncode == 0:
+        print("PASS truth-free")
+    else:
+        for line in (result.stdout + result.stderr).splitlines():
+            errors.append(f"truth-free: {line}")
     for doc in (ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "docs/presumming-prd.md",
-                ROOT / "docs/air-ground.md", ROOT / "docs/imu-data.md"):
+                ROOT / "docs/air-ground.md", ROOT / "docs/imu-data.md",
+                ROOT / "docs/truth-free.md"):
         for link in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
             target = urlsplit(link.strip("<>"))
             if not target.scheme and target.path and not (doc.parent / unquote(target.path)).exists():

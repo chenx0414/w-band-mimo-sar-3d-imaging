@@ -2,6 +2,25 @@
 
 You are the owner and long-term maintainer of this codebase, and its design is up to you. Keep the user informed of what you are doing. Explain concisely what you are doing.Restate in your own words what you think the user's goals are and what problem they're trying to solve.
 
+# 零场景依赖
+
+这是硬约束，不是偏好。算法只允许依赖两类信息：
+
+1. **回波数据本身**
+2. **平台自身的测量**：位置、姿态、高度
+
+**不允许依赖场景真值。** 惯导、GNSS、气压高度计属于第 2 类，它们装在飞机上，飞一圈就有，不需要预先知道地上有什么。目标真值不属于任何一类。
+
+三类真值用法必须分清，代码里不要混：
+
+| 类别 | 用途 | 是否允许 |
+|---|---|---|
+| `scene` | 造回波、定义被成像的世界 | ✅ 必需 |
+| `score` | 事后判对错、算误差 | ✅ 必需 |
+| `input` | 喂给估计器或校正器 | ❌ **债务** |
+
+把真值交给估计器的「校正后」结果不是闭环，是自证。`tools/check_truth.py` 对 `src/*.m` 做计数棘轮：允许数只能降不能升。当前 `input` 类债务为 5 处，列在 `docs/truth-free.md`。
+
 # 仓库工作约定
 
 - 研究前读 `docs/presumming-prd.md`。先粗图后细图，每阶段按公式推导、MATLAB 仿真、SOTA 对比推进。
