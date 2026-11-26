@@ -1,0 +1,16 @@
+Self-focusing without a known target position
+执行：MATLAB R2021b · MACI64 · src/error_selfocus.m
+Started: 20261126T151907
+SOURCE_SHA256 8d4643b201b579081917f7316a0e6dcde5a69b8ae53050da9f6f87af5894eff4
+HELPER_SHA256 117876a6530fab08844f09daea42697bd0fd7025a1d1902b6037bae56a8ae032
+Initial image peak: x +0.00 m, y +2.050 m, h -1.20 m  (unknown to the algorithm)
+  pass 1: peak y +2.050 m h -1.20, du rel err 6.594e-01, residual 9.824e-05 rad
+  pass 2: peak y +2.050 m h -1.20, du rel err 6.794e-01, residual 6.558e-05 rad
+  pass 3: peak y +2.050 m h -1.20, du rel err 6.941e-01, residual 4.984e-05 rad
+  pass 4: peak y +2.050 m h -1.20, du rel err 7.058e-01, residual 3.923e-05 rad
+  pass 5: peak y +2.050 m h -1.20, du rel err 7.154e-01, residual 3.120e-05 rad
+
+Peak moved from +2.050 to +2.050 m; truth 2.000 m
+Phase residual against the nominal reference: 0.3704 -> 0.1775 rad (-6.4 dB)
+Along-track width: clean 0.5052, with error 0.5115, after 0.5052 m
+ERROR_SELFOCUS_COMPLETE in 664.083 s

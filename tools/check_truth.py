@@ -53,6 +53,7 @@ ALLOWED = {
     "error_roll_real.m": ("input", 1),
     "error_yaw.m": ("input", 1),
     "error_vibration.m": ("input", 1),
+    "error_selfocus.m": ("scene", 1),
 }
 
 

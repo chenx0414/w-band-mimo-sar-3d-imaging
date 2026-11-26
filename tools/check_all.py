@@ -44,6 +44,8 @@ RUNS = (
     ("error_yaw", "error-yaw", "ERROR_YAW_COMPLETE", ("yaw.csv",), ("yaw",)),
     ("error_vibration", "error-vibration", "ERROR_VIBRATION_COMPLETE",
      ("vibration.csv",), ("vibration",)),
+    ("error_selfocus", "error-selfocus", "ERROR_SELFOCUS_COMPLETE",
+     ("convergence.csv",), ("selfocus",)),
 )
 
 
@@ -67,7 +69,7 @@ def check_run(script, directory, marker, tables, figures):
     for name in sorted(expected):
         if (folder / name).stat().st_size == 0:
             raise ValueError(f"empty artifact: {name}")
-    if script in {"air_ground_demo", "along_compare", "along_baq", "error_model_check", "error_inject", "error_estimate", "error_multi", "irf_selftest", "error_roll", "error_roll_fix", "error_roll_real", "error_sensitivity", "error_yaw", "error_vibration"}:
+    if script in {"air_ground_demo", "along_compare", "along_baq", "error_model_check", "error_inject", "error_estimate", "error_multi", "irf_selftest", "error_roll", "error_roll_fix", "error_roll_real", "error_sensitivity", "error_yaw", "error_vibration", "error_selfocus"}:
         hashes = {item["name"]: item["sha256"] for item in metrics["artifacts"]}
         if hashes.keys() != expected or any(sha256(folder / name) != hashes[name] for name in expected):
             raise ValueError("artifact hashes do not match")
@@ -81,6 +83,7 @@ def check_run(script, directory, marker, tables, figures):
         "error_roll_real": (("sar_irf", "helper_sha256"),),
         "error_yaw": (("sar_irf", "helper_sha256"),),
         "error_vibration": (("sar_irf", "helper_sha256"),),
+        "error_selfocus": (("sar_irf", "helper_sha256"),),
     }.get(script, ())
     for helper, key in helpers:
         if sha256(ROOT / "src" / f"{helper}.m") != metrics[key]:
