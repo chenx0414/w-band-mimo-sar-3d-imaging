@@ -1,9 +1,9 @@
 Roll at the amplitudes the inertial record shows
 执行：MATLAB R2021b · MACI64 · src/error_roll_real.m
-Started: 20261125T155346
+Started: 20261126T171531
 SOURCE_SHA256 644a92ad4f59c3b78280ca73eb37c30e028cfe7d8c0cc61fa5acbe5d4dd0d587
 HELPER_SHA256 117876a6530fab08844f09daea42697bd0fd7025a1d1902b6037bae56a8ae032
-IMU_SUMMARY_SHA256 1c37c171f1335c762478cb2a915db19fcb93fc9069978c39c4dbc0788bb2c077
+IMU_SUMMARY_SHA256 41ecd1568eabdcfca2b5bb1560ba2d532aff57d4aaf16e5f21ff514b4854d2e3
 Source flight: TM_001_20260724_111518_L_纯惯性角.xlsx
 phi0 13.371 mrad (survey roll std), psi 0.0904 mrad/m (within-track upper bound)
 Predicted constant shift R*phi0 = 66.9 m; phase span across array 78.6 rad
@@ -27,4 +27,4 @@ clean         4.908  -13.34  -10.83    +0.00   0.5052  -11.18
 constant only  x at  +66.87 | y width 0.5052  ISLR -11.18  shift +0.000
 varying only   x at   -0.00 | y width 0.5491  ISLR -15.59  shift +0.000
 Full correction residual phase: rms 2.514e-05 rad, max 4.356e-05 rad
-ERROR_ROLL_REAL_COMPLETE in 337.264 s
+ERROR_ROLL_REAL_COMPLETE in 231.081 s

@@ -88,6 +88,14 @@ def check_run(script, directory, marker, tables, figures):
     for helper, key in helpers:
         if sha256(ROOT / "src" / f"{helper}.m") != metrics[key]:
             raise ValueError(f"source mismatch: {helper}")
+    if "cache_sha256" in metrics:
+        # The echo cache is an input to every error experiment. It was recorded but
+        # never compared, so regenerating the cache left a dozen results silently
+        # describing data that no longer exists.
+        cache = Path("/Volumes/wangsr/Archive/w-band-sar-study/simulation/"
+                     "presumming-coarse3d/complex_results.mat")
+        if cache.is_file() and sha256(cache) != metrics["cache_sha256"]:
+            raise ValueError("the upstream echo cache changed since this run")
     if script == "error_roll_real":
         # The amplitudes come from the attitude summary. Bind to the two numbers the
         # run actually used rather than to the whole file: adding an unrelated field

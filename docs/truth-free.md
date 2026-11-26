@@ -37,7 +37,7 @@
 
 | 脚本 | 被污染的结论 |
 |---|---|
-| `error_estimate.m` | $\delta u$ 反解精度（原始 1.4 mm / 短块 6.6 mm / 长窗 162 mm）|
+| `error_estimate.m` | $\delta u$ 反解精度（原始 1.4 mm / 短块 6.62 mm / 长窗 2275 mm）|
 | `error_roll_fix.m` | 一维 roll 模型同时校正两轴，残余 $3.1\times10^{-8}$ rad |
 | `error_roll_real.m` | 实测幅度下全校正与无误差逐位相同 |
 | `error_yaw.m` | 用实测航向校正后与无误差一致 |
