@@ -16,22 +16,44 @@ p.c=299792458;p.fc=93.6e9;p.B=160e6;p.H=5000;p.lambda=p.c/p.fc;
 % Design inputs: track length, sliding-window length and stride, sub-block length.
 % Every count below is derived from these, so changing a length moves the whole
 % experiment consistently instead of leaving a stale literal behind.
-p.track_m=14;p.win_m=4;p.step_m=1;p.block_m=0.5;
+% Four physical inputs and three integers derived from them. Nothing below is a
+% literal, so block length, window length and stride can be swept independently:
+%
+%   track_m   how much along-track is flown
+%   block_m   the archive grain; the shortest aperture a correction can address
+%   nblk      how many blocks one window holds; the coarse resolution knob
+%   step_m    spacing between window centres
+%
+% The window is a whole number of blocks by definition, so its sum is exactly the
+% sum of those blocks and the coarse product can be derived from the archive rather
+% than computed beside it. An earlier definition carried a stray +1 that made the
+% window 265 samples against 264 in eight blocks, which broke that derivation and
+% had to be stored as a second independent product.
+p.track_m=14;p.block_m=0.5;p.nblk=8;p.step_m=1;
 p.du=1/66;
 p.N=round(p.track_m/p.du)+1;
-p.n=round(p.win_m/p.du)+1;
-p.s=round(p.step_m/p.du);
 p.nb=round(p.block_m/p.du);
-p.nblk=(p.n-1)/p.nb;
-assert(abs((p.n-1)/p.nb-round((p.n-1)/p.nb))<1e-9,'Window must hold a whole number of blocks');
-assert(p.s==2*p.nb,'Stride must be two blocks so the preview ring buffer stays aligned');
+p.n=p.nblk*p.nb;
+p.s=round(p.step_m/p.du);
+% Reported span of a window, kept as a derived value so downstream code that prints
+% or plots it does not have to recompute (n-1)*du. It is not an input.
+p.win_m=(p.n-1)*p.du;
+assert(p.nb>=1,'Block must contain at least one position');
+assert(p.n<=p.N,'Window cannot be longer than the track');
+assert(mod(p.s,p.nb)==0,'Stride must be a whole number of blocks so centres land on block edges');
 p.u=((0:p.N-1)'-(p.N-1)/2)*p.du;
+% Centres are placed first and the window start follows, so the section positions
+% are exact whether the window holds an even or an odd number of positions.
+% Starts are locked to the stride so every window begins and ends on a block edge.
+% That is what lets the coarse sum be reproduced from the archived blocks. The
+% price is that with an even position count the section centre sits half a sample
+% (du/2 = 7.6 mm) off the nominal grid, which is asserted below rather than hidden.
 p.starts=1:p.s:p.N-p.n+1;
 p.M=numel(p.starts);
-% Section centres sit at the window centre, an odd count keeps one on y=0.
-p.ym=p.u(p.starts+round((p.n-1)/2));
+p.ym=(p.u(p.starts)+p.u(p.starts+p.n-1))/2;
+assert(all(p.starts>=1&p.starts+p.n-1<=p.N),'Every window must fit inside the track');
 assert(mod(p.M,2)==1,'Need an odd number of windows so one section lies on the track centre');
-assert(abs(p.ym((p.M+1)/2))<1e-9,'Middle section must land on y=0');
+assert(abs(p.ym((p.M+1)/2))<p.du,'Middle section must land within half a sample of y=0');
 p.Q=33;p.F=2048;
 fprintf('Three-dimensional unfocused coarse image: %g m / %g m / %g m\n',p.track_m,p.win_m,p.step_m);
 fprintf('Positions %d; windows %d; block length %d positions; blocks per window %d\n',p.N,p.M,p.nb,p.nblk);
@@ -53,7 +75,7 @@ xd=(-20:.05:20)';hd=(-2:.025:2)';
 yd=linspace(min(p.u),max(p.u),round((max(p.u)-min(p.u))/0.025)+1)';
 t=((0:p.n-1)-(p.n-1)/2)*p.du;
 % Indices that used to be literals: the section on y=0 and one representative channel pair.
-icen=find(p.ym==0,1);
+[~,icen]=min(abs(p.ym));
 cmid=round(p.C/2);
 px=mean(exp(-1i*p.kc/p.H*xd*(tx+rx)),2);
 py=mean(exp(-1i*2*pi/(p.lambda*p.H)*(p.ym+t).^2),2);

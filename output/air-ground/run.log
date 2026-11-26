@@ -1,22 +1,22 @@
 Airborne preview and ground imaging from integer sums
 执行：MATLAB R2021b · MACI64 · src/air_ground_demo.m
-SOURCE_SHA256 b326cfbd8b6a9fa81f8995f246db64c3a5ca7226e545b75e69257f5a67b1abd4
-External products: /Volumes/wangsr/Archive/w-band-sar-study/simulation/air-ground/tp603349fc_0cc6_40ec_b451_c535c63ba2fa
-RUN_DIR reused in place (recomputing: source or inputs changed)
-            method             center_gain    center_3db_width_m    single_strong_peaks    two_peaks    left_m    right_m    valley_db    clear_pair
-    _______________________    ___________    __________________    ___________________    _________    ______    _______    _________    __________
+SOURCE_SHA256 1449714ba620dab869f8f783befa77a946a10c8f89438392d17238fafeae08bf
+External products: /Volumes/wangsr/Archive/w-band-sar-study/simulation/air-ground/tpb2156fcc_6f69_4129_a359_b01cc4486e9c
+RUN_DIR new
+            method             center_gain    center_3db_width_m    single_strong_peaks    two_peaks     left_m     right_m    valley_db    clear_pair
+    _______________________    ___________    __________________    ___________________    _________    ________    _______    _________    __________
 
-    {'Preview'            }      0.89325            1.7938                   1               false        NaN       NaN           NaN       false   
-    {'DPSS preview'       }      0.96472            2.8911                   1               false        NaN       NaN           NaN       false   
-    {'Ground 4 m sums'    }            1           0.89472                   1               true        -0.4       0.4       0.71084       false   
-    {'Ground 0.5 m blocks'}            1            0.5546                   1               true       -0.55      0.55        4.9671       true    
-    {'Full BP'            }      0.99996           0.50521                   1               true        -0.6       0.6        10.299       true    
+    {'Preview'            }      0.89477            1.8019                   1               false           NaN        NaN         NaN       false   
+    {'DPSS preview'       }      0.96504            2.8952                   1               false           NaN        NaN         NaN       false   
+    {'Ground 4 m sums'    }      0.99986           0.89338                   1               true       -0.40758    0.39242     0.73486       false   
+    {'Ground 0.5 m blocks'}      0.99976            0.5549                   1               true       -0.55758    0.59242      4.9543       true    
+    {'Full BP'            }      0.99996           0.50521                   1               true           -0.6        0.6      10.299       true    
 
      archive     records    raw_iq_bytes    archive_bytes    segment_reduction    continuous_reduction    ground_host_s
     _________    _______    ____________    _____________    _________________    ____________________    _____________
 
-    {'wide' }      11        7.033e+07       1.6744e+06           42.003                    33               0.90893   
-    {'short'}      29        7.033e+07       4.4117e+06           15.942                  16.5                1.1616   
+    {'wide' }      11        7.033e+07       1.6744e+06           42.002                    33               1.1168    
+    {'short'}      29        7.033e+07       4.4117e+06           15.942                  16.5               1.5807    
 
-INDEX_ROW tp603349fc_0cc6_40ec_b451_c535c63ba2fa
+INDEX_ROW tpb2156fcc_6f69_4129_a359_b01cc4486e9c
 AIR_GROUND_COMPLETE

@@ -56,7 +56,11 @@ rawbytes = 4*p.Q*p.C*p.N;
 % Block length and the number of blocks inside one window both come from the
 % geometry recorded by presumming_coarse3d, so a longer track or window propagates.
 B = p.nb; scale = 1024;
-assert(p.n == p.nblk*B+1 && p.s == 2*B);
+% The window is a whole number of blocks, so its sum is exactly the sum of the
+% blocks already written to the short archive. An earlier definition carried a
+% stray +1 to 265 samples against 264 in eight blocks, which forced the coarse
+% product to be computed beside the fine one instead of from it.
+assert(p.n == p.nblk*B && mod(p.s,B)==0,'Window must be a whole number of blocks');
 nshort = ceil(p.N/B);
 pred = table([p.M;nshort],[p.n;B],[p.s;B], ...
     [p.M;nshort]*8*p.Q*p.C,[p.s;B]/2, ...
@@ -111,7 +115,7 @@ pair = {coarse_cut(preview{2},ixpair),coarse_cut(weighted{2},ixpair), ...
 labels = {'Preview';'DPSS preview';'Ground 4 m sums';'Ground 0.5 m blocks';'Full BP'};
 for j = 1:numel(labels)
     g = axis_y{j}(:); a = point{j}(:);
-    gain(j,1) = a(g==0);
+    gain(j,1) = a(nearest(g,0));
     width(j,1) = center_width(g,a);
     central_point_peaks(j,1) = count_strong_peaks(g,a,0);
     [split(j,1),left(j,1),right(j,1),dip(j,1),clear_pair(j,1)] = score_pair(g,pair{j});
@@ -186,7 +190,7 @@ starts = {p.starts,1:B:p.N};
 counts = {repmat(p.n,1,p.M),min(B,p.N-starts{2}+1)};
 acc = zeros(2,p.Q,p.C,'int32');
 history = zeros(2,p.Q,p.C,p.nblk,'int32');
-running = acc; slot = 1;
+running = acc; slot = 1; winIdx = 1;
 preview = zeros(numel(p.x),p.M,numel(p.h));
 section_s = zeros(p.M,1); interval_s = section_s;
 if live
@@ -198,22 +202,6 @@ clock = tic; interval = tic;
 for pulse = 1:p.N
     sample = reshape(raw(:,pulse,:),p.Q,p.C);
     iq = quantize(sample,scale);
-    if pulse >= p.n && mod(pulse-p.n,p.s)==0
-        index = 1+(pulse-p.n)/p.s;
-        summed = running+iq;
-        write_iq(wide,summed);
-        tick = tic;
-        z = reshape(complex(double(summed(1,:,:)),double(summed(2,:,:))),p.Q,p.C)/(scale*p.n);
-        preview(:,index,:) = apply_section(z,p,geo);
-        section_s(index) = toc(tick);
-        if live && isgraphics(fig)
-            a = max(abs(preview),[],3).';
-            a(index+1:end,:) = NaN;
-            set(im,'CData',20*log10(max(a,1e-6)));
-            title(sprintf('Acquired %d of %d sections',index,p.M)); drawnow;
-        end
-        interval_s(index) = toc(interval); interval = tic;
-    end
     acc = acc+iq;
     if mod(pulse,B)==0 || pulse==p.N
         write_iq(short,acc);
@@ -221,6 +209,27 @@ for pulse = 1:p.N
         history(:,:,:,slot) = acc;
         slot = mod(slot,p.nblk)+1;
         acc(:) = 0;
+        % A window closes on a block edge, and its sum is the ring buffer as it
+        % stands: no extra sample, because the window holds whole blocks by
+        % construction. Emitting here rather than before the block update is what
+        % makes the wide product derivable from the short archive.
+        if winIdx<=p.M && pulse==p.starts(winIdx)+p.n-1
+            index = winIdx;
+            summed = running;
+            write_iq(wide,summed);
+            tick = tic;
+            z = reshape(complex(double(summed(1,:,:)),double(summed(2,:,:))),p.Q,p.C)/(scale*p.n);
+            preview(:,index,:) = apply_section(z,p,geo);
+            section_s(index) = toc(tick);
+            if live && isgraphics(fig)
+                a = max(abs(preview),[],3).';
+                a(index+1:end,:) = NaN;
+                set(im,'CData',20*log10(max(a,1e-6)));
+                title(sprintf('Acquired %d of %d sections',index,p.M)); drawnow;
+            end
+            interval_s(index) = toc(interval); interval = tic;
+            winIdx = winIdx+1;
+        end
     end
 end
 clear close_wide close_short
@@ -301,7 +310,7 @@ end
 end
 
 function width = center_width(g,a)
-center = find(g==0); level = a(center)*10^(-3/20);
+center = nearest(g,0); level = a(center)*10^(-3/20);
 lo = find(a(1:center)<=level,1,'last');
 hi = center-1+find(a(center:end)<=level,1);
 width = NaN;
@@ -638,4 +647,11 @@ function jsonwrite(file,value)
 fid = fopen(file,'w'); assert(fid>=0);
 guard = onCleanup(@() fclose(fid));
 s = jsonencode(value); assert(fwrite(fid,s,'char')==numel(s));
+end
+
+function i=nearest(axis,value)
+% Index of the axis entry closest to value. Section centres sit half a sample off
+% the nominal grid when the window holds an even number of positions, so exact
+% equality against zero no longer resolves to a single entry.
+[~,i]=min(abs(axis(:)-value));
 end
