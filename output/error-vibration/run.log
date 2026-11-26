@@ -1,6 +1,6 @@
 Vertical vibration: amplitude, cycles, aperture
 执行：MATLAB R2021b · MACI64 · src/error_vibration.m
-Started: 20261125T194945
+Started: 20261126T172342
 SOURCE_SHA256 a13d38a53cd183900bcb41dd0f4d8a5fb11f6edce8a014039f2e26aab7d24dd7
 HELPER_SHA256 117876a6530fab08844f09daea42697bd0fd7025a1d1902b6037bae56a8ae032
 Full aperture 14.0 m = 0.280 s at 50 m/s; Doppler bandwidth 7.1 Hz
@@ -54,4 +54,4 @@ Paired echo displacement n*lambda*R/(2L):
     {'4m' }     {'corrected'}      4         1.7621      -13.261      -10.707          0.2              8.0092                0.78468              -23.026  
     {'4m' }     {'error'    }      4         1.4601      -1.0374       5.7378            1              8.0092                 3.9234              -1.1184  
 
-ERROR_VIBRATION_COMPLETE in 737.213 s
+ERROR_VIBRATION_COMPLETE in 687.522 s
