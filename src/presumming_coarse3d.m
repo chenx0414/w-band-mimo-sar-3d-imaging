@@ -29,31 +29,14 @@ p.c=299792458;p.fc=93.6e9;p.B=160e6;p.H=5000;p.lambda=p.c/p.fc;
 % than computed beside it. An earlier definition carried a stray +1 that made the
 % window 265 samples against 264 in eight blocks, which broke that derivation and
 % had to be stored as a second independent product.
-p.track_m=14;p.block_m=0.5;p.nblk=8;p.step_m=1;
-p.du=1/66;
-p.N=round(p.track_m/p.du)+1;
-p.nb=round(p.block_m/p.du);
-p.n=p.nblk*p.nb;
-p.s=round(p.step_m/p.du);
-% Reported span of a window, kept as a derived value so downstream code that prints
-% or plots it does not have to recompute (n-1)*du. It is not an input.
-p.win_m=(p.n-1)*p.du;
-assert(p.nb>=1,'Block must contain at least one position');
-assert(p.n<=p.N,'Window cannot be longer than the track');
-assert(mod(p.s,p.nb)==0,'Stride must be a whole number of blocks so centres land on block edges');
-p.u=((0:p.N-1)'-(p.N-1)/2)*p.du;
-% Centres are placed first and the window start follows, so the section positions
-% are exact whether the window holds an even or an odd number of positions.
-% Starts are locked to the stride so every window begins and ends on a block edge.
-% That is what lets the coarse sum be reproduced from the archived blocks. The
-% price is that with an even position count the section centre sits half a sample
-% (du/2 = 7.6 mm) off the nominal grid, which is asserted below rather than hidden.
-p.starts=1:p.s:p.N-p.n+1;
-p.M=numel(p.starts);
-p.ym=(p.u(p.starts)+p.u(p.starts+p.n-1))/2;
-assert(all(p.starts>=1&p.starts+p.n-1<=p.N),'Every window must fit inside the track');
-assert(mod(p.M,2)==1,'Need an odd number of windows so one section lies on the track centre');
-assert(abs(p.ym((p.M+1)/2))<p.du,'Middle section must land within half a sample of y=0');
+% Geometry comes from the typed constructor: five physical inputs in, every derived
+% count and every invariant checked in one place. block_s equals block_m, so the
+% archived blocks tile without overlap exactly as they did before; the stride is an
+% input for the sweep that follows rather than a second code path.
+% The radar constants are set after the constructor because it returns a fresh
+% struct and would otherwise drop anything assigned before it.
+p=geometry_params(14,0.5,0.5,8,1);
+p.c=299792458;p.fc=93.6e9;p.B=160e6;p.H=5000;p.lambda=p.c/p.fc;
 p.Q=33;p.F=2048;
 fprintf('Three-dimensional unfocused coarse image: %g m / %g m / %g m\n',p.track_m,p.win_m,p.step_m);
 fprintf('Positions %d; windows %d; block length %d positions; blocks per window %d\n',p.N,p.M,p.nb,p.nblk);

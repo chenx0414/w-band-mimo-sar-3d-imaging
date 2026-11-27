@@ -1,44 +1,44 @@
 执行：MATLAB R2021b · MACI64 · src/presumming_coarse3d.m
-Started: 20261126T160423
+Started: 20261127T111558
 Three-dimensional unfocused coarse image: 14 m / 3.98485 m / 1 m
 Positions 925; windows 11; block length 33 positions; blocks per window 8
 PREDICTIONS_WRITTEN: center 0.89476831; cross-track 4.90965 m; nominal along-track 2.00091 m
 Full BP same grid 0.0% (0.0 s)
-Full BP same grid 9.6% (10.7 s)
-Full BP same grid 19.2% (21.3 s)
-Full BP same grid 28.8% (31.1 s)
-Full BP same grid 38.5% (41.1 s)
-Full BP same grid 48.1% (50.5 s)
-Full BP same grid 57.7% (61.3 s)
-Full BP same grid 67.3% (72.1 s)
-Full BP same grid 76.9% (81.4 s)
-Full BP same grid 86.5% (91.6 s)
-Full BP same grid 96.1% (102.6 s)
+Full BP same grid 9.6% (8.8 s)
+Full BP same grid 19.2% (17.2 s)
+Full BP same grid 28.8% (25.5 s)
+Full BP same grid 38.5% (34.7 s)
+Full BP same grid 48.1% (43.6 s)
+Full BP same grid 57.7% (52.0 s)
+Full BP same grid 67.3% (60.6 s)
+Full BP same grid 76.9% (68.9 s)
+Full BP same grid 86.5% (77.4 s)
+Full BP same grid 96.1% (85.8 s)
 Full BP dense diagnostic cuts 0.0% (0.0 s)
-Full BP dense diagnostic cuts 9.6% (6.9 s)
-Full BP dense diagnostic cuts 19.2% (13.3 s)
-Full BP dense diagnostic cuts 28.8% (19.2 s)
-Full BP dense diagnostic cuts 38.5% (25.5 s)
-Full BP dense diagnostic cuts 48.1% (32.2 s)
-Full BP dense diagnostic cuts 57.7% (38.4 s)
-Full BP dense diagnostic cuts 67.3% (45.7 s)
-Full BP dense diagnostic cuts 76.9% (52.2 s)
-Full BP dense diagnostic cuts 86.5% (58.0 s)
-Full BP dense diagnostic cuts 96.1% (64.9 s)
+Full BP dense diagnostic cuts 9.6% (5.2 s)
+Full BP dense diagnostic cuts 19.2% (10.5 s)
+Full BP dense diagnostic cuts 28.8% (15.7 s)
+Full BP dense diagnostic cuts 38.5% (20.9 s)
+Full BP dense diagnostic cuts 48.1% (26.1 s)
+Full BP dense diagnostic cuts 57.7% (31.3 s)
+Full BP dense diagnostic cuts 67.3% (36.6 s)
+Full BP dense diagnostic cuts 76.9% (41.8 s)
+Full BP dense diagnostic cuts 86.5% (47.0 s)
+Full BP dense diagnostic cuts 96.1% (52.2 s)
 Frequency check 0.0% (0.0 s)
-Frequency check 9.6% (1.7 s)
-Frequency check 19.2% (2.9 s)
-Frequency check 28.8% (4.1 s)
-Frequency check 38.5% (5.6 s)
-Frequency check 48.1% (6.7 s)
-Frequency check 57.7% (8.1 s)
-Frequency check 67.3% (9.3 s)
-Frequency check 76.9% (10.6 s)
-Frequency check 86.5% (11.7 s)
-Frequency check 96.1% (13.0 s)
+Frequency check 9.6% (1.1 s)
+Frequency check 19.2% (2.2 s)
+Frequency check 28.8% (3.2 s)
+Frequency check 38.5% (4.4 s)
+Frequency check 48.1% (5.3 s)
+Frequency check 57.7% (6.4 s)
+Frequency check 67.3% (7.5 s)
+Frequency check 76.9% (8.6 s)
+Frequency check 86.5% (9.6 s)
+Frequency check 96.1% (10.7 s)
 VERIFIED: center 0.89476737 vs BP 0.99967194; BP y width 0.505212; interpolation error 4.07e-05
 [警告: 向量化内容可能需要很长时间才能创建，或者可能包含意外结果。将 'ContentType' 设置为
 'image' 以提高性能。<a href="matlab:warning('off',
 'MATLAB:print:ContentTypeImageSuggested')">点击此处</a>以不再显示此消息。] 
-SOURCE_SHA256 ec8cd49bdc5918498f80a78558e868cdc47866c6f30dafd8d68b2fd1bb43a36a
-PRESUMMING_COARSE3D_COMPLETE in 229.426 s
+SOURCE_SHA256 7fbe92e2b88b2c1bc5ec002e6757430cc83b7353074b2f169f04bcb23dea39f6
+PRESUMMING_COARSE3D_COMPLETE in 214.012 s
