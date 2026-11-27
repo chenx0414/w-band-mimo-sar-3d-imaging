@@ -1,7 +1,7 @@
 Airborne preview and ground imaging from integer sums
 执行：MATLAB R2021b · MACI64 · src/air_ground_demo.m
-SOURCE_SHA256 1449714ba620dab869f8f783befa77a946a10c8f89438392d17238fafeae08bf
-External products: /Volumes/wangsr/Archive/w-band-sar-study/simulation/air-ground/tp317fbf07_0c9a_4056_a745_52ba25851e09
+SOURCE_SHA256 b1edaa50d8db5fa809f7ba57af522ba5fa1cb78bfa0522761e7cabf42144d268
+External products: /Volumes/wangsr/Archive/w-band-sar-study/simulation/air-ground/tp256cd9bc_3994_4347_89cc_1e76ca323651
 RUN_DIR new
             method             center_gain    center_3db_width_m    single_strong_peaks    two_peaks     left_m     right_m    valley_db    clear_pair
     _______________________    ___________    __________________    ___________________    _________    ________    _______    _________    __________
@@ -15,8 +15,8 @@ RUN_DIR new
      archive     records    raw_iq_bytes    archive_bytes    segment_reduction    continuous_reduction    ground_host_s
     _________    _______    ____________    _____________    _________________    ____________________    _____________
 
-    {'wide' }      11        7.033e+07       1.6744e+06           42.002                    33               0.95999   
-    {'short'}      29        7.033e+07       4.4117e+06           15.942                  16.5                1.3703   
+    {'wide' }      11        7.033e+07       1.6744e+06           42.002                    33               0.94514   
+    {'short'}      29        7.033e+07       4.4117e+06           15.942                  16.5                1.1608   
 
-INDEX_ROW tp317fbf07_0c9a_4056_a745_52ba25851e09
+INDEX_ROW tp256cd9bc_3994_4347_89cc_1e76ca323651
 AIR_GROUND_COMPLETE
