@@ -1,6 +1,6 @@
 Multi-target scenes: the limit of one global phase correction
 执行：MATLAB R2021b · MACI64 · src/error_multi.m
-Started: 20261126T165540
+Started: 20261127T131151
 SOURCE_SHA256 7f22c23bf4535f48d02ebf168f73bb5dadb694855760c75bb850effea141bf07
 5 targets at y = [-2 -1 0 1 2] m; correction referenced to y = 0 m
 y= -2.0 m : phase rms 1.4689 -> 0.5078 rad | analytic residual 0.5078 rad
@@ -27,4 +27,4 @@ y=+2 m : width 0.5052/1.5437/0.5050 m | shift +0.150 / +0.150 m
      1        0.50518          1.5463             0.50556              0.1                0.1       
      2        0.50518          1.5437             0.50502             0.15               0.15       
 
-ERROR_MULTI_COMPLETE in 293.475 s
+ERROR_MULTI_COMPLETE in 285.528 s

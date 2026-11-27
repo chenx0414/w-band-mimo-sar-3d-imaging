@@ -1,6 +1,6 @@
 Phase sensitivity to each degree of freedom
 执行：MATLAB R2021b · MACI64 · src/error_sensitivity.m
-Started: 20261126T163111
+Started: 20261127T124542
 SOURCE_SHA256 6400616def8cd345a806cbc755a4247cdc0e2fe12e6ea1a91316ff0333df068a
   nadir    dx     done
   nadir    du     done
@@ -74,4 +74,4 @@ Relative to along-track displacement (constant form, ratio of sigma):
 Target independence: roll and height give the same sigma for all targets;
 the translations do not, so a single "per millimetre" figure for them is
 only meaningful once the target is named.
-ERROR_SENSITIVITY_COMPLETE in 10.225 s
+ERROR_SENSITIVITY_COMPLETE in 10.494 s
