@@ -1,0 +1,19 @@
+Block stride against along-track estimate accuracy
+执行：MATLAB R2021b · MACI64 · src/error_blockstride.m
+Started: 20261127T141429
+SOURCE_SHA256 134a5f9804d4dd5c57414eb59573a1bf228a99c7a80d016f43f0e397989ba420
+Raw payload 70329600 bytes; block length 33 positions
+bs 33 positions ( 1x overlap):  29 blocks,    4.4 MB | rel err 3.774e-02 | floor 3.564e-02 | max 6.62 mm
+bs 11 positions ( 3x overlap):  85 blocks,   12.9 MB | rel err 1.701e-02 | floor 1.307e-02 | max 4.31 mm
+bs  3 positions (11x overlap): 309 blocks,   47.0 MB | rel err 1.300e-02 | floor 7.442e-03 | max 4.52 mm
+bs  1 positions (33x overlap): 925 blocks,  140.7 MB | rel err 1.235e-02 | floor 7.083e-03 | max 3.50 mm
+    block_stride_pos    overlap_factor    blocks    relative_error      floor      max_error_mm    archive_bytes
+    ________________    ______________    ______    ______________    _________    ____________    _____________
+
+           33                  1            29         0.037736         0.03564       6.6241        4.4099e+06  
+           11                  3            85         0.017009        0.013065       4.3099        1.2925e+07  
+            3                 11           309            0.013       0.0074423       4.5228        4.6988e+07  
+            1                 33           925          0.01235       0.0070826       3.4978        1.4066e+08  
+
+Raw payload for comparison: 70.3 MB
+ERROR_BLOCKSTRIDE_COMPLETE in 14.331 s
