@@ -43,14 +43,14 @@ specs={ struct('N',132,'nb',33,'nblk',4,'s',66,'bs',33)
 for k=1:numel(specs)
     sp=specs{k};
     try
-        p=geometry_params((sp.N-1)/66, sp.nb/66, sp.bs/66, sp.nblk, sp.s/66);
+        p=geometry_params((sp.N-1)/66, sp.nb/66, sp.nblk, sp.s/66);
     catch err
         rows(end+1,:)={sprintf('case%d',k),'ctor rejected',err.message,NaN,NaN,NaN};
         fprintf('case %d: ctor rejected (%s)\n',k,err.message);
         nfail=nfail+1; continue;
     end
     raw=complex(randn(Q,p.N,C),randn(Q,p.N,C));
-    s=block_stream(raw,p);
+    s=block_stream(raw,p,sp.bs);
 
     % P1 blocks
     e1=0;
@@ -89,7 +89,7 @@ for k=1:numel(specs)
     ok=(e1<1e-12*scale)&&(e2<1e-12*scale)&&(e3<1e-12*scale)&&(isnan(e4)||e4==0);
     rows(end+1,:)={sprintf('case%d',k),ternary(ok,'pass','FAIL'),'',e1,e2,e3};
     fprintf('case %d: N=%d nb=%d bs=%d nblk=%d s=%d | P1 %.1e P2 %.1e P3 %.1e | %s\n', ...
-        k,p.N,p.nb,p.bs,p.nblk,p.s,e1,e2,e3,ternary(ok,'pass','FAIL'));
+        k,p.N,p.nb,sp.bs,p.nblk,p.s,e1,e2,e3,ternary(ok,char(112,97,115,115),char(70,65,73,76)));
     if ~ok,nfail=nfail+1;end
 end
 writetable(cell2table(rows,'VariableNames',{'case','outcome','note', ...

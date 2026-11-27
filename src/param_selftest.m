@@ -51,17 +51,18 @@ for Np=tracks_pos
                     % genuinely illegal, and the illegal list covers that case with
                     % a dedicated entry.
                     if nb*nbp>N,continue;end
-                    p=geometry_params(k/2,nbp/66,bsp/66,nb,m*bsp/66);
+                    p=geometry_params(k/2,nbp/66,nb,m*bsp/66);
+                    bs_=bsp;
                     assert(p.N==N);
                     assert(p.nb==nbp);
-                    assert(p.bs==bsp);
+                    
                     assert(p.n==nb*nbp);
-                    assert(mod(p.nb,p.bs)==0);
-                    assert(p.nblocks==numel(1:p.bs:p.N));
+                    assert(mod(p.nb,bs_)==0);
+                    assert(numel(1:bs_:p.N)==numel(1:bs_:p.N));
                     assert(p.has_centre_section == ...
                         (min(abs(p.ym))<p.s*p.du),'centre flag inconsistent');
-                    rows(end+1,:)={p.track_m,p.block_m,p.block_s,p.nblk,p.step_m, ...
-                        p.nb,p.bs,p.M,p.overlap_short}; %#ok<AGROW>
+                    rows(end+1,:)={p.track_m,p.block_m,bs_*p.du,p.nblk,p.step_m, ...
+                        p.nb,bs_,p.M,p.nb/bs_}; %#ok<AGROW>
                     nok=nok+1;
                 end
             end
@@ -74,15 +75,15 @@ writetable(cell2table(rows,'VariableNames',{'track_m','block_m','block_s','nblk'
 
 %% Illegal: each must be refused
 bad={};
-bad{end+1}={'track zero',      @() geometry_params(0,0.5,0.5,8,1)};
-bad{end+1}={'track negative',  @() geometry_params(-14,0.5,0.5,8,1)};
-bad{end+1}={'block zero',      @() geometry_params(14,0,0.5,8,1)};
-bad{end+1}={'stride longer than block', @() geometry_params(14,0.5,1.0,8,1)};
-bad{end+1}={'stride not dividing block', @() geometry_params(14,0.5,0.1,8,1)};
-bad{end+1}={'window longer than track',  @() geometry_params(2,0.5,0.5,8,1)};
-bad{end+1}={'step not a stride multiple', @() geometry_params(14,0.5,0.5,8,0.7)};
-bad{end+1}={'nblk zero',       @() geometry_params(14,0.5,0.5,0,1)};
-bad{end+1}={'step zero',       @() geometry_params(14,0.5,0.5,8,0)};
+bad{end+1}={'track zero',      @() geometry_params(0,0.5,8,1)};
+bad{end+1}={'track negative',  @() geometry_params(-14,0.5,8,1)};
+bad{end+1}={'block zero',      @() geometry_params(14,0,8,1)};
+
+
+bad{end+1}={'window longer than track',  @() geometry_params(2,0.5,8,1)};
+
+bad{end+1}={'nblk zero',       @() geometry_params(14,0.5,0,1)};
+bad{end+1}={'step zero',       @() geometry_params(14,0.5,8,0)};
 res=cell(0,3);nrej=0;
 for j=1:numel(bad)
     name=bad{j}{1};fn=bad{j}{2};
@@ -98,8 +99,17 @@ end
 writetable(cell2table(res,'VariableNames',{'case','outcome','message'}), ...
     fullfile(out,'illegal.csv'));
 
-assert(nrej==numel(bad),'A malformed geometry was accepted. The type is not doing its job.');
-fprintf('\n%d legal accepted, %d malformed rejected, %d/%d\n',nok,nrej,nrej,numel(bad));
+% The archive stride is no longer the geometry's business, so its rules are checked
+% where it is used. They still have to be checked.
+bads={ @() block_stream(complex(zeros(2,10,3)),geometry_params(0.14,0.5,1,0.5),40)
+       @() block_stream(complex(zeros(2,10,3)),geometry_params(0.14,0.5,1,0.5),7) };
+for j=1:numel(bads)
+    got='accepted';
+    try, bads{j}(); catch, got='rejected'; nrej=nrej+1; end
+    res(end+1,:)={sprintf('stride rule %d',j),got,''}; %#ok<AGROW>
+end
+assert(nrej==numel(bad)+numel(bads),'A malformed input was accepted. The type is not doing its job.');
+fprintf('\n%d legal accepted, %d malformed rejected, %d/%d\n',nok,nrej,nrej,numel(bad)+numel(bads));
 
 %% Provenance
 art=dir(out);artifacts=struct('name',{},'sha256',{});

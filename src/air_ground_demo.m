@@ -56,12 +56,18 @@ rawbytes = 4*p.Q*p.C*p.N;
 % Block length and the number of blocks inside one window both come from the
 % geometry recorded by presumming_coarse3d, so a longer track or window propagates.
 B = p.nb; scale = 1024;
+% The archive stride is an encoding decision, not part of the echo geometry, so it
+% is set here rather than travelling in p. Eleven positions is 0.167 m, threefold
+% overlap, chosen from the blockstride sweep: it halves the displacement estimate
+% error for three times the storage, and beyond it the estimate stops following its
+% own floor.
+bs = 11;
 % The window is a whole number of blocks, so its sum is exactly the sum of the
 % blocks already written to the short archive. An earlier definition carried a
 % stray +1 to 265 samples against 264 in eight blocks, which forced the coarse
 % product to be computed beside the fine one instead of from it.
 assert(p.n == p.nblk*B && mod(p.s,B)==0,'Window must be a whole number of blocks');
-nshort = numel(1:p.bs:p.N);   % blocks follow the stride, not the block length
+nshort = numel(1:bs:p.N);
 pred = table([p.M;nshort],[p.n;B],[p.s;B], ...
     [p.M;nshort]*8*p.Q*p.C,[p.s;B]/2, ...
     'VariableNames',{'records','max_pulses','stride_pulses','payload_bytes','continuous_reduction'});
@@ -79,7 +85,7 @@ for scene = 1:2
     % Replay driver holds the source in host RAM; the encoder consumes one position at a time.
     raw = rawfile.D(:,:,:,scene);
     [preview{scene},stems,row_s(:,scene),interval_s(:,scene),total_air_s(scene)] = ...
-        flight(raw,p,B,scale,section,big,names{scene}, ...
+        flight(raw,p,B,bs,scale,section,big,names{scene}, ...
                scene==2 && strcmp(getenv('SAR_LIVE_PREVIEW'),'1'));
     for mode = 1:2
         manifest = [stems{mode} '.json'];
@@ -180,13 +186,13 @@ catch err
     diary off; clear guard; rethrow(err);
 end
 
-function [preview,stems,section_s,interval_s,total_s] = flight(raw,p,B,scale,geo,big,name,live)
+function [preview,stems,section_s,interval_s,total_s] = flight(raw,p,B,bs,scale,geo,big,name,live)
 stems = {fullfile(big,[name '_wide']),fullfile(big,[name '_short'])};
 wide = fopen([stems{1} '.bin'],'wb','ieee-le'); assert(wide>=0);
 close_wide = onCleanup(@() fclose(wide));
 short = fopen([stems{2} '.bin'],'wb','ieee-le'); assert(short>=0);
 close_short = onCleanup(@() fclose(short));
-starts = {p.starts,1:p.bs:p.N};   % block stride, not block length
+starts = {p.starts,1:bs:p.N};
 counts = {repmat(p.n,1,p.M),min(B,p.N-starts{2}+1)};
 acc = zeros(2,p.Q,p.C,'int32');
 history = zeros(2,p.Q,p.C,p.nblk,'int32');
@@ -212,7 +218,7 @@ for pulse=1:p.N
 end
 cq=complex(squeeze(iqall(1,:,:,:)),squeeze(iqall(2,:,:,:)));   % Q x C x N
 cq=permute(cq,[1 3 2]);                                       % Q x N x C
-S=block_stream(cq,p);
+S=block_stream(cq,p,bs);
 for i=1:numel(S.short.start)
     pkt=zeros(2,p.Q,p.C,'int32');
     pkt(1,:,:)=int32(real(S.short.sum(:,:,i)));

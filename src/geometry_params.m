@@ -1,4 +1,4 @@
-function p = geometry_params(track_m, block_m, block_s, nblk, step_m)
+function p = geometry_params(track_m, block_m, nblk, step_m)
 %GEOMETRY_PARAMS The single legal way to describe an imaging geometry.
 %
 % Every derived count comes from five physical inputs, and every invariant is
@@ -12,9 +12,6 @@ function p = geometry_params(track_m, block_m, block_s, nblk, step_m)
 %   track_m   along-track length flown
 %   block_m   length of one archived block; the finest aperture a correction can
 %             address
-%   block_s   stride between archived blocks. Equal to block_m means blocks tile
-%             without overlap. Smaller means they overlap, which costs storage and
-%             buys finer structure inside a block.
 %   nblk      how many blocks make one window; the coarse resolution knob
 %   step_m    spacing between window centres
 %
@@ -23,31 +20,23 @@ function p = geometry_params(track_m, block_m, block_s, nblk, step_m)
 
 validateattributes(track_m,{'numeric'},{'scalar','real','finite','positive'});
 validateattributes(block_m,{'numeric'},{'scalar','real','finite','positive'});
-validateattributes(block_s,{'numeric'},{'scalar','real','finite','positive'});
 validateattributes(nblk,{'numeric'},{'scalar','real','finite','integer','>=',1});
 validateattributes(step_m,{'numeric'},{'scalar','real','finite','positive'});
 
 p.track_m = track_m;
 p.block_m = block_m;
-p.block_s = block_s;
 p.nblk    = nblk;
 p.step_m  = step_m;
 
 p.du = 1/66;
 p.N  = round(track_m/p.du) + 1;
 p.nb = round(block_m/p.du);
-p.bs = round(block_s/p.du);
 p.n  = nblk*p.nb;
 p.s  = round(step_m/p.du);
 
 assert(p.N >= 2,                       'track must hold at least two positions');
 assert(p.nb >= 1,                      'block must hold at least one position');
-assert(p.bs >= 1 && p.bs <= p.nb,      'block stride must lie in (0, block length]');
-% The disjoint sub-sequence of archived blocks must still tile a window, otherwise
-% the coarse sum cannot be recovered from the archive at all.
-assert(mod(p.nb,p.bs)==0,              'block length must be a whole number of strides');
 assert(p.n <= p.N,                     'window cannot be longer than the track');
-assert(mod(p.s,p.bs)==0,               'window stride must be a whole number of block strides');
 assert(p.n == p.nblk*p.nb,             'window must hold a whole number of blocks');
 
 p.u = ((0:p.N-1)' - (p.N-1)/2)*p.du;
@@ -72,9 +61,9 @@ p.ym = (p.u(p.starts) + p.u(p.starts+p.n-1))/2;
 % rather than asserted. A caller that needs a centre section checks this flag.
 p.has_centre_section = min(abs(p.ym)) < p.s*p.du;
 
-% Counts the encoder and the archive depend on.
+% Counts the encoder and the archive depend on. The archive stride is deliberately
+% not part of this struct: it does not change the echo, and keeping it here made
+% every storage experiment rebuild the echo cache.
 p.win_m = (p.n-1)*p.du;
-p.nblocks = numel(1:p.bs:p.N);
-p.overlap_short = p.nb/p.bs;
 p.overlap_win = p.n/p.s;
 end
