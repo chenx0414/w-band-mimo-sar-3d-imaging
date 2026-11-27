@@ -1,6 +1,6 @@
 Cross-track error: roll
 执行：MATLAB R2021b · MACI64 · src/error_roll.m
-Started: 20261127T131749
+Started: 20261127T164042
 SOURCE_SHA256 83ac679e7e4d3b23edeb8c1293f127c5e8e902c3f0c88a7142e32b6720f8d1c8
 HELPER_SHA256 117876a6530fab08844f09daea42697bd0fd7025a1d1902b6037bae56a8ae032
 Virtual element coordinate spans -1.497 .. 1.498 m
@@ -46,4 +46,4 @@ Predicted constant-roll shift R*phi: [0.25;0.5;1.5] m
     {'rate'    }      3e-05       4.9532       -13.684      -11.233          0        0.50929         0    
     {'rate'    }     0.0001       5.4644        -18.15      -16.365          0        0.56138         0    
 
-ERROR_ROLL_COMPLETE in 457.595 s
+ERROR_ROLL_COMPLETE in 442.904 s

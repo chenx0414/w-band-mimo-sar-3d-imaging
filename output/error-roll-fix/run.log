@@ -1,6 +1,6 @@
 One one-dimensional roll model against both image axes
 执行：MATLAB R2021b · MACI64 · src/error_roll_fix.m
-Started: 20261127T132623
+Started: 20261127T164911
 SOURCE_SHA256 85e61591a9334b8aa18aa843aeaab265d06e5683a18a0418a7802e7ba551a55e
 HELPER_SHA256 117876a6530fab08844f09daea42697bd0fd7025a1d1902b6037bae56a8ae032
 
@@ -24,4 +24,4 @@ rate plus constant   corrected     4.908  -13.32  -10.82   +1.50   0.5052  +0.00
     {'rate plus constant'}    {'error'    }     5.4644       -18.132      -16.351        1.5        0.59724         0    
     {'rate plus constant'}    {'corrected'}     4.9084       -13.323      -10.821        1.5        0.50518         0    
 
-ERROR_ROLL_FIX_COMPLETE in 229.180 s
+ERROR_ROLL_FIX_COMPLETE in 218.008 s

@@ -1,6 +1,6 @@
 Presumming plus block-adaptive quantisation: do the two axes compose?
 执行：MATLAB R2021b · MACI64 · src/along_baq.m
-Started: 20261127T124240
+Started: 20261127T160650
 SOURCE_SHA256 53602e0919ae441c286828d48995f5db4a163b6d540c057a7d6df864cf21d58c
     M     baq_bits    rate_with_baq    y_3db_width_m    valley_db    rate_presum_only
     __    ________    _____________    _____________    _________    ________________
@@ -36,4 +36,4 @@ SOURCE_SHA256 53602e0919ae441c286828d48995f5db4a163b6d540c057a7d6df864cf21d58c
     45       4            115.99            NaN           7.0965          3.1135     
     45       6            116.18            NaN             6.41          3.1135     
 
-ALONG_BAQ_COMPLETE in 91.828 s
+ALONG_BAQ_COMPLETE in 97.391 s

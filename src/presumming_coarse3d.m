@@ -35,7 +35,7 @@ p.c=299792458;p.fc=93.6e9;p.B=160e6;p.H=5000;p.lambda=p.c/p.fc;
 % input for the sweep that follows rather than a second code path.
 % The radar constants are set after the constructor because it returns a fresh
 % struct and would otherwise drop anything assigned before it.
-p=geometry_params(14,0.5,11/66,8,1);   % 0.167 m block stride: threefold overlap
+p=geometry_params(14,0.5,8,1);
 p.c=299792458;p.fc=93.6e9;p.B=160e6;p.H=5000;p.lambda=p.c/p.fc;
 p.Q=33;p.F=2048;
 fprintf('Three-dimensional unfocused coarse image: %g m / %g m / %g m\n',p.track_m,p.win_m,p.step_m);

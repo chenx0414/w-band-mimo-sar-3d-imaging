@@ -1,6 +1,6 @@
 Along-track compression front ends at equal storage, scored by the repository estimator
 执行：MATLAB R2021b · MACI64 · src/along_compare.m
-Started: 20261127T123510
+Started: 20261127T155908
 SOURCE_SHA256 de178bafbea42adac5aba48aefdfd2aa6e587b98a037e89d7f98cbeb107606c6
 Budget: 11 stored complex numbers per channel-frequency (the archived wide format)
 SELF_CHECK archived point_wide centre gain 0.999857 vs 0.999857 (relative 0)
@@ -14,4 +14,4 @@ SELF_CHECK archived point_wide centre gain 0.999857 vs 0.999857 (relative 0)
     "plain decimation"            0.99965           NaN                  1               true       -0.55758    0.59242      21.877     "clear"   
     "Gaussian mixture"             1.0097           NaN                  1               true       -0.60758    0.59242      10.267     "clear"   
 
-ALONG_COMPARE_COMPLETE in 376.281 s
+ALONG_COMPARE_COMPLETE in 391.228 s

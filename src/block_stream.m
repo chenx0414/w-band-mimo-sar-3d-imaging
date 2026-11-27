@@ -1,4 +1,4 @@
-function s = block_stream(raw, p)
+function s = block_stream(raw, p, bs)
 %BLOCK_STREAM Group a raw echo into archived blocks and preview windows.
 %
 % Pure function, no I/O, so the grouping rules can be tested on toy data instead of
@@ -8,7 +8,9 @@ function s = block_stream(raw, p)
 %
 % Inputs
 %   raw  Q x N x C complex echo, one column per along-track position
-%   p    geometry from geometry_params
+%   p    geometry from geometry_params; it holds no archive stride, on purpose
+%   bs   block stride in positions. Equal to p.nb tiles without overlap; smaller
+%        overlaps. Validated here because the geometry has no opinion on it.
 %
 % Outputs
 %   s.short.start  1 x nb_blocks, first position of each archived block
@@ -16,7 +18,7 @@ function s = block_stream(raw, p)
 %   s.short.sum    Q x C x nb_blocks
 %   s.wide.*       same three fields for the preview windows
 %
-% Blocks start every p.bs positions and span p.nb, so they overlap when bs < nb.
+% Blocks start every bs positions and span p.nb, so they overlap when bs < nb.
 % Windows hold p.n blocks and start every p.s positions. Both strides are whole
 % numbers of block strides, which is what lets the disjoint subset of blocks tile a
 % window exactly.
@@ -24,7 +26,10 @@ function s = block_stream(raw, p)
 Q = size(raw,1); N = size(raw,2); C = size(raw,3);
 assert(N==p.N,'raw must carry p.N positions, got %d',N);
 
-starts = 1:p.bs:N;
+assert(bs>=1 && bs<=p.nb, 'block stride must lie in (0, block length]');
+assert(mod(p.nb,bs)==0,   'block length must be a whole number of strides');
+assert(mod(p.s,bs)==0,    'window stride must be a whole number of block strides');
+starts = 1:bs:N;
 ns = numel(starts);
 counts = min(p.nb, N - starts + 1);
 s.short.start = starts;
