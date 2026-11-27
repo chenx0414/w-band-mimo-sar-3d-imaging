@@ -198,40 +198,45 @@ if live
     im = imagesc(p.x,p.ym,nan(p.M,numel(p.x))); axis xy; colorbar;
     caxis([-35 5]); xlabel('Cross track (m)'); ylabel('Along track (m)');
 end
-clock = tic; interval = tic;
-for pulse = 1:p.N
-    sample = reshape(raw(:,pulse,:),p.Q,p.C);
-    iq = quantize(sample,scale);
-    acc = acc+iq;
-    if mod(pulse,B)==0 || pulse==p.N
-        write_iq(short,acc);
-        running = running-history(:,:,:,slot)+acc;
-        history(:,:,:,slot) = acc;
-        slot = mod(slot,p.nblk)+1;
-        acc(:) = 0;
-        % A window closes on a block edge, and its sum is the ring buffer as it
-        % stands: no extra sample, because the window holds whole blocks by
-        % construction. Emitting here rather than before the block update is what
-        % makes the wide product derivable from the short archive.
-        if winIdx<=p.M && pulse==p.starts(winIdx)+p.n-1
-            index = winIdx;
-            summed = running;
-            write_iq(wide,summed);
-            tick = tic;
-            z = reshape(complex(double(summed(1,:,:)),double(summed(2,:,:))),p.Q,p.C)/(scale*p.n);
-            preview(:,index,:) = apply_section(z,p,geo);
-            section_s(index) = toc(tick);
-            if live && isgraphics(fig)
-                a = max(abs(preview),[],3).';
-                a(index+1:end,:) = NaN;
-                set(im,'CData',20*log10(max(a,1e-6)));
-                title(sprintf('Acquired %d of %d sections',index,p.M)); drawnow;
-            end
-            interval_s(index) = toc(interval); interval = tic;
-            winIdx = winIdx+1;
-        end
+% The grouping comes from block_stream, which block_stream_test pins on toy data:
+% every block is the direct sum of its own samples, every window likewise, and every
+% window equals the sum of the disjoint subset of archived blocks that covers it.
+% The loop that used to live here duplicated that arithmetic in a form that could
+% only be debugged through the imaging chain, and twice was not.
+% Quantise once, then let block_stream group the integers. Summing after rounding is
+% what the archive format means; summing the float echo and rounding once would give
+% a different, and wrongly exact, result.
+iqall=zeros(2,p.Q,p.C,p.N,'int32');
+for pulse=1:p.N
+    iqall(:,:,:,pulse)=quantize(reshape(raw(:,pulse,:),p.Q,p.C),scale);
+end
+cq=complex(squeeze(iqall(1,:,:,:)),squeeze(iqall(2,:,:,:)));   % Q x C x N
+cq=permute(cq,[1 3 2]);                                       % Q x N x C
+S=block_stream(cq,p);
+for i=1:numel(S.short.start)
+    pkt=zeros(2,p.Q,p.C,'int32');
+    pkt(1,:,:)=int32(real(S.short.sum(:,:,i)));
+    pkt(2,:,:)=int32(imag(S.short.sum(:,:,i)));
+    write_iq(short,pkt);
+end
+clock=tic;
+for index=1:p.M
+    pkt=zeros(2,p.Q,p.C,'int32');
+    pkt(1,:,:)=int32(real(S.wide.sum(:,:,index)));
+    pkt(2,:,:)=int32(imag(S.wide.sum(:,:,index)));
+    write_iq(wide,pkt);
+    tick=tic;
+    z=complex(real(S.wide.sum(:,:,index)),imag(S.wide.sum(:,:,index)))/(scale*p.n);
+    preview(:,index,:)=apply_section(z,p,geo);
+    section_s(index)=toc(tick);
+    if live && isgraphics(fig)
+        a=max(abs(preview),[],3).';
+        a(index+1:end,:)=NaN;
+        set(im,'CData',20*log10(max(a,1e-6)));
+        title(sprintf('Acquired %d of %d sections',index,p.M)); drawnow;
     end
 end
+interval_s(:)=toc(clock)/p.M;
 clear close_wide close_short
 total_s = toc(clock);
 for mode = 1:2
