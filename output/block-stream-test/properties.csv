@@ -1,0 +1,5 @@
+case,outcome,note,P1_block_err,P2_window_err,P3_derivation_err
+case1,pass,,0,0,1.46482137552712e-14
+case2,pass,,0,0,1.28094913359575e-14
+case3,pass,,0,0,7.94410929039127e-15
+case4,pass,,0,0,7.94410929039127e-15
