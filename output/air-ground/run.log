@@ -1,7 +1,7 @@
 Airborne preview and ground imaging from integer sums
 执行：MATLAB R2021b · MACI64 · src/air_ground_demo.m
-SOURCE_SHA256 b1edaa50d8db5fa809f7ba57af522ba5fa1cb78bfa0522761e7cabf42144d268
-External products: /Volumes/wangsr/Archive/w-band-sar-study/simulation/air-ground/tp256cd9bc_3994_4347_89cc_1e76ca323651
+SOURCE_SHA256 1088e4e42e05bf0d2c5791d0764ea57b7f85f508956194dc057ba9acaf9a99ec
+External products: /Volumes/wangsr/Archive/w-band-sar-study/simulation/air-ground/tp2af6b496_b001_440b_ae1e_95c1356cb33d
 RUN_DIR new
             method             center_gain    center_3db_width_m    single_strong_peaks    two_peaks     left_m     right_m    valley_db    clear_pair
     _______________________    ___________    __________________    ___________________    _________    ________    _______    _________    __________
@@ -9,14 +9,14 @@ RUN_DIR new
     {'Preview'            }      0.89477            1.8019                   1               false           NaN        NaN         NaN       false   
     {'DPSS preview'       }      0.96504            2.8952                   1               false           NaN        NaN         NaN       false   
     {'Ground 4 m sums'    }      0.99986           0.89338                   1               true       -0.40758    0.39242     0.73486       false   
-    {'Ground 0.5 m blocks'}      0.99976            0.5549                   1               true       -0.55758    0.59242      4.9543       true    
+    {'Ground 0.5 m blocks'}      0.99972            0.5099                   1               true       -0.60758    0.59242      9.4961       true    
     {'Full BP'            }      0.99996           0.50521                   1               true           -0.6        0.6      10.299       true    
 
      archive     records    raw_iq_bytes    archive_bytes    segment_reduction    continuous_reduction    ground_host_s
     _________    _______    ____________    _____________    _________________    ____________________    _____________
 
-    {'wide' }      11        7.033e+07       1.6744e+06           42.002                    33               0.94514   
-    {'short'}      29        7.033e+07       4.4117e+06           15.942                  16.5                1.1608   
+    {'wide' }      11        7.033e+07       1.6744e+06           42.002                    33               0.85702   
+    {'short'}      85        7.033e+07       1.2928e+07           5.4402                  16.5                2.3683   
 
-INDEX_ROW tp256cd9bc_3994_4347_89cc_1e76ca323651
+INDEX_ROW tp2af6b496_b001_440b_ae1e_95c1356cb33d
 AIR_GROUND_COMPLETE

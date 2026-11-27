@@ -61,7 +61,7 @@ B = p.nb; scale = 1024;
 % stray +1 to 265 samples against 264 in eight blocks, which forced the coarse
 % product to be computed beside the fine one instead of from it.
 assert(p.n == p.nblk*B && mod(p.s,B)==0,'Window must be a whole number of blocks');
-nshort = ceil(p.N/B);
+nshort = numel(1:p.bs:p.N);   % blocks follow the stride, not the block length
 pred = table([p.M;nshort],[p.n;B],[p.s;B], ...
     [p.M;nshort]*8*p.Q*p.C,[p.s;B]/2, ...
     'VariableNames',{'records','max_pulses','stride_pulses','payload_bytes','continuous_reduction'});
@@ -186,7 +186,7 @@ wide = fopen([stems{1} '.bin'],'wb','ieee-le'); assert(wide>=0);
 close_wide = onCleanup(@() fclose(wide));
 short = fopen([stems{2} '.bin'],'wb','ieee-le'); assert(short>=0);
 close_short = onCleanup(@() fclose(short));
-starts = {p.starts,1:B:p.N};
+starts = {p.starts,1:p.bs:p.N};   % block stride, not block length
 counts = {repmat(p.n,1,p.M),min(B,p.N-starts{2}+1)};
 acc = zeros(2,p.Q,p.C,'int32');
 history = zeros(2,p.Q,p.C,p.nblk,'int32');
