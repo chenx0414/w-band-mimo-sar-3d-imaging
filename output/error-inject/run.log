@@ -1,6 +1,6 @@
 Injected platform position error against the one-dimensional model
 执行：MATLAB R2021b · MACI64 · src/error_inject.m
-Started: 20261127T124617
+Started: 20261127T161111
 SOURCE_SHA256 ec06eb0f4e49ecca7939a3995ba55b507a4513cd118cffc9cc6e09e03f33d45e
 576 pairs, 925 positions, 33 frequencies
 T1 constant 2 mm  width 0.5050 m  peak 1.000 at y=-0.01  rms phase 0.000 rad
@@ -38,4 +38,4 @@ T2 velocity 25 %  width 1.8575 m  peak 0.325 at y=+2.34  rms phase 0.180 rad
              0.08                  1.5432          0.50491         3.0563          0.61603   
              0.12                  1.0771          0.50491         2.1332           0.5065   
 
-ERROR_INJECT_COMPLETE in 1286.551 s
+ERROR_INJECT_COMPLETE in 1246.562 s

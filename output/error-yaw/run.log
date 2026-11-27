@@ -1,6 +1,6 @@
 Yaw at the measured departure and a hundred times larger
 执行：MATLAB R2021b · MACI64 · src/error_yaw.m
-Started: 20261127T133623
+Started: 20261127T165812
 SOURCE_SHA256 edd39a59b1d5829b68346b2f57d00ef109e7df3f2c5d66501c510ef90d5ac38c
 HELPER_SHA256 117876a6530fab08844f09daea42697bd0fd7025a1d1902b6037bae56a8ae032
 IMU_SUMMARY_SHA256 41ecd1568eabdcfca2b5bb1560ba2d532aff57d4aaf16e5f21ff514b4854d2e3
@@ -27,4 +27,4 @@ clean          4.908   -13.34  -11.23    +0.00   0.5052  -11.18
 yaw 12.77 mrad: phase rms 0.0169 rad, max 0.0525 rad
 yaw 127.66 mrad: phase rms 0.1683 rad, max 0.5239 rad
 yaw 382.99 mrad: phase rms 0.4940 rad, max 1.5378 rad
-ERROR_YAW_COMPLETE in 177.884 s
+ERROR_YAW_COMPLETE in 172.086 s

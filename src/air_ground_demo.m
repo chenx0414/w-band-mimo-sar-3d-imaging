@@ -138,7 +138,7 @@ writetable(cost,fullfile(out,'costs.csv'));
 timing = table(p.ym,(p.starts(:)+p.n-2)*p.du/50,row_s(:,2),interval_s(:,2), ...
     'VariableNames',{'center_m','arrival_at_50mps_s','section_host_s','replay_interval_host_s'});
 writetable(timing,fullfile(out,'preview_timing.csv'));
-stress_cases(out,big,p,B,scale,section);
+stress_cases(out,big,p,B,bs,scale,section);
 plots(out,labels,axis_y,point,pair,x,h,p.ym,y,preview{2},ground{2,1},ground{2,2},ref.Ib(:,:,:,2));
 save(fullfile(big,'images.mat'),'preview','weighted','ground','x','y','h','-v7.3');
 art = dir(out); artifacts = struct('name',{},'sha256',{});
@@ -350,7 +350,7 @@ ok = dip>0;
 clear_pair = dip>=3 && min(a([lo,hi]))>=max(a)*10^(-6/20);
 end
 
-function stress_cases(out,big,p,B,scale,geo)
+function stress_cases(out,big,p,B,bs,scale,geo)
 % Off-grid truth and one fixed complex noise realization across runs.
 % Never pass the scoring column, locations, amplitudes or order into ground reconstruction.
 phases = [0,0,90,180]; amp = [0,0.7,0.7,0.7];
@@ -368,7 +368,7 @@ for test = 1:4
         noise = (randn(p.Q,p.N)+1i*randn(p.Q,p.N))*noise_std/sqrt(2);
         raw(:,:,c) = first + amp(test)*exp(1i*pi*phases(test)/180)*second + noise;
     end
-    [preview,stems] = flight(raw,p,B,scale,geo,big,names{test},false);
+    [preview,stems] = flight(raw,p,B,bs,scale,geo,big,names{test},false);
     clear raw
     methods = {'preview','wide','short'};
     for j=1:3

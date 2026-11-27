@@ -1,6 +1,6 @@
 One-dimensional phase-error model: numerical verification
 执行：MATLAB R2021b · MACI64 · src/error_model_check.m
-Started: 20261127T124452
+Started: 20261127T160910
 SOURCE_SHA256 2a9bac7ee7808c41e8602350e5960f4991c22d737c6ef38d0d40ae15f55ee76c
 
 Target  amplitude   first-order   second-order   max|Phi|
@@ -22,4 +22,4 @@ T3        0.010      4.012e-03     7.023e-11       0.607
 T3        0.020      7.998e-03     2.801e-10       1.217
 T3        0.050      1.980e-02     1.743e-09       3.073
 T3        0.100      3.898e-02     6.922e-09       6.241
-ERROR_MODEL_COMPLETE in 17.244 s
+ERROR_MODEL_COMPLETE in 17.240 s
