@@ -1,0 +1,18 @@
+Property test for geometry_params
+执行：MATLAB R2021b · MACI64 · src/param_selftest.m
+Started: 20261127T110031
+SOURCE_SHA256 fcc26a1adf86215507dea323cb4db23a5160a75144656ae03edf9316576a2e84
+CTOR_SHA256 4b716c85de7177876e1804e72e98e919a4af3b504a8d009b31c2130099159a10
+legal sets accepted: 264
+  track zero                   rejected
+  track negative               rejected
+  block zero                   rejected
+  stride longer than block     rejected
+  stride not dividing block    rejected
+  window longer than track     rejected
+  step not a stride multiple   rejected
+  nblk zero                    rejected
+  step zero                    rejected
+
+264 legal accepted, 9 malformed rejected, 9/9
+PARAM_SELFTEST_COMPLETE in 2.926 s
