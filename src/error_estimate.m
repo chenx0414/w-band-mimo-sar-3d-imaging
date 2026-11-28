@@ -34,12 +34,18 @@ S=load(cache,'p');p=S.p;
 Q=p.Q;N=p.N;C=p.C;H=p.H;
 k=2*pi*(p.fc+p.nu)/p.c;
 [txm,rxm]=ndgrid(p.tx,p.rx); txv=txm(:); rxv=rxm(:);
-target=[0 0 -1.2];
+target_true=[0 0 -1.2];                          % TRUTH:SCENE
 a_true=0.02;
 du_true=a_true*p.u;
 
-% Observations: exact echo on the true trajectory and the nominal replica.
-dT=echo_at(target,p.u+du_true,k,p,txv,rxv);      % Q x N x C
+% The algorithm sees only the echo. It locates the scatterer from the image and
+% builds its replica there; the true position is used to generate the world and,
+% later, to score. Previously the replica was built at the answer, which made the
+% residual a measure of an assumption rather than of the data.
+dT=echo_at(target_true,p.u+du_true,k,p,txv,rxv); % Q x N x C
+target=locate_target(p,dT,k,txv,rxv);
+fprintf('Located at x %+.2f y %+.3f h %+.2f m (truth y %.2f)\n', ...
+    target(1),target(2),target(3),target_true(2));
 d0=echo_at(target,p.u,k,p,txv,rxv);              % nominal
 
 % Sensitivity matrix for the model: M(q,l,c) = -k_q G(l,c).

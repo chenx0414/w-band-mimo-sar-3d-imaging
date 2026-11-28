@@ -28,7 +28,7 @@ for sweep=1:2
     ph=prof_h(p,d,k,txv,rxv,xp,yp,hgrid); [~,m]=max(ph); hp=hgrid(m);
 end
 tgt=[xp yp hp];
-info=xg;info.px=px;info.py=py;info.ph=ph;info.y=ygrid;info.h=hgrid;
+info.x=xg;info.px=px;info.py=py;info.ph=ph;info.y=ygrid;info.h=hgrid;
 end
 
 function prof=prof_x(p,d,k,txv,rxv,xg,y0,h0)
