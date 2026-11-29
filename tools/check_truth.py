@@ -46,7 +46,12 @@ PATTERNS = [
 # measured - a scoring convention. error_vibration's "corrected" case applies the
 # true height profile, but that is stated in the script and in the note as the bound
 # an ideal high-rate measurement would give, not as an estimate obtained from data.
-# Counting them as input debt overstated it by two. The five input entries are
+# Counting them as input debt overstated it by two.
+#
+# The two roll scripts moved to scene as well, but for a different reason: one of them
+# no longer uses a hard-coded replica at all, and the other cannot, because a constant
+# roll moves the image further than the field is wide so the located position is the
+# clamped field edge. The truth there builds the scene and nothing else. The five input entries are
 # the debt this check exists to make visible: each is a correction whose "after"
 # column was computed with the answer known.
 ALLOWED = {
@@ -57,8 +62,8 @@ ALLOWED = {
     "error_sensitivity.m": ("scene", 1),
     "error_roll.m": ("scene", 1),
     "error_estimate.m": ("input", 1),
-    "error_roll_fix.m": ("input", 1),
-    "error_roll_real.m": ("input", 1),
+    "error_roll_fix.m": ("scene", 1),
+    "error_roll_real.m": ("scene", 1),
     "error_yaw.m": ("scene", 1),
     "error_vibration.m": ("scene", 1),
     "error_selfocus.m": ("scene", 1),
