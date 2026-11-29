@@ -1,6 +1,6 @@
 Inverting the one-dimensional error model from three data representations
 执行：MATLAB R2021b · MACI64 · src/error_estimate.m
-Started: 20261129T100459
+Started: 20261129T103833
 SOURCE_SHA256 47f8fb43df598b36270cce9bd5750c8b83d14b2bbc65a1db1fe7262383e98e00
 Located at x +0.00 y +0.050 h -1.23 m (truth y 0.04)
 Sensitivity range 4.916e-01 .. 7.625e+02; positions below 1% of max: 9 of 925
@@ -23,4 +23,4 @@ Image width: clean 0.5052 m, with error 0.5116 m, corrected 0.5049 m
     {'raw (925 positions)'}        0.23525            0.0066706            -30.947      
     {'short block (0.5 m)'}        0.23525             0.049634            -13.515      
 
-ERROR_ESTIMATE_COMPLETE in 214.956 s
+ERROR_ESTIMATE_COMPLETE in 202.399 s
