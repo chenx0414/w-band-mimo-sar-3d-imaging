@@ -44,7 +44,7 @@ S=load(cache,'p');p=S.p;
 k=2*pi*(p.fc+p.nu)/p.c;
 [txm,rxm]=ndgrid(p.tx,p.rx);txv=txm(:);rxv=rxm(:);
 v=(txv+rxv);
-target=[0 0 -1.2];
+target_true=[0 0 -1.2];                            % TRUTH:SCENE
 rate=0.1e-3;                                     % rad/m, the case that failed
 
 %% Two cases, differing only in what the estimator is allowed to correct
@@ -59,7 +59,14 @@ xg=(-30:0.5:30)';yh=(-2:0.05:2)';
 rows=cell(0,9);fits=struct();pxErr=cell(1,2);pxFix=cell(1,2);pyErr=cell(1,2);pyFix=cell(1,2);
 for ic=1:numel(cases)
     phi=cases(ic).profile(p.u);phi=phi(:);
-    d=echo_roll(target,p.u,phi,k,p,txv,rxv);
+    d=echo_roll(target_true,p.u,phi,k,p,txv,rxv);
+    % The algorithm sees only the echo. It locates the scatterer from the image and
+    % builds its replica there; this weight is k*v, which carries no target position
+    % at all, so unlike the along-track case there is no t/t' singularity to worry
+    % about. The prediction is that this costs almost nothing.
+    target=locate_target(p,d,k,txv,rxv);
+    fprintf('[%s] located x %+.2f y %+.3f h %+.2f m (truth y %.3f)\n', ...
+        cases(ic).name,target(1),target(2),target(3),target_true(2));
     dNom=echo_roll(target,p.u,zeros(size(p.u)),k,p,txv,rxv);   % nominal replica
     PhiMeas=angle(d.*conj(dNom));                    % Q x N x C
     M=reshape(k,1,[])' .*reshape(v,1,1,[]);          % Q x 1 x C

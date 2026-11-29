@@ -1,30 +1,31 @@
 Roll at the amplitudes the inertial record shows
 执行：MATLAB R2021b · MACI64 · src/error_roll_real.m
-Started: 20261127T165338
-SOURCE_SHA256 644a92ad4f59c3b78280ca73eb37c30e028cfe7d8c0cc61fa5acbe5d4dd0d587
+Started: 20261129T120237
+SOURCE_SHA256 6c939bb9b71b091d8b7cdae178c680ecc29ae572ea2cdcb442f8457c2ac2ab0a
 HELPER_SHA256 117876a6530fab08844f09daea42697bd0fd7025a1d1902b6037bae56a8ae032
 IMU_SUMMARY_SHA256 41ecd1568eabdcfca2b5bb1560ba2d532aff57d4aaf16e5f21ff514b4854d2e3
 Source flight: TM_001_20260724_111518_L_纯惯性角.xlsx
 phi0 13.371 mrad (survey roll std), psi 0.0904 mrad/m (within-track upper bound)
 Predicted constant shift R*phi0 = 66.9 m; phase span across array 78.6 rad
+[compound] located x +22.0 y -0.400 h -1.20 (field +-24; predicted shift 66.9)
 
-Estimator without unwrapping: rms error 1.338e-02 rad, gain -0.0005
-Estimator with unwrapping   : rms error 4.052e-07 rad, gain 0.999970
+Estimator without unwrapping: rms error 1.338e-02 rad, gain -0.0003
+Estimator with unwrapping   : rms error 4.399e-03 rad, gain 0.671229
 Adjacent element phase step  exceeds pi over the array span, not over one step.
 
 state       x_width  x_pslr  x_islr   x_peak  y_width  y_islr
 none          5.333  -16.40  -15.66   +66.70   0.5495  -15.57
 vary only     4.896  -12.67  -11.29   +66.70   0.5052  -11.18
-full          4.908  -13.34  -10.83    +0.00   0.5052  -11.18
-clean         4.908  -13.34  -10.83    +0.00   0.5052  -11.18
+full          4.906  -13.19  -12.54   +22.00   0.5052  -11.18
+clean         4.907  -13.12  -12.57   +22.00   0.5052  -11.24
         state        x_width_m    x_pslr_db    x_islr_db    x_shift_m    y_width_m    y_islr_db    y_shift_m
     _____________    _________    _________    _________    _________    _________    _________    _________
 
-    {'none'     }     5.3328       -16.405       -15.66       66.7        0.54947      -15.569         0    
-    {'vary only'}     4.8965       -12.667      -11.291       66.7        0.50522      -11.179         0    
-    {'full'     }     4.9085       -13.339      -10.827          0        0.50518      -11.177         0    
+    {'none'     }     5.3328       -16.405       -15.66       44.7        0.54947      -15.569        0.4   
+    {'vary only'}     4.8965       -12.667      -11.291       44.7        0.50522      -11.179        0.4   
+    {'full'     }     4.9063       -13.194      -12.541          0        0.50519      -11.177        0.4   
 
 constant only  x at  +66.87 | y width 0.5052  ISLR -11.18  shift +0.000
 varying only   x at   -0.00 | y width 0.5491  ISLR -15.59  shift +0.000
-Full correction residual phase: rms 2.514e-05 rad, max 4.356e-05 rad
-ERROR_ROLL_REAL_COMPLETE in 228.574 s
+Full correction residual phase: rms 1.593e+00 rad, max 3.142e+00 rad
+ERROR_ROLL_REAL_COMPLETE in 370.291 s

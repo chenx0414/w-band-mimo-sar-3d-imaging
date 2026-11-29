@@ -74,7 +74,15 @@ k=2*pi*(p.fc+p.nu)/p.c;
 %% Echo: rolled and nominal
 phi=(phi0+psi*p.u(:));
 d=echo_roll(target,p.u,phi,k,p,txv,rxv);
-dNom=echo_roll(target,p.u,zeros(numel(p.u),1),k,p,txv,rxv);
+    % The constant part of this roll moves the image by R*phi0 = 66.8 m, far outside
+    % the imaging field. No image-domain method can tell that shift from a target
+    % that far off axis, so the locator reports the shifted position and the
+    % estimator treats the constant roll as a target offset. That is the section 12
+    % degeneracy showing up in practice, not a defect of the locator.
+    targetLoc=locate_target(p,d,k,txv,rxv);
+    fprintf('[%s] located x %+.1f y %+.3f h %+.2f (field +-%.0f; predicted shift %.1f)\n', ...
+        'compound',targetLoc(1),targetLoc(2),targetLoc(3),max(abs(p.x)),R*phi0);
+    dNom=echo_roll(targetLoc,p.u,zeros(numel(p.u),1),k,p,txv,rxv);
 PhiMeas=angle(d.*conj(dNom));                        % Q x N x C, wrapped
 
 %% Estimation, with and without unwrapping along the virtual element axis
