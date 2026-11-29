@@ -1,0 +1,11 @@
+property,outcome,value
+P1 raw echo refused,rejected,"archive_correct takes an archive, not raw echo. A flight archives grouped sums; a per-position correction needs positions the ground never receives. Build the input with archive_type."
+P2 lookalike refused,rejected,"archive_correct takes an archive, not raw echo. A flight archives grouped sums; a per-position correction needs positions the ground never receives. Build the input with archive_type."
+P2b wrong kind refused,rejected,""
+P3 group past the end,rejected,""
+P3 zero count,rejected,""
+P3 unordered starts,rejected,""
+P3 count mismatch,rejected,""
+P4 zero phase identity,error,"0.000e+00"
+P5 constant phase commutes,error,"4.705e-15"
+P6 in-group variation costs,relative,"4.889e-01"

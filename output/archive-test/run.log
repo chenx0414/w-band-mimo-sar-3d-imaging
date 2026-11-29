@@ -1,0 +1,18 @@
+Properties of the archive type
+执行：MATLAB R2021b · MACI64 · src/archive_test.m
+Started: 20261129T124358
+SOURCE_SHA256 7cccb730111ca3819a6719e1f087e3927fac67ac8bd18534d7d188760d6fd33a
+TYPE_SHA256 3f006149cdd8a0257ac86d95bdf71bb1b4d0d5519bb269b693fe6d7dd3da06c0
+CORRECT_SHA256 b5c0bff58f872ab292332f9852d2ab537bd2f876ef38107d810fbc10191968c7
+P1 raw echo: rejected
+P2 lookalike: rejected
+P3 group past the end   rejected
+P3 zero count           rejected
+P3 unordered starts     rejected
+P3 count mismatch       rejected
+P4 zero phase identity: max deviation 0.000e+00
+P5 constant phase commutes: max deviation 4.705e-15
+P6 varying phase inside a group: relative mismatch 4.889e-01 (this is the cost)
+
+9 properties pass; in-group phase variation costs 48.89 percent
+ARCHIVE_TEST_COMPLETE in 2.688 s

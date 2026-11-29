@@ -52,6 +52,8 @@ RUNS = (
      ("properties.csv",), ()),
     ("error_blockstride", "error-blockstride", "ERROR_BLOCKSTRIDE_COMPLETE",
      ("blockstride.csv",), ()),
+    ("archive_test", "archive-test", "ARCHIVE_TEST_COMPLETE",
+     ("properties.csv",), ()),
 )
 
 
@@ -76,7 +78,7 @@ def check_run(script, directory, marker, tables, figures):
         if (folder / name).stat().st_size == 0:
             raise ValueError(f"empty artifact: {name}")
     if script in {"air_ground_demo", "along_compare", "along_baq", "error_model_check", "error_inject", "error_estimate", "error_multi", "irf_selftest", "error_roll", "error_roll_fix", "error_roll_real", "error_sensitivity", "error_yaw", "error_vibration", "error_selfocus", "param_selftest", "block_stream_test",
-                      "error_blockstride"}:
+                      "error_blockstride", "archive_test"}:
         # A run that writes exactly one artifact encodes it as a JSON object rather
         # than a one-element array, so normalise before indexing.
         listed = metrics["artifacts"]
@@ -99,6 +101,8 @@ def check_run(script, directory, marker, tables, figures):
         "param_selftest": (("geometry_params", "ctor_sha256"),),
         "block_stream_test": (("block_stream", "stream_sha256"),
                               ("geometry_params", "ctor_sha256")),
+        "archive_test": (("archive_type", "type_sha256"),
+                         ("archive_correct", "correct_sha256")),
     }.get(script, ())
     for helper, key in helpers:
         if sha256(ROOT / "src" / f"{helper}.m") != metrics[key]:
