@@ -27,8 +27,40 @@ for sweep=1:2
     py=prof_y(p,d,k,txv,rxv,xp,ygrid); [~,j]=max(py); yp=ygrid(j);
     ph=prof_h(p,d,k,txv,rxv,xp,yp,hgrid); [~,m]=max(ph); hp=hgrid(m);
 end
+% Height is refined in the phase domain, not by a finer image grid. The image peak
+% resolves about a metre while the replica needs a fraction of a wavelength, and a
+% metre of height error is a thousand radians of phase, so no acceptable grid exists.
+%
+% The absolute phase is useless here - 50 mm of offset is 196 rad and wraps - but the
+% phase varies across the band as dPhi/dnu = 4*pi*dh/c, which over 160 MHz is a third
+% of a radian for that same offset. The slope is therefore unambiguous even when the
+% offset is not, and it is what the height axis of the image is built from anyway.
+hp0=hp;
+for it=1:3
+    rep=replica_at([xp yp hp],p,k,txv,rxv);
+    phi=angle(d.*conj(rep));
+    res=squeeze(mean(mean(phi,2),3));          % Q x 1, constant in position and channel
+    if numel(res)>1
+        rr=unwrap(res(:));
+        slope=(p.nu(:)-mean(p.nu))\(rr-mean(rr)); %#ok<NASGU>
+        dh=slope*p.c/(4*pi);
+        hp=hp+dh;
+    end
+end
 tgt=[xp yp hp];
 info.x=xg;info.px=px;info.py=py;info.ph=ph;info.y=ygrid;info.h=hgrid;
+info.h_grid_peak=hp0;info.h_phase_refined=hp;
+end
+
+function rep=replica_at(tgt,p,k,txv,rxv)
+L=p.N;D=zeros(L,numel(txv));
+dz=tgt(3);
+for leg=1:2
+    if leg==1, arr=txv(:).'; else, arr=rxv(:).'; end
+    a=(tgt(1)-arr).^2+(tgt(2)-p.u(:)).^2;
+    D=D+(a-2*p.H*dz+dz.^2)./(sqrt((p.H-dz).^2+a)+p.H);
+end
+rep=exp(-1i*reshape(k,1,[]).'.*reshape(D,1,L,[]));
 end
 
 function prof=prof_x(p,d,k,txv,rxv,xg,y0,h0)

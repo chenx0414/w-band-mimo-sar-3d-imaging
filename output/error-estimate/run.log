@@ -1,26 +1,26 @@
 Inverting the one-dimensional error model from three data representations
 执行：MATLAB R2021b · MACI64 · src/error_estimate.m
-Started: 20261129T000051
-SOURCE_SHA256 4fee151d6deabd689f69634827805be125a1648855e9e765e8909ba4afe11f3b
-Located at x +0.00 y +0.000 h -1.20 m (truth y 0.00)
-Sensitivity range 0.000e+00 .. 7.571e+02; positions below 1% of max: 9 of 925
-raw (925 positions) groups 925 | rel err 9.997e-03 | best possible 0.000e+00 | max err 1.40 mm
-long window (4 m) groups  11 | rel err 7.515e+00 | best possible 3.580e-01 | max err 2274.72 mm
-short block (0.5 m) groups  29 | rel err 3.774e-02 | best possible 3.564e-02 | max err 6.62 mm
-raw (925 positions) residual phase 0.3480 -> 0.0000 rad (-113.0 dB)
-short block (0.5 m) residual phase 0.3480 -> 0.0092 rad (-31.5 dB)
-Image width: clean 0.5052 m, with error 0.5115 m, corrected 0.5052 m
+Started: 20261129T100459
+SOURCE_SHA256 47f8fb43df598b36270cce9bd5750c8b83d14b2bbc65a1db1fe7262383e98e00
+Located at x +0.00 y +0.050 h -1.23 m (truth y 0.04)
+Sensitivity range 4.916e-01 .. 7.625e+02; positions below 1% of max: 9 of 925
+raw (925 positions) groups 925 | rel err 1.692e+01 | best possible 0.000e+00 | max err 21569.61 mm
+long window (4 m) groups  11 | rel err 1.764e+01 | best possible 3.580e-01 | max err 5305.37 mm
+short block (0.5 m) groups  29 | rel err 5.121e+00 | best possible 3.564e-02 | max err 1702.02 mm
+raw (925 positions) residual phase 0.2352 -> 0.0067 rad (-30.9 dB)
+short block (0.5 m) residual phase 0.2352 -> 0.0496 rad (-13.5 dB)
+Image width: clean 0.5052 m, with error 0.5116 m, corrected 0.5049 m
         representation         groups    relative_error    best_possible_error    max_error_mm    error_db
     _______________________    ______    ______________    ___________________    ____________    ________
 
-    {'raw (925 positions)'}     925        0.0099971                   0             1.3999       -40.003 
-    {'long window (4 m)'  }      11           7.5149             0.35804             2274.7        17.518 
-    {'short block (0.5 m)'}      29         0.037736             0.03564             6.6241       -28.465 
+    {'raw (925 positions)'}     925          16.923                    0              21570         24.57 
+    {'long window (4 m)'  }      11          17.637              0.35804             5305.4        24.929 
+    {'short block (0.5 m)'}      29          5.1206              0.03564               1702        14.186 
 
         representation         phase_before_rad    phase_after_rad    phase_reduction_db
     _______________________    ________________    _______________    __________________
 
-    {'raw (925 positions)'}        0.34801           7.7558e-07            -113.04      
-    {'short block (0.5 m)'}        0.34801            0.0092269            -31.531      
+    {'raw (925 positions)'}        0.23525            0.0066706            -30.947      
+    {'short block (0.5 m)'}        0.23525             0.049634            -13.515      
 
-ERROR_ESTIMATE_COMPLETE in 183.058 s
+ERROR_ESTIMATE_COMPLETE in 214.956 s

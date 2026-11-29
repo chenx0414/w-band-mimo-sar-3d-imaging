@@ -34,7 +34,7 @@ S=load(cache,'p');p=S.p;
 Q=p.Q;N=p.N;C=p.C;H=p.H;
 k=2*pi*(p.fc+p.nu)/p.c;
 [txm,rxm]=ndgrid(p.tx,p.rx); txv=txm(:); rxv=rxm(:);
-target_true=[0 0 -1.2];                          % TRUTH:SCENE
+target_true=[0 0.037 -1.23];                      % TRUTH:SCENE off-grid
 a_true=0.02;
 du_true=a_true*p.u;
 
