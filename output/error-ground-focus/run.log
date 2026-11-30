@@ -1,0 +1,26 @@
+Self-focus from grouped sums, no truth in the loop
+执行：MATLAB R2021b · MACI64 · src/error_ground_focus.m
+Started: 20261130T203659
+SOURCE_SHA256 eacd53ac3725575adfb3b85ae82bfb69a4e75a3d4f23b4f571e7509872f9e68f
+ARCHIVE_TYPE_SHA256 3f006149cdd8a0257ac86d95bdf71bb1b4d0d5519bb269b693fe6d7dd3da06c0
+ARCHIVE_CORRECT_SHA256 8ac737fe43ca23b162a2447cf1a825b1e36354e83d8dfe48edeb9ce8ab069d83
+PHASE_ESTIMATE_SHA256 6538e2814f7454c6995ab4992cd9488f91aa4024d66b024aa2fff694771c9181
+ARCHIVE_PROFILE_SHA256 225b430f8005d40c2400a1664674cdda7a8631d22b7851e6db6a81bc19e0fbfc
+BLOCK_STREAM_SHA256 75a7b2914f8d24174d8a36b9b52de470ab90563bbb9ecc14015aa27f2b37912e
+
+state        y_width   peak_m phase_rms  vs_floor
+pass 0        0.5170   +0.000
+pass 1        0.5123   +0.000
+pass 2        0.5123   +0.000
+clean         0.5102   +0.000
+uncorrected    0.5170   +0.000
+         state         y_width_m    peak_m
+    _______________    _________    ______
+
+    {'pass 0'     }     0.51703       0   
+    {'pass 1'     }     0.51234       0   
+    {'pass 2'     }     0.51234       0   
+    {'clean'      }     0.51023       0   
+    {'uncorrected'}     0.51703       0   
+
+ERROR_GROUND_FOCUS_COMPLETE in 25.214 s
