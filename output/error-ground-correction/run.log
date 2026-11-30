@@ -1,0 +1,20 @@
+Ground-side correction: what block-constant phase costs
+执行：MATLAB R2021b · MACI64 · src/error_ground_correction.m
+Started: 20261130T200203
+SOURCE_SHA256 f55b9d536942eba0bbed278b8afda98ac79165f240f5ace438195f785db33eff
+ARCHIVE_SHA256 3f006149cdd8a0257ac86d95bdf71bb1b4d0d5519bb269b693fe6d7dd3da06c0
+bs 33 ( 1x overlap),  29 groups: uncorrected mismatch 2.977e-01 | ground-corrected 1.108e-02 (-28.6 dB better)
+bs 11 ( 3x overlap),  85 groups: uncorrected mismatch 2.917e-01 | ground-corrected 1.060e-02 (-28.8 dB better)
+bs  3 (11x overlap), 309 groups: uncorrected mismatch 2.897e-01 | ground-corrected 1.049e-02 (-28.8 dB better)
+    block_stride_pos    overlap    groups    mismatch_before    mismatch_ground_corrected    improvement_db
+    ________________    _______    ______    _______________    _________________________    ______________
+
+           33              1         29          0.29773                0.011083                -28.583    
+           11              3         85          0.29175                0.010604                -28.791    
+            3             11        309           0.2897                0.010492                -28.822    
+
+
+The comparison is against the ideal per-position correction, grouped.
+That ideal needs 925 positions, so it is not achievable in flight; it is
+the reference against which the group-constant operation is judged.
+ERROR_GROUND_CORRECTION_COMPLETE in 14.662 s

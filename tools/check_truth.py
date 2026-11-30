@@ -68,6 +68,7 @@ ALLOWED = {
     "error_vibration.m": ("scene", 1),
     "error_selfocus.m": ("scene", 1),
     "error_blockstride.m": ("scene", 1),
+    "error_ground_correction.m": ("scene", 1),
 }
 
 
