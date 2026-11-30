@@ -32,9 +32,11 @@ fprintf('Started: %s\n',datestr(now,30));
 source=sar_sha256([mfilename('fullpath') '.m']);
 h1=sar_sha256(which('archive_type'));
 h2=sar_sha256(which('archive_correct'));
+h3=sar_sha256(which('phase_estimate'));
 fprintf('SOURCE_SHA256 %s\n',source);
 fprintf('TYPE_SHA256 %s\n',h1);
 fprintf('CORRECT_SHA256 %s\n',h2);
+fprintf('PHASE_SHA256 %s\n',h3);
 
 Q=2; C=3; N=60;
 rng(11,'twister');
@@ -82,8 +84,30 @@ for j=1:numel(bad)
     if ~strcmp(outcome,'rejected'),nfail=nfail+1;end
 end
 
+%% P3c provenance: a bare vector and a truth-sourced phase are both refused
+outcome='accepted'; note='';
+try, archive_correct(A, zeros(1,A.M)); catch err, outcome='rejected'; note=err.message; end
+rows(end+1,:)={'P3c bare phase vector refused',outcome,note};
+fprintf('P3c bare phase vector: %s\n',outcome);
+if ~strcmp(outcome,'rejected'),nfail=nfail+1;end
+Pt=phase_estimate(zeros(1,A.M),'truth','selftest');
+outcome='accepted'; note='';
+try, archive_correct(A,Pt); catch err, outcome='rejected'; note=err.message; end
+rows(end+1,:)={'P3d truth phase refused in production',outcome,note};
+fprintf('P3d truth phase, production mode: %s\n',outcome);
+if ~strcmp(outcome,'rejected'),nfail=nfail+1;end
+outcome='accepted';
+try, archive_correct(A,Pt,'control'); catch, outcome='rejected'; end
+rows(end+1,:)={'P3e truth phase allowed as control',outcome,''};
+fprintf('P3e truth phase, control mode:    %s\n',outcome);
+if ~strcmp(outcome,'accepted'),nfail=nfail+1;end
+outcome='accepted';
+try, phase_estimate(zeros(1,A.M),'whatever','x'); catch, outcome='rejected'; end
+rows(end+1,:)={'P3f unknown source refused',outcome,''};
+if ~strcmp(outcome,'rejected'),nfail=nfail+1;end
+
 %% P4 zero phase is the identity
-B=archive_correct(A,0);
+B=archive_correct(A,phase_estimate(zeros(1,A.M),'estimated','zero'));
 e4=max(abs(B.sums(:)-A.sums(:)));
 fprintf('P4 zero phase identity: max deviation %.3e\n',e4);
 rows(end+1,:)={'P4 zero phase identity','error',sprintf('%.3e',e4)};
@@ -91,7 +115,7 @@ if e4~=0,nfail=nfail+1;end
 
 %% P5 a track-constant phase commutes with grouping
 th=0.37;
-B=archive_correct(A,th);
+B=archive_correct(A,phase_estimate(repmat(th,1,A.M),'estimated','const'));
 ref=zeros(size(sums));
 for i=1:numel(starts)
     seg=raw(:,starts(i):starts(i)+counts(i)-1,:).*exp(-1i*th);
@@ -114,7 +138,7 @@ thm=zeros(1,numel(starts));
 for i=1:numel(starts)
     thm(i)=mean(vph(1,starts(i):starts(i)+counts(i)-1,1));   % phase held per group
 end
-Bm=archive_correct(A,reshape(thm,1,[]));
+Bm=archive_correct(A,phase_estimate(reshape(thm,1,[]),'estimated','mixed'));
 ref=zeros(size(sums));
 for i=1:numel(starts)
     ref(:,:,i)=sum(raw(:,starts(i):starts(i)+counts(i)-1,:),2)*exp(-1i*thm(i));
@@ -141,8 +165,9 @@ for j=1:numel(art)
 end
 assert(strcmp(source,sar_sha256([mfilename('fullpath') '.m']))&& ...
        strcmp(h1,sar_sha256(which('archive_type')))&& ...
-       strcmp(h2,sar_sha256(which('archive_correct'))),'Source changed during run');
-metrics=struct('source_sha256',source,'type_sha256',h1,'correct_sha256',h2, ...
+       strcmp(h2,sar_sha256(which('archive_correct')))&& ...
+       strcmp(h3,sar_sha256(which('phase_estimate'))),'Source changed during run');
+metrics=struct('source_sha256',source,'type_sha256',h1,'correct_sha256',h2,'phase_sha256',h3, ...
  'matlab',version('-release'),'platform',computer,'failures',nfail, ...
  'in_group_cost_relative',e6,'artifacts',{artifacts},'total_seconds',toc(total));
 fid=fopen(fullfile(out,'metrics.json'),'w');fwrite(fid,jsonencode(metrics),'char');fclose(fid);

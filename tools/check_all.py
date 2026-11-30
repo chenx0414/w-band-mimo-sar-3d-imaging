@@ -105,7 +105,8 @@ def check_run(script, directory, marker, tables, figures):
         "block_stream_test": (("block_stream", "stream_sha256"),
                               ("geometry_params", "ctor_sha256")),
         "archive_test": (("archive_type", "type_sha256"),
-                         ("archive_correct", "correct_sha256")),
+                         ("archive_correct", "correct_sha256"),
+                         ("phase_estimate", "phase_sha256")),
     }.get(script, ())
     for helper, key in helpers:
         if sha256(ROOT / "src" / f"{helper}.m") != metrics[key]:

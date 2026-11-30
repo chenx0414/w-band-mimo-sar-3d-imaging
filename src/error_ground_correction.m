@@ -65,7 +65,10 @@ for bs=strides
         g=mean(reshape(phiTrue(:,idx,:),p.Q,[]),2);
         thm(i)=mean(g);
     end
-    B=archive_correct(A,thm);                       % the ground-side operation
+    % CONTROL: the phase here comes from a known reference, so this measures the
+    % archive's fidelity bound, not a result a flight can produce. The 'control' word
+    % is the acknowledgement archive_correct requires.
+    B=archive_correct(A,phase_estimate(thm,'truth','ground correction bound'),'control');
     % The ideal: correct every position, then group.
     ideal=zeros(size(B.sums));
     for i=1:A.M
