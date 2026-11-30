@@ -229,3 +229,47 @@ $$\hat\Phi=M'\hat{\delta u}=-k\,t'G'\cdot\delta u\frac{t}{t'}=-k\,t\,G'\,\delta 
 | 残差相位（短块档）| $-31.5$ dB | $-13.5$ dB |
 
 **参数精度这一列要撤下，残差这一列保留。** 估计器输出的 $\delta u$ 仍然可以用于校正，但不能当作对位移的测量值引用——它偏了三个数量级。
+
+
+## 十、生产链路的模板与剩余改造
+
+`error_ground_focus.m` 是第一个只吃存档、只估相位的生产实验。它的模式是：
+
+```
+存档 → archive_profile 重建 → 定位 → 按组估相位('estimated')
+     → archive_correct → 再重建 → 量残差
+```
+
+一轮收敛，宽度 0.51703 → 0.51234 m，无误差存档为 0.51020 m。残差 2.1 mm 是「组内一个相位」的代价。
+
+### 为什么不能用文本检查器盯住这一类
+
+「真值派生相位」和「估计派生相位」在源码里写法相同，都是 `angle(d.*conj(replica))`。区别只在于 replica 是在哪里建的：
+
+| 脚本 | replica 建在 | 判定 |
+|---|---|---|
+| `locate_target` | 定位位置 | ✅ 合法 |
+| `error_selfocus` | 定位位置 | ✅ 合法 |
+| `error_ground_correction` | 真值，且标 `'control'` | ✅ 合法 |
+| `error_estimate` | **真值** | ❌ |
+| `error_roll_fix` | **真值** | ❌ |
+| `error_roll_real` | **真值** | ❌ |
+| `error_yaw` | **真值** | ❌ |
+| `error_vibration` | **真值** | ❌ |
+| `error_inject`、`error_roll`、`error_multi` | 真值，但不做估计 | ⚠️ 见下 |
+
+文本无法区分前三行与后三行，所以这一类只能靠**类型**在运行时挡住（`phase_estimate` + `archive_correct` 已经做到），不能靠静态检查。
+
+### 剩余改造清单
+
+| 脚本 | 需要什么 | 难度 |
+|---|---|---|
+| `error_estimate` | 三档表示改由存档分组，估相位用 `'estimated'` | 中，已是分组结构 |
+| `error_yaw` | 校正在于用实测航向重建几何，所以只需把成像从反投影改为 `archive_profile` | **低**，不估任何东西 |
+| `error_roll_fix` | 需要**跨航迹剖面**的存档重建（`archive_profile` 目前只有沿航迹） | 中 |
+| `error_roll_real` | 同上，但常数部分 66.9 m 超出视场，需先扩大视场 | 中，且受原理限制 |
+| `error_vibration` | 垂直振动在存档里是共模相位，估法与 δu 相同 | 低–中 |
+| `error_selfocus`、`locate_target` | 已合法，但成像仍在原始回波上 | 低，只需换成 `archive_profile` |
+| `error_inject`、`error_roll`、`error_multi` | 只做注入与相位域验证，不声称闭环 | 无需改，但正文要标注 |
+
+**下一步从 `error_yaw` 开始**：它是唯一「不估计任何东西」的一个，改造只需替换成像步骤，是验证 `archive_profile` 通用性的最省力入口。之后是 `error_estimate`，再往后需要给 `archive_profile` 加跨航迹轴。
