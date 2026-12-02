@@ -1,0 +1,5 @@
+product,width_m,pslr_db,islr_db,note
+baseline backprojection,0.505218188157626,-13.261878596538,-10.6704482023195,"raw echo, comparison only"
+archive no error,0.510230865020728,-13.6676449975975,-11.1349980843181,"ground path"
+archive perturbed,NaN,-0.0010995480420394,6.03356631623784,"ground path"
+archive compensated,0.609180483767377,-20.5944487365127,-20.4383498874267,"estimated"
