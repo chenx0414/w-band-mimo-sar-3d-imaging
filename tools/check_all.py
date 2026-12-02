@@ -65,9 +65,26 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def source_path(script):
+    """Locate a script in either tree.
+
+    The refactor moved everything to legacy/ and rebuilt the live modules under src/.
+    Runs recorded against either location remain checkable, so the lookup tries both and
+    the completion record decides which one produced the artifact.
+    """
+    for tree in ("src", "legacy"):
+        candidate = ROOT / tree / f"{script}.m"
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def check_run(script, directory, marker, tables, figures):
     folder = ROOT / "output" / directory
-    source = sha256(ROOT / "src" / f"{script}.m")
+    located = source_path(script)
+    if located is None:
+        raise ValueError(f"{script}.m not found in src or legacy")
+    source = sha256(located)
     metrics = json.loads((folder / "metrics.json").read_text())
     log = (folder / "run.log").read_text()
     lines = log.splitlines()
@@ -106,12 +123,17 @@ def check_run(script, directory, marker, tables, figures):
         "param_selftest": (("geometry_params", "ctor_sha256"),),
         "block_stream_test": (("block_stream", "stream_sha256"),
                               ("geometry_params", "ctor_sha256")),
-        "archive_test": (("archive_type", "type_sha256"),
+        "archive_test": (("ideal/archive_type", "type_sha256"),
                          ("archive_correct", "correct_sha256"),
                          ("phase_estimate", "phase_sha256")),
     }.get(script, ())
     for helper, key in helpers:
-        if sha256(ROOT / "src" / f"{helper}.m") != metrics[key]:
+        hp = ROOT / "src" / f"{helper}.m"
+        if not hp.is_file():
+            hp = ROOT / "legacy" / f"{helper}.m"
+        if not hp.is_file():
+            hp = ROOT / "src" / f"{helper}.m"    # helper may name a subfolder
+        if sha256(hp) != metrics[key]:
             raise ValueError(f"source mismatch: {helper}")
     if "cache_sha256" in metrics:
         # The echo cache is an input to every error experiment. It was recorded but
@@ -195,13 +217,15 @@ def main():
     except (OSError, ValueError, KeyError) as exc:
         errors.append(f"imu-stats: {exc}")
     # The truth check is a separate program because it is also useful on its own.
-    result = subprocess.run([sys.executable, str(ROOT / "tools" / "check_truth.py")],
-                            capture_output=True, text=True)
-    if result.returncode == 0:
-        print("PASS truth-free")
-    else:
-        for line in (result.stdout + result.stderr).splitlines():
-            errors.append(f"truth-free: {line}")
+    for name, label in (("check_truth.py", "truth-free"),
+                        ("check_classification.py", "classification")):
+        result = subprocess.run([sys.executable, str(ROOT / "tools" / name)],
+                                capture_output=True, text=True)
+        if result.returncode == 0:
+            print(f"PASS {label}")
+        else:
+            for line in (result.stdout + result.stderr).splitlines():
+                errors.append(f"{label}: {line}")
     for doc in (ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "docs/presumming-prd.md",
                 ROOT / "docs/air-ground.md", ROOT / "docs/imu-data.md",
                 ROOT / "docs/truth-free.md", ROOT / "docs/error-model.md",

@@ -161,3 +161,25 @@ $\pi/4$ 和「位移容限取一个分辨单元」是我们自己定的规则，
 - 新增数字必须先落进本表，再进脚本。
 - 假设被真值替换时，表中改种，并追查依赖它的第三类指标。
 - `tools/check_all.py` 保证链接有效；本表的完整性靠人工审阅，因为语义无法自动判定。
+
+
+## 八、结构体字段清单
+
+`src/` 下各模块只从 `ideal_system` 返回的结构体读值，字段名如下。本清单由 `tools/check_classification.py` 强制：模块读取的任何 `p.<字段>` 若不在本文出现，检查失败。
+
+| 字段 | 类 | 来源 |
+|---|---|---|
+| `c` `fc` `B` `lambda` `H` | 一 | 技术方案 |
+| `tx` `rx` `txv` `rxv` `C` `origin_shift` | 一 | 技术方案 §7.1.3，坐标为去均值后 |
+| `x` `h` | 一 | 假设：成像网格 |
+| `profile_y` `profile_x` | 一 | 假设：一维剖面网格 |
+| `target` | 一 | 假设：仿真场景 |
+| `du_fraction` | 二 | **假设**：注入的速度误差比例，无实测 |
+| `Q` `F` `nu` `k` `kc` | 一 | 假设：频点数与派生波数 |
+| `pri` | 一 | 假设：1 m 沿航迹步长 |
+| `track_m` `block_m` `nblk` `step_m` | 一 | 假设：设计选择 |
+| `du` `N` `nb` `bs` `n` `s` `M` `u` `starts` `ym` | 四 | 派生 |
+| `win_m` `nblocks` `overlap_short` `overlap_win` `has_centre_section` | 四 | 派生 |
+| `weights` `model` | 一 | 假设：建模简化 |
+
+「类」列的「四」指第四节派生量。

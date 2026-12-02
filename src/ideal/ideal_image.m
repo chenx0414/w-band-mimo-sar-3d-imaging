@@ -13,7 +13,7 @@ function img = ideal_image(p, d, tgt)
 [~,ih] = min(abs(p.h - tgt(3)));
 hv = p.h(ih); Rh = p.H - hv; z = 2*p.H*hv - hv^2;
 
-yg = (-3:0.02:3).';
+yg = p.profile_y;
 axT = (tgt(1)-p.txv).^2; axR = (tgt(1)-p.rxv).^2;
 py = zeros(numel(yg),1);
 for i=1:numel(yg)
@@ -23,7 +23,7 @@ for i=1:numel(yg)
     py(i) = sum_all(p, d, Dn);
 end
 
-xg = (-30:0.25:30).';
+xg = p.profile_x;
 dy0 = (tgt(2)-p.u).^2;
 px = zeros(numel(xg),1);
 for i=1:numel(xg)

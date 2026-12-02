@@ -33,7 +33,7 @@ set(groot,'defaultFigureVisible','off','defaultFigureColor','w', ...
 
 %% Ideal simulation
 p = ideal_system();
-tgt = [0 0 -1.2];
+tgt = p.target;
 d0 = ideal_echo(p, tgt);
 fprintf('Geometry: N %d, C %d, Q %d, M %d, block %d every %d positions\n', ...
     p.N, p.C, p.Q, p.M, p.nb, p.bs);
@@ -46,12 +46,12 @@ fprintf('Baseline backprojection: along-track width %.4f m, PSLR %.2f dB\n', ...
     m0.width_m, m0.pslr_db);
 
 %% Injection and the archive path
-a_true = 0.02;
+a_true = p.du_fraction;
 du = a_true*p.u;
-E  = inject_apply(d0, p, 'du', du, 'two percent velocity error');
+E  = inject_apply(d0, p, 'du', du, 'velocity error from p.du_fraction');
 fprintf('Injected %s, max %.3f m\n', E.dof, max(abs(E.profile)));
 
-yg = (-3:0.02:3).';
+yg = p.profile_y;
 A0 = archive_build(d0, p, 'no error');
 Ae = archive_build(E.d, p, 'perturbed');
 mClean = metrics_irf(yg, archive_profile(A0, p, tgt(1), tgt(3), yg));

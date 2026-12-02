@@ -19,7 +19,7 @@ for m=1:A.M
     idx = A.starts(m):(A.starts(m)+A.counts(m)-1);
     acc = 0;
     for q=1:p.Q
-        hv=-1.2; Rh=p.H-hv; z=2*p.H*hv-hv^2;
+        hv=h0; Rh=p.H-hv; z=2*p.H*hv-hv^2;
         ax=(x0-p.txv).^2; bx=(x0-p.rxv).^2;
         dy=(pk-p.u(idx)).^2;
         Aa=ax+dy; Bb=bx+dy;

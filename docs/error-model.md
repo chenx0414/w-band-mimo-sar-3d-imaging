@@ -63,7 +63,7 @@ $$\boxed{\;\Phi_e(q,l,c)=k_q\,\delta D(l,c)=-k_q\,\delta u_l\,t_l\left[\frac{1}{
 
 ### 一维生成性的验证
 
-脚本 [`error_model_check.m`](../src/error_model_check.m) 直接比较精确差分与式 (1) 的预测，**不经过任何成像环节**，因此结论只关于模型本身。三个目标点（中心、偏轴、远端低处）各扫六个误差幅度：
+脚本 [`error_model_check.m`](../legacy/error_model_check.m) 直接比较精确差分与式 (1) 的预测，**不经过任何成像环节**，因此结论只关于模型本身。三个目标点（中心、偏轴、远端低处）各扫六个误差幅度：
 
 | 目标 | 误差幅度 | 一阶相对误差 | 二阶修正后 | $\max|\Phi|$ / rad |
 |---|---:|---:|---:|---:|
@@ -159,7 +159,7 @@ Knowledge-Aided 2019 的式 (29) 进一步给出图像频谱域的紧凑形式 $
 
 ## 八、端到端验证：从相位到图像域
 
-第七节前的验证只比较相位，不涉及成像。本节把误差注入完整链路，检查式 (1) 的预测是否在图像域成立。[`error_inject.m`](../src/error_inject.m) 按真实位置 $u+\delta u$ 生成回波，用标称位置 $u$ 重建——这正是系统信任自身导航解时的实际情形。
+第七节前的验证只比较相位，不涉及成像。本节把误差注入完整链路，检查式 (1) 的预测是否在图像域成立。[`error_inject.m`](../legacy/error_inject.m) 按真实位置 $u+\delta u$ 生成回波，用标称位置 $u$ 重建——这正是系统信任自身导航解时的实际情形。
 
 ### 实现上的一个前提
 
@@ -319,7 +319,7 @@ $$\frac{\partial D}{\partial\,\text{DOF}}=\frac{D(\text{DOF}+\epsilon)-D(\text{D
 
 ### 结果
 
-脚本 `src/error_sensitivity.m`，产物 `output/error-sensitivity/`，由 `check_all.py` 的 `error-sensitivity` 项校验。单位扰动取 1 mm（平移）或 1 mrad（旋转），三个目标：正下方、偏轴 (11.3, 3.7, −1.2)、边缘 (12, −1.5, −4)。
+脚本 `legacy/error_sensitivity.m`，产物 `output/error-sensitivity/`，由 `check_all.py` 的 `error-sensitivity` 项校验。单位扰动取 1 mm（平移）或 1 mrad（旋转），三个目标：正下方、偏轴 (11.3, 3.7, −1.2)、边缘 (12, −1.5, −4)。
 
 **相位 rms（rad，每单位扰动）：**
 
@@ -623,7 +623,7 @@ $$\Phi\ \text{含}\ v\cdot f(u)\ \Rightarrow\ \text{两轴同时受影响}$$
 
 注入 $\phi(u)=\psi u$，$\psi=0.1$ mrad/m（第十二节中使两轴各劣化 11% 的同一强度）。从数据估计：$\hat\phi_l=\sum_{q,c}M\Phi_{\text{meas}}/\sum_{q,c}M^2$，$M=k_q v_c$，$\Phi_{\text{meas}}=\arg\left(d\cdot\overline{d_{\text{nom}}}\right)$，$d_{\text{nom}}$ 为标称轨迹的复现模板。再乘 $\exp\left(-ik v\hat\phi\right)$ 校正。
 
-脚本 `src/error_roll_fix.m`，产物 `output/error-roll-fix/`。量程 $x\in[-30,30]$ m 步长 0.5 m，$y\in[-2,2]$ m 步长 0.05 m。
+脚本 `legacy/error_roll_fix.m`，产物 `output/error-roll-fix/`。量程 $x\in[-30,30]$ m 步长 0.5 m，$y\in[-2,2]$ m 步长 0.05 m。
 
 | 情形 | 状态 | $x$ 宽度 | $x$ PSLR | $x$ ISLR | $x$ 位移 | $y$ 宽度 | $y$ 位移 |
 |---|---|---|---|---|---|---|---|
@@ -727,7 +727,7 @@ $k\,v\,\phi_0$ 在整个阵列上的跨度是 **78.6 rad，约 12.6 个整周**�
 
 ### 结果
 
-脚本 `src/error_roll_real.m`，产物 `output/error-roll-real/`。
+脚本 `legacy/error_roll_real.m`，产物 `output/error-roll-real/`。
 
 | 状态 | $x$ 宽度 | $x$ PSLR | $x$ ISLR | $x$ 位移 | $y$ 宽度 | $y$ ISLR |
 |---|---:|---:|---:|---:|---:|---:|
@@ -808,7 +808,7 @@ $$\psi_{\rm err}=\text{航向}-\text{该段航向的圆均值}$$
 
 ### 结果
 
-取最坏航次 $\psi_0=12.77$ mrad，脚本 `src/error_yaw.m`，产物 `output/error-yaw/`。
+取最坏航次 $\psi_0=12.77$ mrad，脚本 `legacy/error_yaw.m`，产物 `output/error-yaw/`。
 
 | 状态 | $x$ 宽度 | $x$ PSLR | $x$ ISLR | $y$ 宽度 | $y$ ISLR | 相位 rms |
 |---|---:|---:|---:|---:|---:|---:|
@@ -891,7 +891,7 @@ $$\Delta y=\frac{n\lambda R}{2L}$$
 
 ### 结果
 
-脚本 `src/error_vibration.m`，产物 `output/error-vibration/`。
+脚本 `legacy/error_vibration.m`，产物 `output/error-vibration/`。
 
 **14 m 全程孔径：**
 
@@ -976,7 +976,7 @@ $$\Phi\propto \delta u_l\,(y_p-u_l)=-a\,u_l^2$$
 
 ### 结果
 
-脚本 `src/error_selfocus.m`，产物 `output/error-selfocus/`。目标真值 $y_p=2.00$ m、$a=2\%$，算法不知道。
+脚本 `legacy/error_selfocus.m`，产物 `output/error-selfocus/`。目标真值 $y_p=2.00$ m、$a=2\%$，算法不知道。
 
 | 轮 | 图像峰 $y$ | $\delta u$ 相对误差 | 残差相位 |
 |---|---:|---:|---:|

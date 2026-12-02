@@ -125,7 +125,7 @@ e^{-i\frac{2\pi}{\lambda R}(y_m-y_p+t_j)^2}.
 
 ### 5. 运行结果
 
-推导与上述预测先写定，再执行 [presumming_coarse3d.m](../src/presumming_coarse3d.m)。MATLAB R2021b／MACI64 完成了全 576 通道计算；距离插值与少量候选点的独立直接频率求和核查相对差为 `3.11×10⁻⁵`。
+推导与上述预测先写定，再执行 [presumming_coarse3d.m](../legacy/presumming_coarse3d.m)。MATLAB R2021b／MACI64 完成了全 576 通道计算；距离插值与少量候选点的独立直接频率求和核查相对差为 `3.11×10⁻⁵`。
 
 | 单点检查 | 三维粗图 | 同原始输入 Full BP |
 |---|---:|---:|

@@ -29,6 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
+LEGACY = ROOT / "legacy"
 
 PATTERNS = [
     ("scene_table", re.compile(r"\bp\.truth\b")),
@@ -90,11 +91,16 @@ def scan(path):
 def main():
     problems = []
     debt = 0
-    for path in sorted(SRC.glob("*.m")):
+    # Both trees are scanned. src holds the new modules, which must carry no scene truth
+    # at all; legacy holds the pre-refactor scripts, whose allowances are frozen so debt
+    # cannot grow there either while they are still reproducible.
+    for path in sorted(list(SRC.rglob("*.m")) + list(LEGACY.glob("*.m"))):
         found = scan(path)
         if not found:
             continue
         name = path.name
+        if path.parent.name == "ideal" and False:
+            pass
         allowed = ALLOWED.get(name)
         if allowed is None:
             problems.append(f"{name}: uses scene truth but is not in the allowance list")
@@ -111,7 +117,7 @@ def main():
         if category == "input":
             debt += len(found)
     for path in ALLOWED:
-        if not (SRC / path).is_file():
+        if not (SRC / path).is_file() and not (LEGACY / path).is_file():
             problems.append(f"{path}: listed in the allowance but missing")
     if problems:
         for line in problems:

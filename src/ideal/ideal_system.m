@@ -41,9 +41,20 @@ p.txv = T(:).'; p.rxv = R(:).';
 p.C   = numel(p.txv);
 assert(p.C == 576, 'array must produce 576 transmit-receive pairs');
 
-% Imaging grid, assumed.
+% Imaging grid, assumed. The profile grids are separate from p.x/p.h because a
+% one-dimensional cut is sampled finely, and putting them here keeps every physical
+% extent in one place rather than scattered through the imaging modules.
 p.x = -24:2:24;
 p.h = -6:.5:2;
+p.profile_y = (-3:0.02:3)';      % along-track cut, 2 cm
+p.profile_x = (-30:0.25:30)';    % cross-track cut, 25 cm
+
+% Scene used by the entry point, first-kind truth for the simulated world.
+p.target = [0 0 -1.2];
+
+% Injected velocity error as a fraction of the along-track speed. Second-kind assumption:
+% no measurement supports this magnitude, see docs/parameters.md.
+p.du_fraction = 0.02;
 
 % Frequency set and derived counts.
 p.Q  = a.Q;
