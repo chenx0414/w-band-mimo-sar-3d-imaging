@@ -1,15 +1,5 @@
 Ideal simulation, injection, compensation, metrics
-执行：MATLAB R2021b · MACI64 · src/run_ideal.m
-Started: 20261202T145155
-SOURCE_SHA256 d7083e51f833a08276502d76fe224b69af59a2d05d1141925afbb8be11366379
-Geometry: N 925, C 576, Q 33, M 11, block 33 every 11 positions
-Baseline echo built; raw payload 140.7 MB
-Baseline backprojection: along-track width 0.5052 m, PSLR -13.26 dB
-Injected du, max 0.140 m
-Archive, no error   : width 0.5102 m, PSLR -13.67 dB
-Archive, perturbed  : width NaN m, PSLR -0.00 dB
-Archive, compensated: width 0.6092 m, PSLR -20.59 dB (phase source estimated)
-              product              width_m     pslr_db      islr_db                note             
+执行：MATLAB RStarted: SOURCE_SHA256 Geometry: N Baseline echo built; raw payload Baseline backprojection: along-track width Injected Archive, no error   : width Archive, perturbed  : width Archive, compensated: width               product              width_m     pslr_db      islr_db                note             
     ___________________________    _______    __________    _______    _____________________________
 
     {'baseline backprojection'}    0.50522       -13.262     -10.67    {'raw echo, comparison only'}
@@ -17,4 +7,4 @@ Archive, compensated: width 0.6092 m, PSLR -20.59 dB (phase source estimated)
     {'archive perturbed'      }        NaN    -0.0010995     6.0336    {'ground path'              }
     {'archive compensated'    }    0.60918       -20.594    -20.438    {'estimated'                }
 
-RUN_IDEAL_COMPLETE in 198.326 s
+RUN_IDEAL_COMPLETE in 

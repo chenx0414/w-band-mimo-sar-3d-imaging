@@ -1,11 +1,15 @@
-function img = ideal_image(p, d, tgt)
-%IDEAL_IMAGE Backprojection onto one cross-track line at the target's height.
+function img = ideal_baseline(p, d, tgt)
+%IDEAL_BASELINE Backprojection onto one cross-track line, for comparison only.
 %
-% This is the baseline reference, not a product. A flight cannot supply the raw echo it
-% consumes, so nothing downstream of the injection stage may call it; the archive path
-% is the only imaging the ground can perform. It is kept because a comparison needs a
-% standard to compare against, and because it is the cheapest way to verify an
-% injection before any archive is involved.
+% Named for its role rather than for its algorithm. It is the one function in this folder
+% that consumes the raw echo, which no flight stores, so it can never sit on a path that
+% claims to be achievable. Its single purpose is to give the archive products something
+% to be measured against, and to check an injection before any archive is involved.
+%
+% The rule is load-bearing and has already been broken once: a correction applied to raw
+% echo describes a system that does not exist. Keeping the function named after the
+% baseline, rather than after backprojection, is what makes an accidental call read wrong
+% at the point of use.
 %
 % img is a struct with the along-track profile at the target's cross-track position and
 % the cross-track profile at its along-track position, each with its own axis.
