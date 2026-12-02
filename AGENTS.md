@@ -27,6 +27,7 @@ You are the owner and long-term maintainer of this codebase, and its design is u
 - MATLAB 使用主脚本与局部函数。修改实验后用实际 MATLAB 串行复跑，核对图、指标与正文。运行命令见 README。按本轮约定无需 matlab-patterns 技能。
 - 参数选择要给出处或建模理由。图和指标由脚本生成，日志前四行记录 MATLAB 版本、平台与入口。完成标记在产物写完后生成。
 - 大型数据和历史归档放外置 `/Volumes/wangsr/Archive/w-band-sar-study/`，盘根目录 `INDEX.md` 记录每份数据的用途与产出脚本，避免出现无任何路径引用的孤儿数据。`simulation/air-ground/` 的运行表由 `src/air_ground_demo.m` 收尾时自动写入，不要手工编辑那段表格；其他目录仍须在新增或改名时同步更新 `INDEX.md`。
+- 每个数字先落进 `docs/parameters.md` 的 schema（三类 × 两种），再进脚本。第一类装「设计是什么样的」，第二类装「现实偏离了多少」，第三类是指标。假设被真值替换时改种，并追查依赖它的指标。
 - 提交前运行 `python3 tools/check_all.py`，科学结论和图像质量另行审阅。长期分支为 `main`。
 
 ## 本机 MATLAB 调用

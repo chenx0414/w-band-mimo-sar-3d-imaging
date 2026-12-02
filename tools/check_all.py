@@ -205,7 +205,7 @@ def main():
     for doc in (ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "docs/presumming-prd.md",
                 ROOT / "docs/air-ground.md", ROOT / "docs/imu-data.md",
                 ROOT / "docs/truth-free.md", ROOT / "docs/error-model.md",
-                ROOT / "docs/osn-nav-500.md", ROOT / "docs/requirements.md"):
+                ROOT / "docs/osn-nav-500.md", ROOT / "docs/requirements.md", ROOT / "docs/parameters.md"):
         for link in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
             target = urlsplit(link.strip("<>"))
             if not target.scheme and target.path and not (doc.parent / unquote(target.path)).exists():
