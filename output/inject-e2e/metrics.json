@@ -1,0 +1,1 @@
+{"source_sha256":"735cc1ad01ae57a180e22848bd5177d741df906e4b4a3edc7a2d3139e68ccbc1","matlab":"2021b","platform":"MACI64","dofs":["du","dx","dh","roll","pitch","yaw"],"width_clean_m":0.51023086502072812,"artifacts":{"name":"e2e.csv","sha256":"1b49223c3e68a9075ad4d88d083dc053f36ea693371641e75e75c9b6f70483ff"},"total_seconds":21.681253208}

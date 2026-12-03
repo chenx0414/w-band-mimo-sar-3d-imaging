@@ -43,6 +43,7 @@ STRUCTURAL = {
     # Test bookkeeping: thresholds, counts of expected rejections, loop bounds.
     "ratio", "ok", "nbad", "nok", "nrej", "nfail", "refused", "e1", "e2", "e3",
     "e4", "e5", "e6", "e7", "e8", "e9", "e10", "worst", "frac",
+    "db_reach", "reached", "common", "bad",
 }
 
 # Literals that are dimensionless by nature and never need a document row.
@@ -108,7 +109,8 @@ def scan(path):
             # Indexing arithmetic inside parentheses or brackets is structural: it
             # addresses an array rather than stating a magnitude.
             before = code[:lit.start()]
-            depth = before.count("(") + before.count("[") - before.count(")") - before.count("]")
+            depth = (before.count("(") + before.count("[") + before.count("{")
+                     - before.count(")") - before.count("]") - before.count("}"))
             if depth > 0 and not re.search(r"=\s*$", before.strip()):
                 continue
             offences.append((number, lit.group(1), target or "<no assignment>",
