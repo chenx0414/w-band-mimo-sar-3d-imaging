@@ -65,6 +65,19 @@ p.pslr_uniform_db = -13.26;
 % not of this system, and it is what turns lambda R / 2L into a -3 dB width.
 p.sinc_3db_ratio = 0.885893;
 
+% Phase the injected error produces per unit, at nadir, one millimetre or one milliradian.
+% Third-kind accuracy truths measured by the sensitivity script; the injection layer is
+% required to reproduce them, which is what ties the geometry to the numbers in the note.
+% A degree of freedom whose measured sensitivity disagrees is not a matter of tolerance,
+% it means the injection and the model describe different geometry.
+p.sensitivity = struct( ...
+    'du',    0.00317393119929911, ...   % rad per mm
+    'dx',    0.000435986556600622, ...  % rad per mm
+    'dh',    3.92342107761035, ...      % rad per mm
+    'roll',  2.18045472120979, ...      % rad per mrad
+    'pitch', 0, ...                     % degenerate: elements lie on the rotation axis
+    'yaw',   0.0017639231369942);       % rad per mrad
+
 % Frequency set and derived counts.
 p.Q  = a.Q;
 p.F  = a.F;

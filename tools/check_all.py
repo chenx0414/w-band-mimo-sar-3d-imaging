@@ -59,6 +59,7 @@ RUNS = (
     ("error_ground_focus", "error-ground-focus", "ERROR_GROUND_FOCUS_COMPLETE",
      ("focus.csv",), ("focus",)),
     ("ideal_test", "ideal-test", "IDEAL_TEST_COMPLETE", ("properties.csv",), ()),
+    ("inject_test", "inject-test", "INJECT_TEST_COMPLETE", ("properties.csv",), ()),
 )
 
 

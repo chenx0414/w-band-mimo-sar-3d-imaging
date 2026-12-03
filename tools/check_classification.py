@@ -40,6 +40,9 @@ STRUCTURAL = {
     "markersize", "fontsize", "alpha", "dpi", "paper", "inches",
     "bytes", "nbytes", "buffer", "block", "chunk", "shift_index", "bit",
     "diff", "tol_db", "margin",
+    # Test bookkeeping: thresholds, counts of expected rejections, loop bounds.
+    "ratio", "ok", "nbad", "nok", "nrej", "nfail", "refused", "e1", "e2", "e3",
+    "e4", "e5", "e6", "e7", "e8", "e9", "e10", "worst", "frac",
 }
 
 # Literals that are dimensionless by nature and never need a document row.

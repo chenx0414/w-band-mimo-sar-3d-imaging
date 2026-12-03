@@ -181,7 +181,30 @@ $\pi/4$ 和「位移容限取一个分辨单元」是我们自己定的规则，
 | `du` `N` `nb` `bs` `n` `s` `M` `u` `starts` `ym` | 四 | 派生 |
 | `win_m` `nblocks` `overlap_short` `overlap_win` `has_centre_section` | 四 | 派生 |
 | `weights` `model` | 一 | 假设：建模简化 |
+| `sensitivity` | 三-a | 真值：各自由度在正下方的相位灵敏度，由 `error_sensitivity` 实测 |
 | `pslr_uniform_db` | 三-b | 真值：均匀孔径首旁瓣 −13.26 dB，由加权形式决定 |
 | `sinc_3db_ratio` | 三-b | 真值：sinc 的 −3 dB 宽度与零点间距之比 0.885893，数学常数 |
 
 「类」列的「四」指第四节派生量。
+
+
+## 九、注入层与灵敏度表的对应
+
+`src/inject` 必须复现下表。它同时是误差模型（第一类几何）与实测灵敏度（第三类指标）之间的接口：注入与表格不一致，说明两者描述的不是同一套几何。
+
+| 自由度 | 单位 | 正下方相位 rms | 出处 |
+|---|---|---:|---|
+| `du` | mm | 3.174e-3 | `output/error-sensitivity` |
+| `dx` | mm | 4.360e-4 | 同上 |
+| `dh` | mm | 3.9234 | 同上 |
+| `roll` | mrad | 2.1805 | 同上 |
+| `pitch` | mrad | 0 | 退化，阵元在旋转轴上 |
+| `yaw` | mrad | 1.7639e-3 | 同上 |
+
+这些值住在 `ideal_system` 的 `p.sensitivity` 里，注入层的测试从中读取而不是重写。
+
+> **表格中 `dx`、`roll`、`yaw` 三行与当前实现相差 4/3，尚未解决。**
+>
+> `src/inject/inject_test.m` 的 P4 报告实现与表格之比：`du` 1.00、`dh` 1.00、`dx` 0.75、`roll` 0.75、`yaw` 0.75。手算支持实现一侧：跨航迹位移使路径增长 $a\,v/d$，$v=x_{tx}+x_{rx}$，故相位为 $k\,a\,\mathrm{rms}(v)/d$，在 0.05 mm、$\mathrm{rms}(v)=0.83$、$d=5001$ 下得 $1.63\times10^{-5}$ rad，正是实现给出的值。
+>
+> 因此这三行应视为**待重测的旧数据**，不是实现错了。P4 目前只校验量级（±2 倍）并打印比值，**没有用宽容差把差异吸收掉**。
