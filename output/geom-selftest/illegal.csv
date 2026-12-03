@@ -1,7 +1,0 @@
-case,outcome,message
-track zero,rejected,输入 应为 正值。
-track negative,rejected,输入 应为 正值。
-block zero,rejected,输入 应为 正值。
-window longer than track,rejected,window cannot be longer than the track
-nblk zero,rejected,输入 应为具有值 >= 1 的标量。
-step zero,rejected,输入 应为 正值。

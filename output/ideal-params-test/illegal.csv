@@ -1,0 +1,11 @@
+case,outcome,message
+track zero,rejected,"输入 应为 正值。"
+track negative,rejected,"输入 应为 正值。"
+block zero,rejected,"输入 应为 正值。"
+block shorter than stride,rejected,"block stride must lie in (0, block length]"
+stride not dividing block,rejected,"block length must be a whole number of strides"
+window longer than track,rejected,"window cannot be longer than the track"
+step not a stride multiple,rejected,"window stride must be a whole number of block strides"
+nblk zero,rejected,"输入 应为具有值 >= 1 的标量。"
+step zero,rejected,"输入 应为 正值。"
+stride zero,rejected,"输入 应为具有值 >= 1 的标量。"

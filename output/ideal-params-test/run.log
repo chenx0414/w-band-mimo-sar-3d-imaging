@@ -1,0 +1,19 @@
+Properties of the geometry constructor
+执行：MATLAB R2021b · MACI64 · src/ideal/ideal_params_test.m
+Started: 20261203T155859
+SOURCE_SHA256 eecbde5d3e0e04df81db3784bf7964482614b99572b2943c3f18d591ebe0d51a
+CTOR_SHA256 6fc117c2f76052844ad4e2667f2db3542aca7fa6fb405875b47faa527cb481d7
+legal sets accepted: 192
+  track zero                     rejected
+  track negative                 rejected
+  block zero                     rejected
+  block shorter than stride      rejected
+  stride not dividing block      rejected
+  window longer than track       rejected
+  step not a stride multiple     rejected
+  nblk zero                      rejected
+  step zero                      rejected
+  stride zero                    rejected
+
+192 legal accepted, 10 malformed rejected, 10/10
+IDEAL_PARAMS_TEST_COMPLETE in 9.251 s
