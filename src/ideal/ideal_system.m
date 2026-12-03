@@ -60,6 +60,10 @@ p.du_fraction = 0.02;
 % literals. A uniform aperture in slow time gives a sinc whose first sidelobe sits at
 % -13.26 dB; this is a property of the weighting, not a fitted number.
 p.pslr_uniform_db = -13.26;
+% For a rectangular slow-time aperture the matched-filter response is a sinc, whose -3 dB
+% width is 0.885893 of the null-to-null spacing. That factor is a property of the function,
+% not of this system, and it is what turns lambda R / 2L into a -3 dB width.
+p.sinc_3db_ratio = 0.885893;
 
 % Frequency set and derived counts.
 p.Q  = a.Q;

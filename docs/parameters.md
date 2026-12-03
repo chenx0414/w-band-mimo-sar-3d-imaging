@@ -182,5 +182,6 @@ $\pi/4$ 和「位移容限取一个分辨单元」是我们自己定的规则，
 | `win_m` `nblocks` `overlap_short` `overlap_win` `has_centre_section` | 四 | 派生 |
 | `weights` `model` | 一 | 假设：建模简化 |
 | `pslr_uniform_db` | 三-b | 真值：均匀孔径首旁瓣 −13.26 dB，由加权形式决定 |
+| `sinc_3db_ratio` | 三-b | 真值：sinc 的 −3 dB 宽度与零点间距之比 0.885893，数学常数 |
 
 「类」列的「四」指第四节派生量。

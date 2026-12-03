@@ -5,7 +5,7 @@ property,outcome,detail
 "P4 superposition",pass,"0.00e+00"
 "P5 even under both-element flip",pass,"0.00e+00 rad"
 "P6 baseline peak position",pass,"0.000 m"
-"P7 baseline width vs lambda R / 2L",pass,"0.5051 m vs 0.5721 m, 11.7%"
+"P7 baseline width vs sinc expectation",pass,"0.5051 m vs 0.5067 m, 0.31%"
 "P8 baseline PSLR vs uniform aperture",pass,"-13.26 dB vs -13.26 dB"
 "P9 archive equals sample sums",pass,"0.00e+00"
 "P10 raw echo refused by archive_correct",pass,""
