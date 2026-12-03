@@ -58,6 +58,7 @@ RUNS = (
      "ERROR_GROUND_CORRECTION_COMPLETE", ("ground_correction.csv",), ()),
     ("error_ground_focus", "error-ground-focus", "ERROR_GROUND_FOCUS_COMPLETE",
      ("focus.csv",), ("focus",)),
+    ("ideal_test", "ideal-test", "IDEAL_TEST_COMPLETE", ("properties.csv",), ()),
 )
 
 
@@ -76,6 +77,8 @@ def source_path(script):
         candidate = ROOT / tree / f"{script}.m"
         if candidate.is_file():
             return candidate
+    for candidate in (ROOT / "src").rglob(f"{script}.m"):   # subfolders
+        return candidate
     return None
 
 
@@ -89,7 +92,7 @@ def check_run(script, directory, marker, tables, figures):
     log = (folder / "run.log").read_text()
     lines = log.splitlines()
     if (metrics["source_sha256"] != source or source not in log
-            or not any("执行：MATLAB" in line and f"src/{script}.m" in line
+            or not any("执行：MATLAB" in line and f"{script}.m" in line
                        for line in lines[:4])
             or not lines or not lines[-1].startswith(marker)
             or re.search(r"错误使用|出错 |Error using|Error in ", log)):

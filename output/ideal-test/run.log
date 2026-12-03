@@ -1,0 +1,35 @@
+Properties of the ideal simulation layer
+执行：MATLAB R2021b · MACI64 · src/ideal/ideal_test.m
+Started: 20261203T151824
+SOURCE_SHA256 b9f4033ba4b087717529e1ca9afde98077edfe08f08d259e3fad67e5fdd38529
+IDEAL_PARAMS_SHA256 6fc117c2f76052844ad4e2667f2db3542aca7fa6fb405875b47faa527cb481d7
+IDEAL_ECHO_SHA256 9e33ddb38ad4b17c8bd28cf800a7d8901f5356f7c68362f0a562a867e430729f
+IDEAL_BASELINE_SHA256 bf93eb573078ebaf8cf1089a1a5c99995113e9b479b1da957f956434b9433224
+ARCHIVE_BUILD_SHA256 6c4aea4f29ec0d88ba5a4d36cb3ef26027dc55f48082c084c8005dd93afdb4db
+IDEAL_SYSTEM_SHA256 7e947c752772051deb98c26a0d8bdc2231157a760a279221c673b734704252d4
+P1 unit amplitude           max deviation 1.11e-16
+P2 phase vs independent path max residual 2.09e-09 rad
+P3 residual phase at nadir 1.361e-01 rad (negative, below 1 rad)
+P4 superposition            max deviation 0.00e+00
+P5 phase even under flip    max deviation 0.00e+00
+P6 baseline peak at +0.000 m
+P7 baseline width 0.5051 m, formula 0.5721 m, deviation 11.7%
+P8 baseline PSLR -13.26 dB, uniform aperture -13.26 dB
+P9 archive vs direct sums   max deviation 0.00e+00
+P10 raw echo refused: 1
+                     property                      outcome                 detail             
+    ___________________________________________    ________    _______________________________
+
+    {'P1 unit amplitude'                      }    {'pass'}    {'1.11e-16'                   }
+    {'P2 phase equals exact path'             }    {'pass'}    {'2.09e-09 rad'               }
+    {'P3 residual phase negative, right size' }    {'pass'}    {'1.361e-01 rad'              }
+    {'P4 superposition'                       }    {'pass'}    {'0.00e+00'                   }
+    {'P5 even under both-element flip'        }    {'pass'}    {'0.00e+00 rad'               }
+    {'P6 baseline peak position'              }    {'pass'}    {'0.000 m'                    }
+    {'P7 baseline width vs lambda R / 2L'     }    {'pass'}    {'0.5051 m vs 0.5721 m, 11.7%'}
+    {'P8 baseline PSLR vs uniform aperture'   }    {'pass'}    {'-13.26 dB vs -13.26 dB'     }
+    {'P9 archive equals sample sums'          }    {'pass'}    {'0.00e+00'                   }
+    {'P10 raw echo refused by archive_correct'}    {'pass'}    {0x0 char                     }
+
+10 properties, 0 failed
+IDEAL_TEST_COMPLETE in 130.0 s

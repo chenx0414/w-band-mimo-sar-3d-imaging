@@ -56,6 +56,11 @@ p.target = [0 0 -1.2];
 % no measurement supports this magnitude, see docs/parameters.md.
 p.du_fraction = 0.02;
 
+% Theoretical references the tests assert against, kept here so no module carries them as
+% literals. A uniform aperture in slow time gives a sinc whose first sidelobe sits at
+% -13.26 dB; this is a property of the weighting, not a fitted number.
+p.pslr_uniform_db = -13.26;
+
 % Frequency set and derived counts.
 p.Q  = a.Q;
 p.F  = a.F;

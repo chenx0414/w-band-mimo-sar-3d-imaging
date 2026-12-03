@@ -12,12 +12,16 @@ function d = ideal_echo(p, targets)
 
 K = size(targets,1);
 assert(size(targets,2)==3, 'targets must be K x 3');
-D = zeros(p.N, p.C);
+% The sum over targets is a sum of phasors, not the exponential of a sum of paths.
+% Accumulating the paths first and exponentiating once is a different, and wrong,
+% quantity: it treats every scatterer as sharing one range history. The defect survives
+% single-target tests because with one term the two expressions coincide, which is why
+% the superposition property exists.
+d = zeros(p.Q, p.N, p.C);
 for j=1:K
-    D = D + legpair(p, targets(j,1), targets(j,2), targets(j,3), 0);
+    D = legpair(p, targets(j,1), targets(j,2), targets(j,3), 0);
+    d = d + exp(-1i*reshape(p.k,[],1,1).*reshape(D,1,p.N,p.C));
 end
-% One unit-amplitude scatterer per row; the sum over targets is a sum of phasors.
-d = exp(-1i*reshape(p.k,[],1,1).*reshape(D,1,p.N,p.C));
 end
 
 function D = legpair(p, xt, yt, ht, dh)

@@ -1,0 +1,11 @@
+property,outcome,detail
+"P1 unit amplitude",pass,"1.11e-16"
+"P2 phase equals exact path",pass,"2.09e-09 rad"
+"P3 residual phase negative, right size",pass,"1.361e-01 rad"
+"P4 superposition",pass,"0.00e+00"
+"P5 even under both-element flip",pass,"0.00e+00 rad"
+"P6 baseline peak position",pass,"0.000 m"
+"P7 baseline width vs lambda R / 2L",pass,"0.5051 m vs 0.5721 m, 11.7%"
+"P8 baseline PSLR vs uniform aperture",pass,"-13.26 dB vs -13.26 dB"
+"P9 archive equals sample sums",pass,"0.00e+00"
+"P10 raw echo refused by archive_correct",pass,""
