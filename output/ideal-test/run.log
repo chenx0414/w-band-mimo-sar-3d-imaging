@@ -1,6 +1,6 @@
 Properties of the ideal simulation layer
 执行：MATLAB R2021b · MACI64 · src/ideal/ideal_test.m
-Started: 20261203T152945
+Started: 20261203T153550
 SOURCE_SHA256 42d2cb07e7b7d54a50260194e43fa2dbf180576ccbdf13e52f23625fdf81771f
 IDEAL_PARAMS_SHA256 6fc117c2f76052844ad4e2667f2db3542aca7fa6fb405875b47faa527cb481d7
 IDEAL_ECHO_SHA256 9e33ddb38ad4b17c8bd28cf800a7d8901f5356f7c68362f0a562a867e430729f
@@ -32,4 +32,4 @@ P10 raw echo refused: 1
     {'P10 raw echo refused by archive_correct'}    {'pass'}    {0x0 char                     }
 
 10 properties, 0 failed
-IDEAL_TEST_COMPLETE in 152.2 s
+IDEAL_TEST_COMPLETE in 118.3 s
