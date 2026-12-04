@@ -1,0 +1,6 @@
+property,outcome,detail
+P1 zero input is zero output,pass,"0.0e+00"
+P2 velocity error is linear,pass,"0.0e+00"
+P3 tilt integrates gravity twice,pass,"1.3e-16 relative"
+P4 gyro bias gives cubic displacement,pass,"att 0.0e+00, cubic 3.8e-16 relative"
+P5 injected against specification,report,"du 95.71, dx 24.85, dh 0.17"

@@ -74,6 +74,25 @@ p.inject_rms = struct( ...
 % Assumed, and meant to be swept, see docs/parameters.md.
 p.spectrum_cycles = [1 2 4 8 16 32];
 
+% Gravity and the ground speed the aperture is timed with. The speed is the upper end of
+% the band the technical proposal's resolution analysis uses (38.9 to 50 m/s); the choice
+% only stretches the time axis, since the deviation is a function of position.
+% Sensor accuracies from the pose module manual, first-kind truths. These bound how well
+% the platform state is known, not how far it departs from nominal - the two are different
+% quantities and the injection amplitudes are not derived from these. Propagation does use
+% them, as initial navigation errors, which is the only role they legitimately play.
+p.sensor = struct( ...
+    'pos_h',   0.05,    ...   % m,   RTK horizontal
+    'pos_v',   0.10,    ...   % m,   RTK vertical
+    'vel',     0.01,    ...   % m/s, RTK
+    'att_rad', deg2rad(0.008), ...  % roll and pitch, 1 sigma
+    'head_rad',deg2rad(0.04),  ...  % dual-antenna heading, 1 sigma
+    'gyro_rps',deg2rad(0.1)/3600, ...  % rad/s, bias stability 0.1 deg/h
+    'accel_mps2', 100e-6*9.81);        % m/s^2, bias stability 100 ug
+
+p.gravity = 9.81;
+p.ground_speed = 50;
+
 % Theoretical references the tests assert against, kept here so no module carries them as
 % literals. A uniform aperture in slow time gives a sinc whose first sidelobe sits at
 % -13.26 dB; this is a property of the weighting, not a fitted number.

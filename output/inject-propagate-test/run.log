@@ -1,0 +1,14 @@
+Properties of the navigation-error propagation
+执行：MATLAB R2021b · MACI64 · src/inject/inject_propagate_test.m
+Started: 20261204T124626
+SOURCE_SHA256 85f2edfb815be6932d5627f84365934d69a75a3ef5dfd06e4638e493c8549dc0
+PROPAGATE_SHA256 bbd6ed242d5ea03241de4509099e1ef78122b4e16bd9239bc04f1e465162e8bc
+P1 zero input              0.0e+00
+P2 velocity error          max deviation from dv*t 0.0e+00
+P3 tilt to quadratic       worst relative 1.3e-16
+P4 gyro bias               attitude 0.0e+00, cubic relative 3.8e-16
+P5 injected / specification-implied varying part:
+   du 95.71  dx 24.85  dh 0.17   (above one means the injection is pessimistic)
+   constant parts: du 0.051 m, dx 0.051 m, dh 0.101 m - pure shifts, not defocus
+5 properties, 0 failed
+INJECT_PROPAGATE_TEST_COMPLETE in 0.6 s
