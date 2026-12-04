@@ -56,6 +56,24 @@ p.target = [0 0 -1.2];
 % no measurement supports this magnitude, see docs/parameters.md.
 p.du_fraction = 0.02;
 
+% Root-mean-square magnitude of each degree of freedom used by the injection experiments,
+% chosen so the effect is visible without saturating: displacement 80 mm is a two percent
+% velocity error over the track, height 0.14 mm gives half a radian of phase, and the
+% rotations are at the scale the inertial record shows. Second-kind assumptions, see
+% docs/parameters.md - no position or velocity record exists for this aircraft.
+p.inject_rms = struct( ...
+    'du',   0.08,  ...      % metres
+    'dx',   0.02,  ...      % metres
+    'dh',   1.4e-4, ...     % metres
+    'roll', 1e-3,  ...      % radians
+    'pitch',1e-3,  ...      % radians, degenerate anyway
+    'yaw',  1e-3);          % radians
+
+% Power-law exponent of the deviation spectrum, and the component cycles. beta = 0 is
+% white; larger values concentrate energy at long scales the way a gust spectrum does.
+% Assumed, and meant to be swept, see docs/parameters.md.
+p.spectrum_cycles = [1 2 4 8 16 32];
+
 % Theoretical references the tests assert against, kept here so no module carries them as
 % literals. A uniform aperture in slow time gives a sinc whose first sidelobe sits at
 % -13.26 dB; this is a property of the weighting, not a fitted number.

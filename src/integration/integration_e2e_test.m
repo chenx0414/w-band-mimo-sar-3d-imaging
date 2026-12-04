@@ -41,47 +41,43 @@ tgt = p.target;
 d0  = ideal_echo(p, tgt);
 yg  = p.profile_y;
 dofs = {'du','dx','dh','roll','pitch','yaw'};
-amp  = struct('du',0.02,'dx',0.02,'dh',2e-4,'roll',1e-3,'pitch',1e-3,'yaw',1e-3);
-% Amplitude per degree of freedom chosen at the scale where the effect is visible but the
-% phase stays interpretable; see docs/parameters.md for where each scale comes from.
+% Two spectral slopes. beta = 0 spreads the deviation evenly over scales, beta = 2 puts
+% most of the energy at the long end, close to a pure drift. Running both is the point:
+% with a single canonical form there was no spectrum to vary.
+betas = [0 2];
+draw_seed = 7;      % one fixed draw, so the table is reproducible
 
 A0 = archive_build(d0, p, 'no error');
 mClean = metrics_irf(yg, archive_profile(A0, p, tgt(1), tgt(3), yg));
 fprintf('clean archive width %.4f m, PSLR %.2f dB\n', mClean.width_m, mClean.pslr_db);
 
-rows = cell(0,7);
+rows = cell(0,8);
 for i=1:numel(dofs)
     dof = dofs{i};
-    switch dof
-        case 'du',   prof = amp.du*p.u;                 % velocity error
-        case 'dx',   prof = amp.dx*ones(p.N,1);         % constant cross-track offset
-        case 'dh',   prof = amp.dh*sin(2*pi*4*p.u/p.track_m);   % heave, four cycles
-        case 'roll', prof = amp.roll*ones(p.N,1);       % constant roll
-        case 'pitch',prof = amp.pitch*ones(p.N,1);      % degenerate
-        case 'yaw',  prof = amp.yaw*ones(p.N,1);        % constant yaw
+    for beta = betas
+        spec = struct('cycles',p.spectrum_cycles,'beta',beta, ...
+                      'rms',p.inject_rms.(dof),'seed',draw_seed);
+        S  = inject_spectrum(p, spec);
+        prof = S.profile;
+        E  = inject_apply(d0, p, dof, prof, tgt, sprintf('%s beta %g',dof,beta));
+        Ae = archive_build(E.d, p, dof);
+        P  = compensate_estimate(Ae, p, tgt(1), tgt(3), yg, dof);
+        Ax = archive_correct(Ae, P);
+        pE = archive_profile(Ae, p, tgt(1), tgt(3), yg);
+        pX = archive_profile(Ax, p, tgt(1), tgt(3), yg);
+        mE = metrics_irf(yg, pE);
+        mX = metrics_irf(yg, pX);
+        r0 = metrics_residual(A0.sums, Ae.sums, p);
+        rX = metrics_residual(A0.sums, Ax.sums, p);
+        red = 20*log10(rX.phase_rms_rad/max(r0.phase_rms_rad,eps));
+        rows(end+1,:) = {dof, beta, S.rms_achieved, mE.width_m, mX.width_m, ...
+            r0.phase_rms_rad, rX.phase_rms_rad, red}; %#ok<AGROW>
+        fprintf('%-6s beta %d rms %7.2e | width %.4f -> %.4f | phase %.3e -> %.3e (%+6.1f dB)\n', ...
+            dof, beta, S.rms_achieved, mE.width_m, mX.width_m, ...
+            r0.phase_rms_rad, rX.phase_rms_rad, red);
     end
-    E  = inject_apply(d0, p, dof, prof, tgt, dof);
-    Ae = archive_build(E.d, p, dof);
-    % Compensation sees the archive and nothing else.
-    P  = compensate_estimate(Ae, p, tgt(1), tgt(3), yg, dof);
-    Ax = archive_correct(Ae, P);
-    pE = archive_profile(Ae, p, tgt(1), tgt(3), yg);
-    pX = archive_profile(Ax, p, tgt(1), tgt(3), yg);
-    mE = metrics_irf(yg, pE);
-    mX = metrics_irf(yg, pX);
-    rE = metrics_residual(d0, E.d, p);
-    % Residual after correction, measured against the uncorrected echo so the reduction is
-    % attributable to the ground-side operation alone.
-    rX = metrics_residual(A0.sums, Ax.sums, p);
-    r0 = metrics_residual(A0.sums, Ae.sums, p);
-    rows(end+1,:) = {dof, max(abs(prof)), mE.width_m, mX.width_m, ...
-        r0.phase_rms_rad, rX.phase_rms_rad, ...
-        20*log10(rX.phase_rms_rad/r0.phase_rms_rad)}; %#ok<AGROW>
-    fprintf('%-6s amp %8.2e | width %.4f -> %.4f | archive phase %.3e -> %.3e (%.1f dB)\n', ...
-        dof, max(abs(prof)), mE.width_m, mX.width_m, ...
-        r0.phase_rms_rad, rX.phase_rms_rad, rows{end,7});
 end
-tbl = cell2table(rows,'VariableNames',{'dof','amplitude','width_before_m', ...
+tbl = cell2table(rows,'VariableNames',{'dof','beta','rms','width_before_m', ...
     'width_after_m','archive_phase_before','archive_phase_after','reduction_db'});
 writetable(tbl,fullfile(out,'e2e.csv'));
 disp(tbl);
@@ -92,7 +88,8 @@ disp(tbl);
 bad = 0;
 for i=1:height(tbl)
     if ~isfinite(tbl.width_before_m(i)), bad = bad+1;
-        fprintf('  %s did not produce a finite width before correction\n', tbl.dof{i});
+        fprintf('  %s beta %g did not produce a finite width before correction\n', ...
+            tbl.dof{i}, tbl.beta(i));
     end
 end
 fprintf('%d degrees of freedom produced no finite uncorrected width\n', bad);
