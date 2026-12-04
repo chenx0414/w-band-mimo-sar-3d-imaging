@@ -25,8 +25,29 @@ axis = axis(:); a = abs(profile(:));
 assert(numel(axis)==numel(a), 'axis and profile must have the same length');
 
 [peak, ip] = max(a);
+% Sub-sample peak position by a three-point parabola. Without it the peak is quantised to
+% the axis grid, which is the whole measurement resolution for anything that reports a
+% displacement: a 20 mm grid cannot confirm a 50 mm shift to better than half a step.
+if ip>1 && ip<numel(a)
+    y1=a(ip-1); y2=a(ip); y3=a(ip+1);
+    den = y1 - 2*y2 + y3;
+    if den ~= 0
+        half = 1/2;   % interpolation coefficient
+delta = half*(y1-y3)/den;
+        if abs(delta) <= 1
+            peak_pos_refined = axis(ip) + delta*(axis(2)-axis(1));
+        else
+            peak_pos_refined = axis(ip);
+        end
+    else
+        peak_pos_refined = axis(ip);
+    end
+else
+    peak_pos_refined = axis(ip);
+end
 m.width_m = NaN; m.pslr_db = NaN; m.islr_db = NaN;
-m.peak_pos = axis(ip); m.peak = peak; m.mainlobe = [NaN NaN];
+m.peak_pos = axis(ip); m.peak_pos_refined = peak_pos_refined;
+ m.peak = peak; m.mainlobe = [NaN NaN];
 if ~isfinite(peak) || peak <= 0, return; end
 
 left = ip;

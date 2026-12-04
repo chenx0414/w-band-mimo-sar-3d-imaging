@@ -1,6 +1,6 @@
 Properties of the navigation-error propagation
 执行：MATLAB R2021b · MACI64 · src/inject/inject_propagate_test.m
-Started: 20261204T124626
+Started: 20261205T002452
 SOURCE_SHA256 85f2edfb815be6932d5627f84365934d69a75a3ef5dfd06e4638e493c8549dc0
 PROPAGATE_SHA256 bbd6ed242d5ea03241de4509099e1ef78122b4e16bd9239bc04f1e465162e8bc
 P1 zero input              0.0e+00

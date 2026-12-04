@@ -38,7 +38,9 @@ Dn = path_only(p, tgt, zeros(p.N,1), dof);      % nominal
 Dp = path_only(p, tgt, profile, dof);           % perturbed
 
 d2 = d .* exp(-1i*reshape(p.k,[],1,1).*reshape(Dp-Dn,1,p.N,p.C));
-E  = inject_type(d2, dof, profile, note);
+unit = 'm';
+if any(strcmp(dof,{'roll','pitch','yaw'})), unit = 'rad'; end
+E  = inject_type(d2, dof, profile, note, unit);
 end
 
 function D = path_only(p, tgt, prof, dof)

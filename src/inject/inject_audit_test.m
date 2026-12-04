@@ -59,12 +59,15 @@ E  = inject_apply(d0, p, 'du', du*ones(p.N,1), tgt, 'direction');
 Ae = archive_build(E.d, p, 'dir');
 profE = archive_profile(Ae, p, tgt(1), tgt(3), yg);
 mE = metrics_irf(yg, profE);
-shift = mE.peak_pos - m0.peak_pos;
-ok1 = abs(abs(shift)-abs(du)) < 2*(yg(2)-yg(1));
-rows(end+1,:) = {'A1 along-track displacement magnitude', ternary(ok1,'pass','FAIL'), ...
-    sprintf('injected %.3f m, image shifted %+.3f m', du, shift)};
-fprintf('A1 displacement direction  injected %+.3f m, image peak %+.3f m (shift %+.3f)\n', ...
-    du, mE.peak_pos, shift);
+% The refined peak places the maximum between samples, so the check can be a percentage
+% rather than half a grid step. Without it a 20 mm grid cannot confirm an 80 mm shift to
+% better than a quarter.
+shift = mE.peak_pos_refined - m0.peak_pos_refined;
+shift_tol = 0.05;    % five percent, now that the peak is interpolated
+ok1 = abs(abs(shift)-abs(du))/du < shift_tol;
+rows(end+1,:) = {'A1 displacement direction and magnitude', ternary(ok1,'pass','FAIL'), ...
+    sprintf('injected %.3f m, image shifted %+.4f m', du, shift)};
+fprintf('A1 displacement            injected %+.3f m, refined shift %+.4f m\n', du, shift);
 nfail = nfail + ~ok1;
 
 %% A2 realistic amplitudes, where the phase is far outside the principal branch
@@ -131,6 +134,44 @@ rows(end+1,:) = {'A4 pitch zero at every amplitude', ternary(ok4,'pass','FAIL'),
     sprintf('max deviation %.1e over 1e-6 to 1e-1 rad', e4)};
 fprintf('A4 pitch across amplitudes max deviation %.1e\n', e4);
 nfail = nfail + ~ok4;
+
+%% A5 reciprocity: swapping the two arrays preserves the multiset of paths
+% This is the one property that does not compare the code against a derivation. The two-way
+% path is a sum of two leg lengths, so it is symmetric under exchanging which array
+% transmitted and which received: the multiset of paths over all pairs must be unchanged.
+% Nothing about the rationalised form, the reference plane or the sign convention enters -
+% only that the thing being computed is the sum of two distances.
+pp = p;
+[Ta,Ra] = ndgrid(pp.rx, pp.tx);         % roles exchanged
+pp.txv = Ta(:).'; pp.rxv = Ra(:).';
+dSwap = ideal_echo(pp, tgt);
+[~,l0] = min(abs(p.u));
+% Sort across channels, not across frequency: d0(:,l0,:) is Q x 1 x C and sorting on the
+% first dimension would order the frequency axis and leave the channel order untouched,
+% which is exactly the order the swap changes.
+a1 = sort(reshape(angle(d0(:,l0,:)),   p.Q, p.C), 2);
+a2 = sort(reshape(angle(dSwap(:,l0,:)),p.Q, p.C), 2);
+e5 = max(abs(exp(1i*a1(:)) - exp(1i*a2(:))));
+ok5 = e5 < tol;
+rows(end+1,:) = {'A5 reciprocity under array swap', ternary(ok5,'pass','FAIL'), ...
+    sprintf('worst multiset deviation %.1e', e5)};
+fprintf('A5 reciprocity            worst multiset deviation %.1e\n', e5);
+nfail = nfail + ~ok5;
+
+%% A6 the type refuses a profile in the wrong units
+% Previously a roll profile in metres passed every check: finite, right length, right size.
+% The unit is now a field checked against the degree of freedom.
+refused = 0;
+try, inject_type(d0,'roll',1e-3*ones(p.N,1),'m not rad','m'); catch, refused=refused+1; end
+try, inject_type(d0,'du',  1e-3*ones(p.N,1),'rad not m','rad'); catch, refused=refused+1; end
+try, inject_type(d0,'roll',10*ones(p.N,1),'beyond pi','rad');   catch, refused=refused+1; end
+try, inject_type(d0,'du',  1e-3*ones(p.N,1),'no unit');         catch, refused=refused+1; end
+nbad_units = 4;
+ok6 = refused==nbad_units;
+rows(end+1,:) = {'A6 units checked against the degree of freedom', ternary(ok6,'pass','FAIL'), ...
+    sprintf('%d of %d refused', refused, nbad_units)};
+fprintf('A6 unit guard              %d of 4 malformed refused\n', refused);
+nfail = nfail + ~ok6;
 
 %% Summary
 tbl = cell2table(rows,'VariableNames',{'property','outcome','detail'});

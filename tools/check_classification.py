@@ -43,7 +43,7 @@ STRUCTURAL = {
     # Test bookkeeping: thresholds, counts of expected rejections, loop bounds.
     "ratio", "ok", "nbad", "nok", "nrej", "nfail", "refused", "e1", "e2", "e3",
     "e4", "e5", "e6", "e7", "e8", "e9", "e10", "worst", "frac",
-    "db_reach", "reached", "common", "bad", "w", "seed", "draw_seed", "half", "sixth", "expo", "denom", "sec_per_hour",
+    "db_reach", "reached", "common", "bad", "w", "seed", "draw_seed", "half", "sixth", "expo", "denom", "sec_per_hour", "shift_tol", "nbad_units",
 }
 
 # Literals that are dimensionless by nature and never need a document row.

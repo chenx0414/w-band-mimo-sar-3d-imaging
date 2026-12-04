@@ -1,12 +1,12 @@
 Properties of the ideal simulation layer
 执行：MATLAB R2021b · MACI64 · src/ideal/ideal_test.m
-Started: 20261203T153550
+Started: 20261205T002526
 SOURCE_SHA256 42d2cb07e7b7d54a50260194e43fa2dbf180576ccbdf13e52f23625fdf81771f
 IDEAL_PARAMS_SHA256 6fc117c2f76052844ad4e2667f2db3542aca7fa6fb405875b47faa527cb481d7
 IDEAL_ECHO_SHA256 9e33ddb38ad4b17c8bd28cf800a7d8901f5356f7c68362f0a562a867e430729f
 IDEAL_BASELINE_SHA256 bf93eb573078ebaf8cf1089a1a5c99995113e9b479b1da957f956434b9433224
 ARCHIVE_BUILD_SHA256 6c4aea4f29ec0d88ba5a4d36cb3ef26027dc55f48082c084c8005dd93afdb4db
-IDEAL_SYSTEM_SHA256 ebee650f969e9989c01a04cb10e93bf4f42429c5d08a41f14d6c9b734557a0c4
+IDEAL_SYSTEM_SHA256 6facb52eeb8878177945f02eaecf3fbebd0cd2536c06f5d620b8913ae6f07ba4
 P1 unit amplitude           max deviation 1.11e-16
 P2 phase vs independent path max residual 2.09e-09 rad
 P3 residual phase at nadir 1.361e-01 rad (negative, below 1 rad)
@@ -32,4 +32,4 @@ P10 raw echo refused: 1
     {'P10 raw echo refused by archive_correct'}    {'pass'}    {0x0 char                     }
 
 10 properties, 0 failed
-IDEAL_TEST_COMPLETE in 118.3 s
+IDEAL_TEST_COMPLETE in 118.9 s

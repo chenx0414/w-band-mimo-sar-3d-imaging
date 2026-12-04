@@ -1,6 +1,6 @@
 End to end across all six degrees of freedom
 执行：MATLAB R2021b · MACI64 · src/integration/integration_e2e_test.m
-Started: 20261204T122821
+Started: 20261205T003101
 SOURCE_SHA256 b29b10fcec5407120ee393a6a02a6e2f760f675e25e5b2b90a461cf281afa52d
 clean archive width 0.5102 m, PSLR -13.67 dB
 du     beta 0 rms 8.00e-02 | width 0.5151 -> 0.5079 | phase 1.906e-01 -> 9.848e-04 ( -45.7 dB)
@@ -34,4 +34,4 @@ yaw    beta 2 rms 1.00e-03 | width 0.5102 -> 0.5102 | phase 1.133e-03 -> 1.497e-
 0 degrees of freedom produced no finite uncorrected width
 degrees of freedom reduced by more than 3 dB: du, du, dh, dh
 expected to be out of reach for a scalar-per-group correction: du dx roll yaw
-INTEGRATION_E2E_COMPLETE in 17.9 s
+INTEGRATION_E2E_COMPLETE in 16.7 s

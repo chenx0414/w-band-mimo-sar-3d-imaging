@@ -1,21 +1,25 @@
 Properties the injection layer was missing
 执行：MATLAB R2021b · MACI64 · src/inject/inject_audit_test.m
-Started: 20261204T130852
-SOURCE_SHA256 ad53bb095fd0a095a90c297a5e9bacf57896da3029fac446f719afb758fadc14
-INJECT_APPLY_SHA256 81dd2af161b79c9af0dc1ff1a08bdab20d6e84955f46d85d5121edc2c3636509
+Started: 20261205T003021
+SOURCE_SHA256 f0ec7287a513838039f82713ca991cc679b34339dd196c0f8d12f69a6afd819d
+INJECT_APPLY_SHA256 09a9ef01d9e9b002b437ac195fefd641564774db10e5fdc20101fb06787bd04e
 INJECT_SPECTRUM_SHA256 9832bd560bbea37c240a159dc60072bb47843d7d4174cf2c7c17b297fe350638
 INJECT_PROPAGATE_SHA256 bbd6ed242d5ea03241de4509099e1ef78122b4e16bd9239bc04f1e465162e8bc
-A1 displacement direction  injected +0.080 m, image peak -0.080 m (shift -0.080)
+A1 displacement            injected +0.080 m, refined shift -0.0800 m
 A2 realistic amplitude    max |amplitude|-1 = 3.3e-16; du wrapped-rms ratio 1.00; dh wrapped-rms ratio 1.00; 
 A3 composition            spectrum rms 8.00e-02 m, propagated rms 1.66e-03 m
 A4 pitch across amplitudes max deviation 0.0e+00
-                     property                     outcome                                          detail                                      
-    __________________________________________    ________    _________________________________________________________________________________
+A5 reciprocity            worst multiset deviation 0.0e+00
+A6 unit guard              4 of 4 malformed refused
+                         property                         outcome                                          detail                                      
+    __________________________________________________    ________    _________________________________________________________________________________
 
-    {'A1 along-track displacement magnitude' }    {'pass'}    {'injected 0.080 m, image shifted -0.080 m'                                     }
-    {'A2 unit modulus at realistic amplitude'}    {'pass'}    {'max deviation 3.3e-16; du wrapped-rms ratio 1.00; dh wrapped-rms ratio 1.00; '}
-    {'A3 generators compose with injection'  }    {'pass'}    {'spectrum rms 8.00e-02, propagated rms 1.66e-03'                               }
-    {'A4 pitch zero at every amplitude'      }    {'pass'}    {'max deviation 0.0e+00 over 1e-6 to 1e-1 rad'                                  }
+    {'A1 displacement direction and magnitude'       }    {'pass'}    {'injected 0.080 m, image shifted -0.0800 m'                                    }
+    {'A2 unit modulus at realistic amplitude'        }    {'pass'}    {'max deviation 3.3e-16; du wrapped-rms ratio 1.00; dh wrapped-rms ratio 1.00; '}
+    {'A3 generators compose with injection'          }    {'pass'}    {'spectrum rms 8.00e-02, propagated rms 1.66e-03'                               }
+    {'A4 pitch zero at every amplitude'              }    {'pass'}    {'max deviation 0.0e+00 over 1e-6 to 1e-1 rad'                                  }
+    {'A5 reciprocity under array swap'               }    {'pass'}    {'worst multiset deviation 0.0e+00'                                             }
+    {'A6 units checked against the degree of freedom'}    {'pass'}    {'4 of 4 refused'                                                               }
 
-4 properties, 0 failed
-INJECT_AUDIT_TEST_COMPLETE in 11.2 s
+6 properties, 0 failed
+INJECT_AUDIT_TEST_COMPLETE in 7.7 s
