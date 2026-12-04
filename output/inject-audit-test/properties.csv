@@ -1,0 +1,5 @@
+property,outcome,detail
+A1 along-track displacement magnitude,pass,"injected 0.080 m, image shifted -0.080 m"
+A2 unit modulus at realistic amplitude,pass,"max deviation 3.3e-16; du wrapped-rms ratio 1.00; dh wrapped-rms ratio 1.00; "
+A3 generators compose with injection,pass,"spectrum rms 8.00e-02, propagated rms 1.66e-03"
+A4 pitch zero at every amplitude,pass,"max deviation 0.0e+00 over 1e-6 to 1e-1 rad"

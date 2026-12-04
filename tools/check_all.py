@@ -64,6 +64,8 @@ RUNS = (
      ("properties.csv",), ()),
     ("inject_propagate_test", "inject-propagate-test", "INJECT_PROPAGATE_TEST_COMPLETE",
      ("properties.csv",), ()),
+    ("inject_audit_test", "inject-audit-test", "INJECT_AUDIT_TEST_COMPLETE",
+     ("properties.csv",), ()),
     ("integration_e2e_test", "integration-e2e", "INTEGRATION_E2E_COMPLETE", ("e2e.csv",), ()),
 )
 
