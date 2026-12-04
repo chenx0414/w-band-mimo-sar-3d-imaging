@@ -1,23 +1,24 @@
 Properties of the error injection layer
 执行：MATLAB R2021b · MACI64 · src/inject/inject_test.m
-Started: 20261203T165504
-SOURCE_SHA256 db656ca4918981637647802827be1c0d18ed8f80b516ab19b587a49d76aed19a
+Started: 20261204T113423
+SOURCE_SHA256 7e780ccc02475a4ee45a6bd643d43f9164bac961f94caf4f0ab8f6c8ffb97472
 INJECT_APPLY_SHA256 81dd2af161b79c9af0dc1ff1a08bdab20d6e84955f46d85d5121edc2c3636509
 INJECT_TYPE_SHA256 812fc93dd22507509c2fe7ff1c80555f9c0ffca9eb89d90e65984db6723da5cb
-IDEAL_SYSTEM_SHA256 6b95a1c8bed99590c326f9435a6eed76f0a90c65bab9a0874aa14a95eccb3dd9
+IDEAL_SYSTEM_SHA256 dcd0e0f9ebccd25ffaf9bffe66ca8d5ef8a2d511d147b6929f9715183cd3de05
 P1 zero identity            max deviation 0.0e+00
 P2 phase vs independent     max 6.2e-09 rad (dh)
 P3 pitch degeneracy         max deviation 0.0e+00
-P4 scale, implementation over table: du 1.00 dx 0.75 dh 1.00 roll 0.75 yaw 0.75 
+P4 sensitivity table        worst relative 1.77e-07
+   du 7.62e-09 dx 5.59e-08 dh 1.87e-12 roll 1.77e-07 yaw 5.75e-08 
 P5 malformed input refused  3 of 3
-                    property                     outcome                         detail                     
-    _________________________________________    ________    _______________________________________________
+                  property                  outcome                                                detail                                           
+    ____________________________________    ________    ____________________________________________________________________________________________
 
-    {'P1 zero amplitude is identity'        }    {'pass'}    {'0.0e+00'                                    }
-    {'P2 phase equals independent path'     }    {'pass'}    {'6.2e-09 rad (dh)'                           }
-    {'P3 pitch degenerate'                  }    {'pass'}    {'0.0e+00'                                    }
-    {'P4 phase scale within a factor of two'}    {'pass'}    {'du 1.00 dx 0.75 dh 1.00 roll 0.75 yaw 0.75 '}
-    {'P5 type refuses malformed input'      }    {'pass'}    {'3 of 3'                                     }
+    {'P1 zero amplitude is identity'   }    {'pass'}    {'0.0e+00'                                                                                 }
+    {'P2 phase equals independent path'}    {'pass'}    {'6.2e-09 rad (dh)'                                                                        }
+    {'P3 pitch degenerate'             }    {'pass'}    {'0.0e+00'                                                                                 }
+    {'P4 sensitivity table reproduced' }    {'pass'}    {'worst relative 1.77e-07: du 7.62e-09 dx 5.59e-08 dh 1.87e-12 roll 1.77e-07 yaw 5.75e-08 '}
+    {'P5 type refuses malformed input' }    {'pass'}    {'3 of 3'                                                                                  }
 
 5 properties, 0 failed
-INJECT_TEST_COMPLETE in 7.6 s
+INJECT_TEST_COMPLETE in 7.9 s

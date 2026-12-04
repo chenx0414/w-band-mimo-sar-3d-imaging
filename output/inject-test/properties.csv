@@ -2,5 +2,5 @@ property,outcome,detail
 P1 zero amplitude is identity,pass,0.0e+00
 P2 phase equals independent path,pass,6.2e-09 rad (dh)
 P3 pitch degenerate,pass,0.0e+00
-P4 phase scale within a factor of two,pass,du 1.00 dx 0.75 dh 1.00 roll 0.75 yaw 0.75 
+P4 sensitivity table reproduced,pass,worst relative 1.77e-07: du 7.62e-09 dx 5.59e-08 dh 1.87e-12 roll 1.77e-07 yaw 5.75e-08 
 P5 type refuses malformed input,pass,3 of 3

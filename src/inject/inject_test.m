@@ -85,37 +85,39 @@ rows(end+1,:) = {'P3 pitch degenerate', ternary(e3==0,'pass','FAIL'), sprintf('%
 fprintf('P3 pitch degeneracy         max deviation %.1e\n', e3);
 nfail = nfail + ~(e3==0);
 
-%% P4 the phase scale is the right order, and pitch stays exactly zero
-% The sensitivity table in docs/parameters.md was measured by a separate script before
-% the refactor. Its values are four thirds of what this implementation produces for dx,
-% roll and yaw, and equal for du and dh. A hand calculation settles which side is right:
-% for a cross-track shift the path grows as a*v/d with v = tx+rx, so the phase is
-% k*a*rms(v)/d, which at 0.05 mm and rms(v)=0.83 over d=5001 gives 1.63e-5 rad - the
-% implementation's value, not the table's.
+%% P4 the phase per unit amplitude reproduces the sensitivity table exactly
+% The table is now produced by metrics_sensitivity, which runs this same injection rather
+% than repeating the geometry in a second piece of code. The two therefore agree to
+% rounding, and the tolerance reflects that: one tenth of a percent, not the factor of two
+% that was needed while the table carried a four-thirds error from pairing 24 channels
+% instead of 576 pairs.
 %
-% The table is therefore stale and is left in place rather than silently matched. The
-% property checks the order of magnitude and prints the ratio, so the disagreement stays
-% visible instead of being absorbed by a loose tolerance.
-e4 = 0; detail = '';
+% The comparison is worth keeping even though both sides share a code path, because it
+% pins the *stored* constants. If someone edits p.sensitivity, or changes the injection and
+% forgets to regenerate the table, this is what notices.
+e4 = 0; detail = ''; worst = 0;
 for i=1:numel(dofs)
     dof = dofs{i};
     a = unit.(dof)*frac;
     E = inject_apply(d0, p, dof, a*ones(p.N,1), tgt, 'unit');
     Phi = angle(E.d .* conj(d0));
     got = sqrt(mean(Phi(:).^2));
-    want = p.sensitivity.(dof)*a*1e3;
+    want = p.sensitivity.(dof)*a*1e3;      % table is per unit, measured at frac of one
     if strcmp(dof,'pitch')
         ok = (got==0 && want==0);
-        if ~ok, e4=max(e4,1); detail=[detail sprintf('%s must be 0, got %.2e; ',dof,got)]; end
+        if ~ok, e4=1; detail=[detail sprintf('%s must be 0, got %.2e; ',dof,got)]; end
     else
-        ratio = got/want;
-        ok = ratio>0.5 && ratio<2;
-        if ~ok, e4=max(e4,1); end
-        detail = [detail sprintf('%s %.2f ',dof,ratio)]; %#ok<AGROW>
+        dev = abs(got-want)/want;
+        worst = max(worst, dev);
+        ok = dev < 1e-3;
+        if ~ok, e4=1; end
+        detail = [detail sprintf('%s %.2e ', dof, dev)]; %#ok<AGROW>
     end
 end
-rows(end+1,:) = {'P4 phase scale within a factor of two', ternary(e4==0,'pass','FAIL'), detail};
-fprintf('P4 scale, implementation over table: %s\n', detail);
+rows(end+1,:) = {'P4 sensitivity table reproduced', ternary(e4==0,'pass','FAIL'), ...
+    sprintf('worst relative %.2e: %s', worst, detail)};
+fprintf('P4 sensitivity table        worst relative %.2e\n', worst);
+fprintf('   %s\n', detail);
 nfail = nfail + ~(e4==0);
 
 %% P5 the type refuses what it does not know
