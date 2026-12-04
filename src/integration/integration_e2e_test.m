@@ -25,13 +25,13 @@ clear; close all; clc; total=tic;
 root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
 addpath(fullfile(root,'src','ideal'), fullfile(root,'src','inject'), ...
         fullfile(root,'src','compensate'), fullfile(root,'src','metrics'), fullfile(root,'src'));
-out=fullfile(root,'output','inject-e2e');
+out=fullfile(root,'output','integration-e2e');
 if ~isfolder(out),mkdir(out);end
 logfile=fullfile(out,'run.log');if exist(logfile,'file'),delete(logfile);end
 diary(logfile);
 try
 fprintf('End to end across all six degrees of freedom\n');
-fprintf('执行：MATLAB R%s · %s · src/inject/inject_e2e_test.m\n',version('-release'),computer);
+fprintf('执行：MATLAB R%s · %s · src/integration/integration_e2e_test.m\n',version('-release'),computer);
 fprintf('Started: %s\n',datestr(now,30));
 fprintf('SOURCE_SHA256 %s\n',sar_sha256([mfilename('fullpath') '.m']));
 set(groot,'defaultFigureVisible','off');
@@ -119,7 +119,7 @@ m = struct('source_sha256',sar_sha256([mfilename('fullpath') '.m']), ...
  'matlab',version('-release'),'platform',computer,'dofs',{dofs}, ...
  'width_clean_m',mClean.width_m,'artifacts',{artifacts},'total_seconds',toc(total));
 fid=fopen(fullfile(out,'metrics.json'),'w'); fwrite(fid,jsonencode(m),'char'); fclose(fid);
-fprintf('INJECT_E2E_COMPLETE in %.1f s\n',toc(total)); diary off;
+fprintf('INTEGRATION_E2E_COMPLETE in %.1f s\n',toc(total)); diary off;
 catch err
     diary off; rethrow(err);
 end

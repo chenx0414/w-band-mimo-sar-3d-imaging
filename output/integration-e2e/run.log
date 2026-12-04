@@ -1,0 +1,25 @@
+End to end across all six degrees of freedom
+执行：MATLAB R2021b · MACI64 · src/integration/integration_e2e_test.m
+Started: 20261204T112921
+SOURCE_SHA256 58644703a1c4f3b6dfce7c3308de71ca570b3645eb1e74bdd69b97c5bfef4137
+clean archive width 0.5102 m, PSLR -13.67 dB
+du     amp 1.40e-01 | width 0.5170 -> 0.5123 | archive phase 3.549e-01 -> 9.961e-04 (-51.0 dB)
+dx     amp 2.00e-02 | width 0.5102 -> 0.5102 | archive phase 6.537e-03 -> 6.608e-03 (0.1 dB)
+dh     amp 2.00e-04 | width 0.5054 -> 0.5094 | archive phase 5.355e-01 -> 1.282e-01 (-12.4 dB)
+roll   amp 1.00e-03 | width 0.5102 -> 0.5102 | archive phase 1.634e+00 -> 1.634e+00 (0.0 dB)
+pitch  amp 1.00e-03 | width 0.5102 -> 0.5102 | archive phase 0.000e+00 -> 9.796e-04 (Inf dB)
+yaw    amp 1.00e-03 | width 0.5102 -> 0.5102 | archive phase 1.335e-03 -> 1.656e-03 (1.9 dB)
+       dof       amplitude    width_before_m    width_after_m    archive_phase_before    archive_phase_after    reduction_db
+    _________    _________    ______________    _____________    ____________________    ___________________    ____________
+
+    {'du'   }       0.14         0.51703           0.51234              0.35491              0.00099609             -51.036 
+    {'dx'   }       0.02         0.51023           0.51022            0.0065372               0.0066084            0.093989 
+    {'dh'   }     0.0002         0.50538           0.50939              0.53554                 0.12821             -12.417 
+    {'roll' }      0.001         0.51023           0.51022               1.6342                  1.6342          1.5599e-06 
+    {'pitch'}      0.001         0.51023           0.51022                    0              0.00097958                 Inf 
+    {'yaw'  }      0.001         0.51023           0.51022            0.0013353               0.0016561              1.8702 
+
+0 degrees of freedom produced no finite uncorrected width
+degrees of freedom reduced by more than 3 dB: du, dh
+expected to be out of reach for a scalar-per-group correction: du dx roll yaw
+INTEGRATION_E2E_COMPLETE in 13.6 s
