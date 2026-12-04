@@ -1,0 +1,23 @@
+Properties of the broadband deviation generator
+执行：MATLAB R2021b · MACI64 · src/inject/inject_spectrum_test.m
+Started: 20261204T115417
+SOURCE_SHA256 0bbe27f8353071c6e8aec56370bdb422c01fb29622135d5b75df5a41f05ead20
+SPECTRUM_SHA256 9832bd560bbea37c240a159dc60072bb47843d7d4174cf2c7c17b297fe350638
+P1 rms                     worst relative 2.2e-16
+P2 spectrum slope          worst absolute 4.3e-17  beta 0.0: fit -0.0000 want -0.0000; beta 0.6: fit -0.3000 want -0.3000; beta 1.0: fit -0.5000 want -0.5000; beta 2.0: fit -1.0000 want -1.0000; 
+P3 reproducibility         same seed 0.0e+00, other seed 6.8e-03
+P4 single component        residual 2.6e-18, amplitude 1.413497e-03
+P5 zero rms                max magnitude 0.0e+00
+P6 shape                   925 samples, real 1, finite 1
+                   property                   outcome                                                                            detail                                                                       
+    ______________________________________    ________    ____________________________________________________________________________________________________________________________________________________
+
+    {'P1 requested rms achieved'         }    {'pass'}    {'worst relative 2.2e-16'                                                                                                                          }
+    {'P2 amplitudes follow the power law'}    {'pass'}    {'beta 0.0: fit -0.0000 want -0.0000; beta 0.6: fit -0.3000 want -0.3000; beta 1.0: fit -0.5000 want -0.5000; beta 2.0: fit -1.0000 want -1.0000; '}
+    {'P3 reproducible and seed-dependent'}    {'pass'}    {'same seed 0.0e+00, other seed 6.8e-03'                                                                                                           }
+    {'P4 single component is a sinusoid' }    {'pass'}    {'residual 2.6e-18, amplitude 1.413497e-03'                                                                                                        }
+    {'P5 zero rms is exactly zero'       }    {'pass'}    {'0.0e+00'                                                                                                                                         }
+    {'P6 real, finite, correct length'   }    {'pass'}    {'925 samples'                                                                                                                                     }
+
+6 properties, 0 failed
+INJECT_SPECTRUM_TEST_COMPLETE in 11.9 s

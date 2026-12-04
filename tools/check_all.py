@@ -60,6 +60,8 @@ RUNS = (
      ("focus.csv",), ("focus",)),
     ("ideal_test", "ideal-test", "IDEAL_TEST_COMPLETE", ("properties.csv",), ()),
     ("inject_test", "inject-test", "INJECT_TEST_COMPLETE", ("properties.csv",), ()),
+    ("inject_spectrum_test", "inject-spectrum-test", "INJECT_SPECTRUM_TEST_COMPLETE",
+     ("properties.csv",), ()),
     ("integration_e2e_test", "integration-e2e", "INTEGRATION_E2E_COMPLETE", ("e2e.csv",), ()),
 )
 

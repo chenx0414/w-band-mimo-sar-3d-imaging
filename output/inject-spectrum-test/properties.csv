@@ -1,0 +1,7 @@
+property,outcome,detail
+"P1 requested rms achieved",pass,"worst relative 2.2e-16"
+"P2 amplitudes follow the power law",pass,"beta 0.0: fit -0.0000 want -0.0000; beta 0.6: fit -0.3000 want -0.3000; beta 1.0: fit -0.5000 want -0.5000; beta 2.0: fit -1.0000 want -1.0000; "
+"P3 reproducible and seed-dependent",pass,"same seed 0.0e+00, other seed 6.8e-03"
+"P4 single component is a sinusoid",pass,"residual 2.6e-18, amplitude 1.413497e-03"
+"P5 zero rms is exactly zero",pass,"0.0e+00"
+"P6 real, finite, correct length",pass,"925 samples"

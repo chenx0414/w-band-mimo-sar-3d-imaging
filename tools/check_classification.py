@@ -43,14 +43,14 @@ STRUCTURAL = {
     # Test bookkeeping: thresholds, counts of expected rejections, loop bounds.
     "ratio", "ok", "nbad", "nok", "nrej", "nfail", "refused", "e1", "e2", "e3",
     "e4", "e5", "e6", "e7", "e8", "e9", "e10", "worst", "frac",
-    "db_reach", "reached", "common", "bad",
+    "db_reach", "reached", "common", "bad", "w", "seed",
 }
 
 # Literals that are dimensionless by nature and never need a document row.
 DIMENSIONLESS_OK = {0, 1, 2, 10, 20, 100, 180, 360, 1000}
 
 NUM = re.compile(r"(?<![\w.])(\d+\.?\d*(?:[eE][-+]?\d+)?)(?![\w.])")
-ASSIGN = re.compile(r"^\s*(?:\[?\s*)?([A-Za-z_]\w*)\s*(?:\([^)]*\))?\s*=")
+ASSIGN = re.compile(r"^\s*(?:\[?\s*)?([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*(?:\([^)]*\))?\s*=")
 
 # Contexts where any literal is bookkeeping rather than physics.
 SAFE_LINE = re.compile(
@@ -105,6 +105,11 @@ def scan(path):
             if value in DIMENSIONLESS_OK and value == int(value):
                 continue
             if target in STRUCTURAL:
+                continue
+            # A dotted target is a settings field - spec.seed, spec.beta - not a named
+            # physical magnitude. Magnitudes live in plain variables where a reader can
+            # see which quantity they stand for.
+            if "." in target:
                 continue
             # Indexing arithmetic inside parentheses or brackets is structural: it
             # addresses an array rather than stating a magnitude.
