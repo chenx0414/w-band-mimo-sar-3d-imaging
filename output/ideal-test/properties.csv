@@ -9,3 +9,6 @@ property,outcome,detail
 "P8 baseline PSLR vs uniform aperture",pass,"-13.26 dB vs -13.26 dB"
 "P9 archive equals sample sums",pass,"0.00e+00"
 "P10 raw echo refused by archive_correct",pass,""
+"P11 reciprocity under array swap",pass,"0.0e+00"
+"P12 archive profile invariant to group order",pass,"3.4e-16 relative"
+"P13 archive profile peaks at the scatterer",pass,"peak 0.6000 m against 0.6000 m"

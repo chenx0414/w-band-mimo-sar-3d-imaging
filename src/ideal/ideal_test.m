@@ -29,6 +29,8 @@ end
 set(groot,'defaultFigureVisible','off');
 
 p = ideal_system();
+ygrid = p.profile_y;   % the same profile grid the imaging modules use
+cell_tol = ygrid(2)-ygrid(1);   % one grid cell, the resolution of a peak position
 rows=cell(0,4); nfail=0;
 rec=@(name,pass,detail) {name, ternary(pass,'pass','FAIL'), detail, 0};
 
@@ -177,6 +179,62 @@ try, archive_correct(d3, phase_estimate(zeros(1,A.M),'estimated','x')); catch, r
 rows(end+1,:)=rec('P10 raw echo refused by archive_correct', refused, '');
 fprintf('P10 raw echo refused: %d\n', refused);
 nfail=nfail+~refused;
+
+%% P11 reciprocity: exchanging the two arrays preserves the multiset of paths
+% The one property here that does not compare the code against a derivation of itself. The
+% two-way path is a sum of two leg lengths, so it is symmetric under exchanging which array
+% transmitted and which received. Nothing about the rationalised form, the reference plane
+% or the sign convention enters - only that the quantity is a sum of two distances.
+pp = p;
+[Ta,Ra] = ndgrid(pp.rx, pp.tx);
+pp.txv = Ta(:).'; pp.rxv = Ra(:).';
+dSwap = ideal_echo(pp, tgt);
+[~,l0] = min(abs(p.u));
+% Sort across channels, not frequency: the array is Q x 1 x C and the swap permutes the
+% channel axis.
+a1 = sort(reshape(angle(dd(:,l0,:)),      p.Q, p.C), 2);
+a2 = sort(reshape(angle(dSwap(:,l0,:)),   p.Q, p.C), 2);
+e11 = max(abs(exp(1i*a1(:)) - exp(1i*a2(:))));
+rows(end+1,:)=rec('P11 reciprocity under array swap', e11<1e-12, sprintf('%.1e',e11));
+fprintf('P11 reciprocity             worst multiset deviation %.1e\n', e11);
+nfail = nfail + ~(e11<1e-12);
+
+%% P12 the archive profile is invariant to the order of groups
+% archive_profile is the only ground-side imaging path and had no direct test. Two
+% properties anchor it without appealing to its own derivation.
+%
+% First, permuting the archive groups must not change the profile. The whitening uses
+% chol(W*W'), which is symmetric in the group index, so a permutation of groups is a
+% relabelling and nothing more. A profile that changed would mean the estimate depends on
+% the order data arrived in, which the ground cannot control.
+A  = archive_build(dd, p, 'order');
+perm = numel(A.starts):-1:1;
+Ap = A;
+Ap.starts = A.starts(perm); Ap.counts = A.counts(perm); Ap.sums = A.sums(:,:,perm);
+pr1 = archive_profile(A,  p, tgt(1), tgt(3), ygrid);
+pr2 = archive_profile(Ap, p, tgt(1), tgt(3), ygrid);
+e12 = max(abs(pr1-pr2))/max(pr1);
+rows(end+1,:)=rec('P12 archive profile invariant to group order', e12<1e-12, ...
+    sprintf('%.1e relative',e12));
+fprintf('P12 group order invariance  worst relative %.1e\n', e12);
+nfail = nfail + ~(e12<1e-12);
+
+%% P13 the archive profile peaks where the scatterer is
+% Second, and the one with physical content: a scatterer at along-track position y0 must
+% put the profile maximum at y0. The grid is 20 mm and the refined peak is used, so a
+% displacement of one resolution cell is measurable. This is the property that would catch
+% a sign error in the replica exponent, which no amount of internal consistency can.
+ncells = 30;   % cells off abeam, a choice of test geometry rather than a magnitude
+y0 = ncells*(p.profile_y(2)-p.profile_y(1));
+dOff = ideal_echo(p, [0 y0 0]);
+AOff = archive_build(dOff, p, 'offset');
+prOff = archive_profile(AOff, p, 0, 0, ygrid);
+mOff = metrics_irf(ygrid, prOff);
+e13 = abs(mOff.peak_pos_refined - y0);
+rows(end+1,:)=rec('P13 archive profile peaks at the scatterer', e13<cell_tol, ...
+    sprintf('peak %.4f m against %.4f m',mOff.peak_pos_refined,y0));
+fprintf('P13 peak position           %.4f m against %.4f m\n', mOff.peak_pos_refined, y0);
+nfail = nfail + ~(e13<cell_tol);
 
 %% Summary
 tbl=cell2table(rows,'VariableNames',{'property','outcome','detail','unused'});

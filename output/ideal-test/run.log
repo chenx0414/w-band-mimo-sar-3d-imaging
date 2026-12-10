@@ -1,7 +1,7 @@
 Properties of the ideal simulation layer
 执行：MATLAB R2021b · MACI64 · src/ideal/ideal_test.m
-Started: 20261205T002526
-SOURCE_SHA256 42d2cb07e7b7d54a50260194e43fa2dbf180576ccbdf13e52f23625fdf81771f
+Started: 20261210T155917
+SOURCE_SHA256 db48c85f4e5c16ab5f6b289dbe53096d8ad9ddfaea41c54f496654b1edb12900
 IDEAL_PARAMS_SHA256 6fc117c2f76052844ad4e2667f2db3542aca7fa6fb405875b47faa527cb481d7
 IDEAL_ECHO_SHA256 9e33ddb38ad4b17c8bd28cf800a7d8901f5356f7c68362f0a562a867e430729f
 IDEAL_BASELINE_SHA256 bf93eb573078ebaf8cf1089a1a5c99995113e9b479b1da957f956434b9433224
@@ -17,19 +17,25 @@ P7 baseline width 0.5051 m, expectation 0.5067 m, deviation 0.31%
 P8 baseline PSLR -13.26 dB, uniform aperture -13.26 dB
 P9 archive vs direct sums   max deviation 0.00e+00
 P10 raw echo refused: 1
-                     property                      outcome                 detail             
-    ___________________________________________    ________    _______________________________
+P11 reciprocity             worst multiset deviation 0.0e+00
+P12 group order invariance  worst relative 3.4e-16
+P13 peak position           0.6000 m against 0.6000 m
+                        property                        outcome                   detail              
+    ________________________________________________    ________    __________________________________
 
-    {'P1 unit amplitude'                      }    {'pass'}    {'1.11e-16'                   }
-    {'P2 phase equals exact path'             }    {'pass'}    {'2.09e-09 rad'               }
-    {'P3 residual phase negative, right size' }    {'pass'}    {'1.361e-01 rad'              }
-    {'P4 superposition'                       }    {'pass'}    {'0.00e+00'                   }
-    {'P5 even under both-element flip'        }    {'pass'}    {'0.00e+00 rad'               }
-    {'P6 baseline peak position'              }    {'pass'}    {'0.000 m'                    }
-    {'P7 baseline width vs sinc expectation'  }    {'pass'}    {'0.5051 m vs 0.5067 m, 0.31%'}
-    {'P8 baseline PSLR vs uniform aperture'   }    {'pass'}    {'-13.26 dB vs -13.26 dB'     }
-    {'P9 archive equals sample sums'          }    {'pass'}    {'0.00e+00'                   }
-    {'P10 raw echo refused by archive_correct'}    {'pass'}    {0x0 char                     }
+    {'P1 unit amplitude'                           }    {'pass'}    {'1.11e-16'                      }
+    {'P2 phase equals exact path'                  }    {'pass'}    {'2.09e-09 rad'                  }
+    {'P3 residual phase negative, right size'      }    {'pass'}    {'1.361e-01 rad'                 }
+    {'P4 superposition'                            }    {'pass'}    {'0.00e+00'                      }
+    {'P5 even under both-element flip'             }    {'pass'}    {'0.00e+00 rad'                  }
+    {'P6 baseline peak position'                   }    {'pass'}    {'0.000 m'                       }
+    {'P7 baseline width vs sinc expectation'       }    {'pass'}    {'0.5051 m vs 0.5067 m, 0.31%'   }
+    {'P8 baseline PSLR vs uniform aperture'        }    {'pass'}    {'-13.26 dB vs -13.26 dB'        }
+    {'P9 archive equals sample sums'               }    {'pass'}    {'0.00e+00'                      }
+    {'P10 raw echo refused by archive_correct'     }    {'pass'}    {0x0 char                        }
+    {'P11 reciprocity under array swap'            }    {'pass'}    {'0.0e+00'                       }
+    {'P12 archive profile invariant to group order'}    {'pass'}    {'3.4e-16 relative'              }
+    {'P13 archive profile peaks at the scatterer'  }    {'pass'}    {'peak 0.6000 m against 0.6000 m'}
 
-10 properties, 0 failed
-IDEAL_TEST_COMPLETE in 118.9 s
+13 properties, 0 failed
+IDEAL_TEST_COMPLETE in 115.5 s
